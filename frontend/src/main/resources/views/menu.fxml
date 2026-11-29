@@ -2,6 +2,8 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+<!-- Menu joueur : aperçu du set et accès à la création ou recherche de partie. -->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="fr.miage.skull.controllers.MenuController" styleClass="page">
     <top>
@@ -22,8 +24,29 @@
                 <HBox fx:id="equippedTiles" alignment="CENTER"/>
             </HBox>
             <HBox alignment="CENTER" spacing="180">
-                <Button text="Créer une partie&#10;+" onAction="#createGame" styleClass="round"/>
-                <Button text="Rejoindre une partie&#10;↗" onAction="#pending" styleClass="round"/>
+
+                <Button onAction="#createGame" styleClass="round">
+                    <graphic>
+                        <VBox alignment="CENTER" spacing="14">
+                            <SVGPath content="M 0 18 H 36 M 18 0 V 36"
+                                     styleClass="round-icon"/>
+                            <Label text="Créer&#10;une partie"
+                                   styleClass="round-text"/>
+                        </VBox>
+                    </graphic>
+                </Button>
+
+                <Button onAction="#pending" styleClass="round">
+                    <graphic>
+                        <VBox alignment="CENTER" spacing="14">
+                            <SVGPath content="M 0 36 L 36 0 M 12 0 H 36 V 24"
+                                     styleClass="round-icon"/>
+                            <Label text="Rejoindre&#10;une partie"
+                                   styleClass="round-text"/>
+                        </VBox>
+                    </graphic>
+                </Button>
+
             </HBox>
             <Label fx:id="feedback" styleClass="dark"/>
         </VBox>

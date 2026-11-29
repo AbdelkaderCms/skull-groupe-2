@@ -5,6 +5,7 @@ import fr.miage.skull.models.User;
 
 import java.util.List;
 
+/** Contrat de consultation du classement. */
 public interface PlayerService {
     List<RankingEntry> ranking(User user);
 }

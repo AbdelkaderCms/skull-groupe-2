@@ -13,6 +13,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+/** Charge le catalogue et gère les actions d’achat et d’équipement disponibles. */
 public class MarketController {
     @FXML
     private VBox rows;
@@ -37,19 +38,19 @@ public class MarketController {
         String identity = AppConfig.marketIdentity();
         rows.getChildren().clear();
         if (identity.isBlank()) {
-            status.setText("Configurer SKULL_API_PSEUDO avant le test API.");
+            status.setText("Connectez-vous avant cette opération.");
             return;
         }
         refresh.setDisable(true);
         status.setText("Chargement…");
+        // Le chargement réseau ne doit pas bloquer l’interface.
         Background.run(() -> AppConfig.MARKET.list(identity), sets -> {
             for (MarketSet set : sets) rows.getChildren().add(createRow(set));
             if (AppConfig.user() != null && identity.equals(AppConfig.marketIdentity())) {
                 navController.refreshProfile();
             }
             status.setText(sets.isEmpty() ? "Aucun set." : !message.isEmpty() ? message :
-                    AppConfig.MARKET.supportsChanges() ? "Mode simulation — achats fictifs." :
-                            "Mode API — achat et équipement indisponibles.");
+                    AppConfig.MARKET.supportsChanges() ? "Mode simulation — achats fictifs." : "Mode API — achat et équipement indisponibles.");
             refresh.setDisable(false);
         }, error -> {
             status.setText("Marketplace inaccessible : " + error.getMessage());
@@ -66,9 +67,11 @@ public class MarketController {
         HBox tiles = TilePreview.create(set.id());
         HBox.setHgrow(tiles, Priority.ALWAYS);
         Label price = new Label(set.possede() ? "" : "◈ " + set.prix());
+        price.getStyleClass().add("coins");
         price.setMinWidth(70);
         Button action = new Button(set.courant() ? "✓ Équipé" : set.possede() ? "✓ Équiper" : "Acheter");
         action.getStyleClass().add("market-action");
+        // Les actions non prises en charge par le service restent désactivées.
         action.setDisable(set.courant() || !AppConfig.MARKET.supportsChanges());
         action.setOnAction(event -> change(set));
         row.getChildren().addAll(name, tiles, price, action);

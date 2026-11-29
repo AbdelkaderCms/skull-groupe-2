@@ -1,4 +1,5 @@
 package fr.miage.skull.models;
 
-public record User(String email, String name, int coins, int points, boolean admin) {
+/** Profil du joueur connecté, sans mot de passe ni jeton d’authentification. */
+public record User(String email, String pseudo, int coins, int points, boolean admin) {
 }

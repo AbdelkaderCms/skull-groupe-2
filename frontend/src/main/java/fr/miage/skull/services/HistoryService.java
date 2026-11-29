@@ -5,6 +5,7 @@ import fr.miage.skull.models.User;
 
 import java.util.List;
 
+/** Contrat de consultation de l’historique et d’envoi de signalements. */
 public interface HistoryService {
     List<GameHistory> recent(User user);
 

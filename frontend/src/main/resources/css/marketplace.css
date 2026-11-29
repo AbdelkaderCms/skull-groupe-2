@@ -1,4 +1,5 @@
 /* Marketplace et aperçu des tuiles */
+/* Cartes du catalogue et état équipé. */
 .market-intro, .market-row {
     -fx-background-color: #722d38;
     -fx-border-color: #c69b50;
@@ -20,6 +21,7 @@
     -fx-text-fill: #382b25;
 }
 
+/* Aperçu provisoire des tuiles. */
 .market-tile {
     -fx-background-color: #eadcc5;
     -fx-background-radius: 100;

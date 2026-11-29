@@ -10,6 +10,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
+/** Client HTTP commun aux services REST, avec sérialisation JSON et délais d’attente. */
 public final class ApiClient {
     private final String base;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
@@ -24,10 +25,12 @@ public final class ApiClient {
     }
 
     String request(String path, String body, int expected) throws Exception {
-        var b = HttpRequest.newBuilder(URI.create(base + path)).timeout(Duration.ofSeconds(8)).header("Accept", "application/json");
-        if (body == null) b.GET();
-        else b.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body));
-        var response = http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+        var requestBuilder = HttpRequest.newBuilder(URI.create(base + path)).timeout(Duration.ofSeconds(8)).header("Accept", "application/json");
+        // Les routes intégrées utilisent GET sans corps ou POST avec JSON.
+        if (body == null) requestBuilder.GET();
+        else requestBuilder.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body));
+        var response = http.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString());
+        // Une réponse inattendue est remontée au contrôleur, sans simuler un succès.
         if (response.statusCode() != expected)
             throw new IllegalStateException("Réponse HTTP " + response.statusCode() + " (attendu : " + expected + ")");
         return response.body();

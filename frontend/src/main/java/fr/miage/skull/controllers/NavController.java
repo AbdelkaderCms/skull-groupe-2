@@ -5,6 +5,7 @@ import fr.miage.skull.utils.NavigationManager;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 
+/** Contrôleur de la barre de navigation commune aux pages joueur. */
 public class NavController {
     @FXML
     private Label coins, points, name;
@@ -15,10 +16,11 @@ public class NavController {
     }
 
     public void refreshProfile() {
-        var u = AppConfig.user();
-        coins.setText("◈ " + AppConfig.MARKET.balance(AppConfig.marketIdentity(), u.coins()));
-        points.setText("◆ " + u.points());
-        name.setText(u.name());
+        var user = AppConfig.user();
+        // Le solde mock peut évoluer après un achat, contrairement au profil initial.
+        coins.setText("◈ " + AppConfig.MARKET.balance(AppConfig.marketIdentity(), user.coins()));
+        points.setText("◆ " + user.points());
+        name.setText(user.pseudo());
     }
 
     @FXML

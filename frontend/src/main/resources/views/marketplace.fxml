@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<!-- Catalogue défilant, alimenté dynamiquement par le contrôleur. -->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="fr.miage.skull.controllers.MarketController" styleClass="page">
     <top>
@@ -13,7 +14,11 @@
                 <Label text="Choisissez l’apparence de vos fleurs et de votre crâne. Le set équipé sera utilisé lors de votre prochaine partie."
                        wrapText="true"/>
             </VBox>
-            <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="history-scroll">
+            <ScrollPane fitToWidth="true"
+                        VBox.vgrow="ALWAYS"
+                        vbarPolicy="AS_NEEDED"
+                        hbarPolicy="NEVER"
+                        styleClass="history-scroll">
                 <content>
                     <VBox fx:id="rows" spacing="8"/>
                 </content>

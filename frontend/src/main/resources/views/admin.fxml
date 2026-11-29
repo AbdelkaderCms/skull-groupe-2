@@ -1,13 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="fr.miage.skull.controllers.AdminController" styleClass="page">
-    <VBox alignment="CENTER" spacing="24" maxWidth="650" maxHeight="-Infinity" styleClass="panel">
-        <Label text="Administration" styleClass="logo"/>
-        <Label text="Gestion des signalements — à venir"/>
-        <Button text="Déconnexion" onAction="#logout" styleClass="gold"/>
-    </VBox>
-</StackPane>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<!-- Liste défilante des signalements et actions de modération. -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="fr.miage.skull.controllers.AdminController" styleClass="page">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="20" styleClass="nav">
+            <Label text="SKULL" styleClass="navlogo"/>
+            <Label text="Administration"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Déconnexion" onAction="#logout"/>
+        </HBox>
+    </top>
+    <center>
+        <VBox spacing="18" styleClass="content-area">
+            <Label text="Gestion des signalements" styleClass="round-section-title"/>
+            <Label fx:id="status" styleClass="dark"/>
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="history-scroll">
+                <content>
+                    <VBox fx:id="rows" spacing="16"/>
+                </content>
+            </ScrollPane>
+            <Button text="Actualiser" onAction="#refresh" styleClass="gold"/>
+        </VBox>
+    </center>
+</BorderPane>

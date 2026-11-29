@@ -1,5 +1,6 @@
 @import "marketplace.css";
 
+/* Palette et typographie communes. */
 .page {
     -fx-background-color: #f2eadb;
     -fx-font-family: "Liberation Sans";
@@ -42,6 +43,7 @@
     -fx-font-size: 23px;
 }
 
+/* Champs de saisie et boutons. */
 .text-field {
     -fx-background-color: #e8dcc5;
     -fx-border-color: #c69b50;
@@ -70,6 +72,7 @@
     -fx-opacity: 0.82;
 }
 
+/* Tuiles et profil. */
 .tile, .avatar {
     -fx-background-color: #eadcc5;
     -fx-background-radius: 100;
@@ -90,18 +93,43 @@
     -fx-text-fill: #722d38;
 }
 
+/* Boutons circulaires du menu. */
 .round {
     -fx-background-color: #722d38;
     -fx-border-color: #c69b50;
+    -fx-border-width: 2;
+
     -fx-background-radius: 100;
     -fx-border-radius: 100;
-    -fx-min-width: 150;
-    -fx-min-height: 150;
-    -fx-text-fill: #eadcc5;
-    -fx-text-alignment: center;
-    -fx-font-size: 16px;
+
+    -fx-min-width: 160;
+    -fx-pref-width: 160;
+    -fx-max-width: 160;
+
+    -fx-min-height: 160;
+    -fx-pref-height: 160;
+    -fx-max-height: 160;
+
+    -fx-alignment: center;
+    -fx-padding: 0;
 }
 
+.round-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #eadcc5;
+    -fx-stroke-width: 4;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.round-text {
+    -fx-text-fill: #eadcc5;
+    -fx-font-size: 16px;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+}
+
+/* Contenu sur fond beige et zones défilantes. */
 .dark {
     -fx-text-fill: #722d38;
 }
@@ -119,6 +147,7 @@
     -fx-background-color: #f2eadb;
 }
 
+/* Lignes de données et sélection. */
 .data-row, .data-header, .data-selected {
     -fx-background-color: #722d38;
     -fx-border-color: #c69b50;
@@ -141,3 +170,176 @@
 .data-selected .label {
     -fx-text-fill: #291b15;
 }
+
+/* Pièces et points */
+/* Couleurs des monnaies et contraste sur les lignes dorées. */
+.coins {
+    -fx-text-fill: #f0ca69;
+    -fx-font-weight: bold;
+}
+
+.points {
+    -fx-text-fill: #8dc5ff;
+    -fx-font-weight: bold;
+}
+
+/* Adaptation sur les lignes à fond clair */
+.data-selected .points,
+.market-equipped .points {
+    -fx-text-fill: #174b80;
+}
+
+.data-selected .coins,
+.market-equipped .coins {
+    -fx-text-fill: #634500;
+}
+
+/* =========================
+   HISTORIQUE DES PARTIES
+   ========================= */
+
+.history-card {
+    -fx-padding: 20 24;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-fill-width: true;
+}
+
+.history-id {
+    -fx-font-family: "Liberation Serif";
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+}
+
+.history-caption {
+    -fx-font-size: 11px;
+    -fx-text-fill: #d5bba4;
+    -fx-font-weight: bold;
+}
+
+.history-value {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+/* Résultat de la partie */
+
+.history-win {
+    -fx-background-color: #315a40;
+    -fx-text-fill: #c5edcd;
+    -fx-background-radius: 5;
+    -fx-padding: 8 16;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.history-loss {
+    -fx-background-color: #963e48;
+    -fx-text-fill: #ffd3cf;
+    -fx-background-radius: 5;
+    -fx-padding: 8 16;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+/* Participants */
+
+.history-player {
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+    -fx-border-color: rgba(198, 155, 80, 0.35);
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 10 14;
+    -fx-min-width: 115;
+    -fx-min-height: 75;
+}
+
+.history-player:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-border-color: #c69b50;
+}
+
+.history-player-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.history-report {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e6c6b5;
+    -fx-font-size: 11px;
+    -fx-padding: 2 6;
+}
+
+.history-report:hover {
+    -fx-text-fill: #ffb5ad;
+    -fx-underline: true;
+}
+
+/* Récompenses */
+
+.history-reward {
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+}
+
+/* Bouton de détail */
+
+.history-detail {
+    -fx-background-color: #c69b50;
+    -fx-text-fill: #291b15;
+    -fx-background-radius: 5;
+    -fx-font-weight: bold;
+    -fx-padding: 10 22;
+}
+
+/* Séparateurs */
+
+.history-card .separator .line {
+    -fx-border-color: #c69b5055 transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* =========================
+   DETAILS DES PARTIES
+   ========================= */
+
+.round-section-title {
+    -fx-font-family: "Liberation Serif";
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #722d38;
+}
+
+.round-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.round-number {
+    -fx-background-color: #c69b50;
+    -fx-background-radius: 100;
+    -fx-text-fill: #291b15;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+
+    -fx-min-width: 36;
+    -fx-pref-width: 36;
+    -fx-max-width: 36;
+
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-max-height: 36;
+
+    -fx-alignment: center;
+}
+
+/* Administration */
+/* Actions de modération. */
+.admin-ban { -fx-background-color: #963e48; -fx-text-fill: #ffd3cf; -fx-font-weight: bold; -fx-padding: 10 18; }
+.admin-reject { -fx-background-color: transparent; -fx-border-color: #c69b50; -fx-text-fill: #eadcc5; -fx-padding: 10 18; }
+
+/* Salle d'attente */
+/* Places et progression de la salle d’attente. */
+.lobby-slot { -fx-background-color: rgba(255,255,255,0.06); -fx-border-color: #c69b50; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 12; -fx-pref-width: 165; -fx-pref-height: 82; }
+.lobby-progress { -fx-accent: #c69b50; }
