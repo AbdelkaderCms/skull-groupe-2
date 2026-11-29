@@ -29,34 +29,24 @@ public class EnchereService {
 
     @Transactional
     public EnchereEntity consulterEnchereCourante(Long partieId, Integer mancheId) throws NotFoundException {
-        MancheEntity manche = trouverManche(trouverPartie(partieId), mancheId);
+        PartieEntity partie = this.partieRepository.findById(partieId)
+                .orElseThrow(() -> new NotFoundException("Manche introuvable"));
+        MancheEntity manche = trouverManche(partie, mancheId, "Manche introuvable");
         return derniereEnchere(manche);
     }
 
     @Transactional
-    public EtatMancheData encherir(Long partieId, Integer mancheId, String pseudo, EnchereEntity enchere) throws InvalidPayloadException, UnauthorizedException, NotFoundException, ForbiddenException, ConflictException {
-        if (enchere.getValeur() == null) {
-            throw new InvalidPayloadException("Valeur d'enchère manquante");
+    public EtatMancheData encherir(Long partieId, Integer mancheId, String pseudo, EnchereEntity enchere) throws InvalidPayloadException, UnauthorizedException, NotFoundException, ConflictException {
+        if (enchere.getValeur() == null || enchere.getMembreEntity().getId() == null) {
+            throw new InvalidPayloadException("Champs invalides ou manquants");
         }
         if (this.membreRepository.existsByPseudo(pseudo) == false) {
             throw new UnauthorizedException("Joueur inexistant");
         }
         MembreEntity membre = this.membreRepository.findByPseudo(pseudo);
-        PartieEntity partie = trouverPartie(partieId);
-        MancheEntity manche = trouverManche(partie, mancheId);
-
-        if (partie.getJoueurs().stream().noneMatch(j -> j.getId().equals(membre.getId()))) {
-            throw new ForbiddenException("Vous ne participez pas à cette partie");
-        }
-        if (aPasse(manche, membre)) {
-            throw new ForbiddenException("Vous vous êtes retiré de cette manche");
-        }
-        if (Boolean.TRUE.equals(manche.getEstEnCours()) == false || manche.getJoueurEntity() != null) {
-            throw new ConflictException("Enchère impossible : les enchères de cette manche sont terminées");
-        }
-        if (manche.getJoueurCourant() == null || manche.getJoueurCourant().getId().equals(membre.getId()) == false) {
-            throw new ConflictException("Enchère impossible : ce n'est pas votre tour");
-        }
+        PartieEntity partie = this.partieRepository.findById(partieId)
+                .orElseThrow(() -> new NotFoundException("Partie ou manche introuvable"));
+        MancheEntity manche = trouverManche(partie, mancheId, "Partie ou manche introuvable");
 
         EnchereEntity derniere = derniereEnchere(manche);
         int enchereCourante = 0;
@@ -64,8 +54,15 @@ public class EnchereService {
             enchereCourante = derniere.getValeur();
         }
         int tuilesPosees = nombreTuilesPosees(manche);
-        if (enchere.getValeur() <= enchereCourante || enchere.getValeur() > tuilesPosees) {
-            throw new ConflictException("Enchère impossible : la valeur doit être comprise entre " + (enchereCourante + 1) + " et " + tuilesPosees);
+        boolean possible = enchere.getMembreEntity().getId().equals(membre.getId())
+                && partie.getJoueurs().stream().anyMatch(j -> j.getId().equals(membre.getId()))
+                && aPasse(manche, membre) == false
+                && Boolean.TRUE.equals(manche.getEstEnCours())
+                && manche.getJoueurEntity() == null
+                && manche.getJoueurCourant() != null && manche.getJoueurCourant().getId().equals(membre.getId())
+                && enchere.getValeur() > enchereCourante && enchere.getValeur() <= tuilesPosees;
+        if (possible == false) {
+            throw new ConflictException("Enchère impossible");
         }
 
         enchere.setMembreEntity(membre);
@@ -83,16 +80,11 @@ public class EnchereService {
         return new EtatMancheData(manche, enchere);
     }
 
-    private PartieEntity trouverPartie(Long partieId) throws NotFoundException {
-        return this.partieRepository.findById(partieId)
-                .orElseThrow(() -> new NotFoundException("Partie inexistante"));
-    }
-
-    private MancheEntity trouverManche(PartieEntity partie, Integer mancheId) throws NotFoundException {
+    private MancheEntity trouverManche(PartieEntity partie, Integer mancheId, String message) throws NotFoundException {
         return partie.getMancheEntities().stream()
                 .filter(m -> m.getId().equals(mancheId))
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("Manche inexistante"));
+                .orElseThrow(() -> new NotFoundException(message));
     }
 
     private EnchereEntity derniereEnchere(MancheEntity manche) {

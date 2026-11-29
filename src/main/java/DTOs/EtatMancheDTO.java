@@ -1,25 +1,30 @@
 package DTOs;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class EtatMancheDTO {
     @Schema(description="Identifiant de la manche", example ="5", accessMode=Schema.AccessMode.READ_ONLY)
     private Integer mancheId;
-    @Schema(description="Enchère la plus haute", example ="3", accessMode=Schema.AccessMode.READ_ONLY)
-    private Integer enchereCourante;
-    @Schema(description="Pseudo du joueur qui a fait cette enchère", example ="jean123", accessMode=Schema.AccessMode.READ_ONLY)
-    private String pseudoEncherisseur;
-    @Schema(description="Pseudo du joueur dont c'est le tour", example ="bob45", accessMode=Schema.AccessMode.READ_ONLY)
-    private String pseudoJoueurCourant;
-    @Schema(description="Pseudo du challenger (null tant que les enchères continuent)", example ="jean123", accessMode=Schema.AccessMode.READ_ONLY)
-    private String pseudoChallenger;
+    @Schema(description="La manche est en cours", example ="true", accessMode=Schema.AccessMode.READ_ONLY)
+    private Boolean enCours;
+    @Schema(description="Phase de la manche", example ="ENCHERES", accessMode=Schema.AccessMode.READ_ONLY)
+    private String phase;
+    @Schema(description="Enchère en cours", accessMode=Schema.AccessMode.READ_ONLY)
+    private EnchereDTO enchereCourante;
+    @Schema(description="Identifiant du joueur dont c'est le tour", example ="4", accessMode=Schema.AccessMode.READ_ONLY)
+    private Long joueurCouranteId;
+    @Schema(description="Identifiant du challenger", example ="3", accessMode=Schema.AccessMode.READ_ONLY)
+    private Long challengerId;
 
-    public EtatMancheDTO(Integer mancheId, Integer enchereCourante, String pseudoEncherisseur, String pseudoJoueurCourant, String pseudoChallenger){
+    public EtatMancheDTO(Integer mancheId, Boolean enCours, String phase, EnchereDTO enchereCourante, Long joueurCouranteId, Long challengerId){
         this.mancheId=mancheId;
+        this.enCours=enCours;
+        this.phase=phase;
         this.enchereCourante=enchereCourante;
-        this.pseudoEncherisseur=pseudoEncherisseur;
-        this.pseudoJoueurCourant=pseudoJoueurCourant;
-        this.pseudoChallenger=pseudoChallenger;
+        this.joueurCouranteId=joueurCouranteId;
+        this.challengerId=challengerId;
     }
 
     public Integer getMancheId() {
@@ -30,35 +35,43 @@ public class EtatMancheDTO {
         this.mancheId = mancheId;
     }
 
-    public Integer getEnchereCourante() {
+    public Boolean getEnCours() {
+        return enCours;
+    }
+
+    public void setEnCours(Boolean enCours) {
+        this.enCours = enCours;
+    }
+
+    public String getPhase() {
+        return phase;
+    }
+
+    public void setPhase(String phase) {
+        this.phase = phase;
+    }
+
+    public EnchereDTO getEnchereCourante() {
         return enchereCourante;
     }
 
-    public void setEnchereCourante(Integer enchereCourante) {
+    public void setEnchereCourante(EnchereDTO enchereCourante) {
         this.enchereCourante = enchereCourante;
     }
 
-    public String getPseudoEncherisseur() {
-        return pseudoEncherisseur;
+    public Long getJoueurCouranteId() {
+        return joueurCouranteId;
     }
 
-    public void setPseudoEncherisseur(String pseudoEncherisseur) {
-        this.pseudoEncherisseur = pseudoEncherisseur;
+    public void setJoueurCouranteId(Long joueurCouranteId) {
+        this.joueurCouranteId = joueurCouranteId;
     }
 
-    public String getPseudoJoueurCourant() {
-        return pseudoJoueurCourant;
+    public Long getChallengerId() {
+        return challengerId;
     }
 
-    public void setPseudoJoueurCourant(String pseudoJoueurCourant) {
-        this.pseudoJoueurCourant = pseudoJoueurCourant;
-    }
-
-    public String getPseudoChallenger() {
-        return pseudoChallenger;
-    }
-
-    public void setPseudoChallenger(String pseudoChallenger) {
-        this.pseudoChallenger = pseudoChallenger;
+    public void setChallengerId(Long challengerId) {
+        this.challengerId = challengerId;
     }
 }

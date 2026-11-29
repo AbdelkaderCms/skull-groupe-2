@@ -3,29 +3,29 @@ package DTOs;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public class EnchereCouranteDTO {
-    @Schema(description="Enchère la plus haute déjà faite dans la manche (0 si aucune enchère)", example ="2", accessMode=Schema.AccessMode.READ_ONLY)
-    private Integer enchereCourante;
-    @Schema(description="Pseudo du joueur qui a fait cette enchère", example ="jean123", accessMode=Schema.AccessMode.READ_ONLY)
-    private String pseudoJoueur;
+    @Schema(description="Enchère en cours (null si aucune enchère)", accessMode=Schema.AccessMode.READ_ONLY)
+    private EnchereDTO enchereCourante;
+    @Schema(description="Enchère minimale possible", example ="3", accessMode=Schema.AccessMode.READ_ONLY)
+    private Integer enchereMinimale;
 
-    public EnchereCouranteDTO(Integer enchereCourante, String pseudoJoueur){
+    public EnchereCouranteDTO(EnchereDTO enchereCourante, Integer enchereMinimale){
         this.enchereCourante=enchereCourante;
-        this.pseudoJoueur=pseudoJoueur;
+        this.enchereMinimale=enchereMinimale;
     }
 
-    public Integer getEnchereCourante() {
+    public EnchereDTO getEnchereCourante() {
         return enchereCourante;
     }
 
-    public void setEnchereCourante(Integer enchereCourante) {
+    public void setEnchereCourante(EnchereDTO enchereCourante) {
         this.enchereCourante = enchereCourante;
     }
 
-    public String getPseudoJoueur() {
-        return pseudoJoueur;
+    public Integer getEnchereMinimale() {
+        return enchereMinimale;
     }
 
-    public void setPseudoJoueur(String pseudoJoueur) {
-        this.pseudoJoueur = pseudoJoueur;
+    public void setEnchereMinimale(Integer enchereMinimale) {
+        this.enchereMinimale = enchereMinimale;
     }
 }

@@ -1,7 +1,7 @@
 package Services;
 
 import Entities.*;
-import Exceptions.ConflictException;
+import Exceptions.ForbiddenException;
 import Exceptions.NotFoundException;
 import Exceptions.UnauthorizedException;
 import Repositories.EvenementRepository;
@@ -22,19 +22,21 @@ public class QuitterPartieService {
     }
 
     @Transactional
-    public void quitterPartie(Long partieId, String pseudo) throws UnauthorizedException, NotFoundException, ConflictException {
+    public void quitterPartie(Long partieId, Long joueurId, String pseudo) throws UnauthorizedException, NotFoundException, ForbiddenException {
         if (this.membreRepository.existsByPseudo(pseudo) == false) {
             throw new UnauthorizedException("Joueur inexistant");
         }
         MembreEntity membre = this.membreRepository.findByPseudo(pseudo);
         PartieEntity partie = this.partieRepository.findById(partieId)
-                .orElseThrow(() -> new NotFoundException("Partie inexistante"));
-
-        if (partie.getJoueurs().stream().noneMatch(j -> j.getId().equals(membre.getId()))) {
-            throw new NotFoundException("Joueur absent de cette partie");
+                .orElseThrow(() -> new NotFoundException("Joueur inexistant"));
+        if (partie.getJoueurs().stream().noneMatch(j -> j.getId().equals(joueurId))) {
+            throw new NotFoundException("Joueur inexistant");
+        }
+        if (joueurId.equals(membre.getId()) == false) {
+            throw new ForbiddenException("Accès Interdit");
         }
         if (partie.getGagnant() != null) {
-            throw new ConflictException("Partie terminée");
+            return;
         }
 
         //Partie pas encore commencée

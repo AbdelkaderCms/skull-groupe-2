@@ -50,51 +50,48 @@ public class GameController {
     //Rejoindre une partie
     //Démarrer une partie
 
-    //Consulter l'enchère en cours
-    @Operation(summary="Consulter l'enchère la plus haute de la manche")
+    //Consulter l'enchère courante
+    @Operation(summary="Consulter l'enchère en cours et l'enchère minimale possible")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK (enchère à 0 si aucune enchère)"),
-        @ApiResponse(responseCode = "404", description = "Partie ou manche inexistante")
+        @ApiResponse(responseCode = "200", description = "OK"),
+        @ApiResponse(responseCode = "404", description = "Manche introuvable")
     })
     @GetMapping("/{partieId}/manches/{mancheId}/encheres/courante")
     public ResponseEntity<EnchereCouranteDTO> consulterEnchereCourante(@PathVariable Long partieId, @PathVariable Integer mancheId){
-        EnchereCouranteDTO dto = enchereMapper.toDto(enchereService.consulterEnchereCourante(partieId, mancheId));
+        EnchereCouranteDTO dto = enchereMapper.toEnchereCouranteDto(enchereService.consulterEnchereCourante(partieId, mancheId));
         return ResponseEntity.ok().body(dto);
     }
 
     //Enchérir
     @Operation(summary="Enchérir ou surenchérir")
     @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Enchère enregistrée"),
-        @ApiResponse(responseCode = "400", description = "Valeur manquante"),
-        @ApiResponse(responseCode = "401", description = "Utilisateur non connecté"),
-        @ApiResponse(responseCode = "403", description = "Le joueur ne participe pas à cette partie ou s'est retiré de la manche"),
-        @ApiResponse(responseCode = "404", description = "Partie ou manche inexistante"),
-        @ApiResponse(responseCode = "409", description = "Enchère impossible (pas son tour, valeur invalide, enchères terminées)")
+        @ApiResponse(responseCode = "200", description = "Enchère enregistrée"),
+        @ApiResponse(responseCode = "404", description = "Partie ou manche introuvable"),
+        @ApiResponse(responseCode = "409", description = "Enchère impossible")
     })
     @PostMapping("/{partieId}/manches/{mancheId}/encheres")
     public ResponseEntity<EtatMancheDTO> encherir(@PathVariable Long partieId, @PathVariable Integer mancheId,
                                                   @RequestParam String pseudo, @RequestBody CreerEnchereDTO dto){
         EtatMancheDTO etat = enchereMapper.toDto(enchereService.encherir(partieId, mancheId, pseudo, enchereMapper.toEntity(dto)));
-        return ResponseEntity.status(HttpStatus.CREATED).body(etat);
+        return ResponseEntity.ok().body(etat);
     }
     //Poser une tuile
     // Révéler une tuile
     //Passer son tour
 
     //Quitter une partie en cours
-    @Operation(summary="Quitter une partie (une IA jouera à la place du joueur si la partie a commencé)")
+    @Operation(summary="Quitter une partie")
     @ApiResponses({
         @ApiResponse(responseCode = "204", description = "Partie quittée"),
-        @ApiResponse(responseCode = "401", description = "Utilisateur non connecté"),
-        @ApiResponse(responseCode = "404", description = "Partie inexistante ou joueur absent de la partie"),
-        @ApiResponse(responseCode = "409", description = "Partie terminée")
+        @ApiResponse(responseCode = "403", description = "Accès Interdit"),
+        @ApiResponse(responseCode = "404", description = "Joueur inexistant")
     })
-    @DeleteMapping("/{partieId}/joueurs")
-    public ResponseEntity<Void> quitterPartie(@PathVariable Long partieId, @RequestParam String pseudo){
-        this.quitterPartieService.quitterPartie(partieId, pseudo);
+    @PatchMapping("/{partieId}/joueurs/{joueurId}")
+    public ResponseEntity<Void> quitterPartie(@PathVariable Long partieId, @PathVariable Long joueurId, @RequestParam String pseudo){
+        this.quitterPartieService.quitterPartie(partieId, joueurId, pseudo);
         return ResponseEntity.noContent().build();
     }
+
 
     //Fin de la manche
     //Fin de partie
