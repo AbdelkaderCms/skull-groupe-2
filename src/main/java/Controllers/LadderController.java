@@ -1,7 +1,9 @@
 package Controllers;
 
 import DTOs.HistoriquePartieDTO;
+import DTOs.HistoriqueResponseDTO;
 import DTOs.ScoreDTO;
+import DTOs.ScoresResponseDTO;
 import Mappers.LadderMapper;
 import Services.LadderService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -38,15 +40,15 @@ public class LadderController {
         @ApiResponse(responseCode = "204", description = "Aucune partie dans l'historique")
     })
     @GetMapping("/me/historique")
-    public ResponseEntity<List<HistoriquePartieDTO>> consulterHistorique(@RequestParam String pseudo) {
-        List<HistoriquePartieDTO> historique = service.consulterHistorique(pseudo)
+    public ResponseEntity<HistoriqueResponseDTO> consulterHistorique(@RequestParam String pseudo) {
+        List<HistoriquePartieDTO> parties = service.consulterHistorique(pseudo)
                 .stream()
                 .map(partie -> mapper.toHistoriqueDto(partie, pseudo))
                 .toList();
-        if (historique.isEmpty()) {
+        if (parties.isEmpty()) {
             return ResponseEntity.noContent().build(); // 204 : le diagramme demande "Historique vide"
         }
-        return ResponseEntity.ok(historique);
+        return ResponseEntity.ok(new HistoriqueResponseDTO(parties)); // objet {"parties": [...]} 
     }
 
     // GET api/membres/scores : le classement des membres par points, avec leurs victoires
@@ -55,11 +57,11 @@ public class LadderController {
         @ApiResponse(responseCode = "200", description = "Tableau des scores")
     })
     @GetMapping("/scores")
-    public ResponseEntity<List<ScoreDTO>> consulterScores() {
+    public ResponseEntity<ScoresResponseDTO> consulterScores() {
         List<ScoreDTO> scores = service.consulterScores()
                 .stream()
                 .map(mapper::toScoreDto)
                 .toList();
-        return ResponseEntity.ok(scores);
+        return ResponseEntity.ok(new ScoresResponseDTO(scores)); // objet {"scores": [...]} 
     }
 }
