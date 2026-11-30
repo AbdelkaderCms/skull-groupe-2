@@ -3,29 +3,56 @@ package Mappers;
 import DTOs.HistoriquePartieDTO;
 import DTOs.ScoreDTO;
 import Entities.JoueurEntity;
-import Entities.MembreEntity;
+import Entities.MancheEntity;
 import Entities.PartieEntity;
+import Models.ScoreData;
 import org.springframework.stereotype.Component;
 
-// Mapper du Ladder : convertit les entités en DTO
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+// Mapper du Ladder : convertit les entités et les données en DTO
 @Component
 public class LadderMapper {
 
-    // Convertit une partie en ligne d'historique
-    public HistoriquePartieDTO toHistoriqueDto(PartieEntity partie) {
+    // Convertit une partie en ligne d'historique, du point de vue du joueur courant 
+    public HistoriquePartieDTO toHistoriqueDto(PartieEntity partie, String pseudoCourant) {
         if (partie == null) {
             return null;
         }
         JoueurEntity gagnant = partie.getGagnant();
         String pseudoGagnant = (gagnant == null) ? null : gagnant.getPseudo(); // pas de gagnant si la partie est en cours
-        return new HistoriquePartieDTO(partie.getId(), partie.getDate(), partie.getNbJoueurs(), partie.getNbIA(), pseudoGagnant);
+
+        // Pseudos de tous les joueurs de la partie, triés pour avoir un ordre stable
+        List<String> pseudos = new ArrayList<>();
+        if (partie.getJoueurs() != null) {
+            for (JoueurEntity joueur : partie.getJoueurs()) {
+                pseudos.add(joueur.getPseudo());
+            }
+        }
+        Collections.sort(pseudos);
+
+        // Défis gagnés par le joueur courant : manches où il est le challenger et où le défi est gagné
+        int nbDefisGagnes = 0;
+        if (partie.getMancheEntities() != null) {
+            for (MancheEntity manche : partie.getMancheEntities()) {
+                JoueurEntity challenger = manche.getJoueurEntity();
+                if (Boolean.TRUE.equals(manche.getEstGagnee()) && challenger != null
+                        && pseudoCourant.equals(challenger.getPseudo())) {
+                    nbDefisGagnes++;
+                }
+            }
+        }
+        return new HistoriquePartieDTO(partie.getId(), partie.getDate(), partie.getNbJoueurs(), partie.getNbIA(),
+                pseudoGagnant, pseudos, nbDefisGagnes);
     }
 
-    // Convertit un membre en ligne du tableau des scores
-    public ScoreDTO toScoreDto(MembreEntity membre) {
-        if (membre == null) {
+    // Convertit une ligne de données du tableau des scores en DTO
+    public ScoreDTO toScoreDto(ScoreData score) {
+        if (score == null) {
             return null;
         }
-        return new ScoreDTO(membre.getPseudo(), membre.getPoints());
+        return new ScoreDTO(score.getPseudo(), score.getPoints(), score.getNbVictoires());
     }
 }

@@ -10,8 +10,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -30,17 +30,18 @@ public class LadderController {
         this.mapper = mapper;
     }
 
-    // GET api/membres/5/historique : les 5 dernières parties du membre 5
-    @Operation(summary = "Consulter l'historique (5 dernières parties) d'un membre")
+    // GET api/membres/me/historique?pseudo=jean123 : les 5 dernières parties du membre connecté
+    // (le pseudo remplace le jeton en attendant la sécurisation)
+    @Operation(summary = "Consulter l'historique (5 dernières parties) du membre connecté")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Historique trouvé"),
         @ApiResponse(responseCode = "204", description = "Aucune partie dans l'historique")
     })
-    @GetMapping("/{id}/historique")
-    public ResponseEntity<List<HistoriquePartieDTO>> consulterHistorique(@PathVariable Long id) {
-        List<HistoriquePartieDTO> historique = service.consulterHistorique(id)
+    @GetMapping("/me/historique")
+    public ResponseEntity<List<HistoriquePartieDTO>> consulterHistorique(@RequestParam String pseudo) {
+        List<HistoriquePartieDTO> historique = service.consulterHistorique(pseudo)
                 .stream()
-                .map(mapper::toHistoriqueDto)
+                .map(partie -> mapper.toHistoriqueDto(partie, pseudo))
                 .toList();
         if (historique.isEmpty()) {
             return ResponseEntity.noContent().build(); // 204 : le diagramme demande "Historique vide"
@@ -48,7 +49,7 @@ public class LadderController {
         return ResponseEntity.ok(historique);
     }
 
-    // GET api/membres/scores : le classement des membres par points
+    // GET api/membres/scores : le classement des membres par points, avec leurs victoires
     @Operation(summary = "Consulter le tableau des scores")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Tableau des scores")

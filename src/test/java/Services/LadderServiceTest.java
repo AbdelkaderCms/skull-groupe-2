@@ -15,10 +15,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import Entities.MembreEntity;
 import Entities.PartieEntity;
+import Models.ScoreData;
 import Repositories.MembreRepository;
 import Repositories.PartieRepository;
 
-// Tests de LadderService 
+// Tests de LadderService : les repositories sont des mocks, pas de vraie base
 @ExtendWith(MockitoExtension.class)
 class LadderServiceTest {
 
@@ -29,31 +30,45 @@ class LadderServiceTest {
     private MembreRepository membreRepo; 
 
     @InjectMocks
-    private LadderService service;
+    private LadderService service; 
 
-    // Teste que l'historique retourne les parties trouvées pour le membre
+    // Teste que l'historique retourne les parties trouvées pour le pseudo
     @Test
-    void consulterHistorique_retourneLesPartiesDuMembre() {
-        when(partieRepo.findTop5ByJoueurs_IdOrderByDateDesc(1L)).thenReturn(List.of(new PartieEntity(4, 1)));
+    void consulterHistorique_retourneLesPartiesDuJoueur() {
+        when(partieRepo.findTop5ByJoueurs_PseudoOrderByDateDesc("jean123")).thenReturn(List.of(new PartieEntity(4, 1)));
 
-        assertEquals(1, service.consulterHistorique(1L).size());
-        verify(partieRepo).findTop5ByJoueurs_IdOrderByDateDesc(1L);
+        assertEquals(1, service.consulterHistorique("jean123").size());
+        verify(partieRepo).findTop5ByJoueurs_PseudoOrderByDateDesc("jean123");
     }
 
-    // Teste qu'un membre sans partie obtient une liste vide
+    // Teste qu'un joueur sans partie obtient une liste vide
     @Test
     void consulterHistorique_aucunePartie_retourneListeVide() {
-        when(partieRepo.findTop5ByJoueurs_IdOrderByDateDesc(2L)).thenReturn(List.of());
+        when(partieRepo.findTop5ByJoueurs_PseudoOrderByDateDesc("bob")).thenReturn(List.of());
 
-        assertTrue(service.consulterHistorique(2L).isEmpty());
+        assertTrue(service.consulterHistorique("bob").isEmpty());
     }
 
-    // Teste que le tableau des scores utilise le classement par points du repository
+    // Teste que les scores sont classés comme dans le repository et complétés par le nombre de victoires
     @Test
-    void consulterScores_utiliseLeClassementDuRepository() {
-        when(membreRepo.findAllByOrderByPointsDesc()).thenReturn(List.of(new MembreEntity(), new MembreEntity()));
+    void consulterScores_ajouteLeNombreDeVictoires() {
+        MembreEntity alice = new MembreEntity();
+        alice.setPseudo("alice");
+        alice.setPoints(300);
+        MembreEntity bob = new MembreEntity();
+        bob.setPseudo("bob");
+        bob.setPoints(100);
+        when(membreRepo.findAllByOrderByPointsDesc()).thenReturn(List.of(alice, bob));
+        when(partieRepo.countByGagnantEntity_Pseudo("alice")).thenReturn(3L);
+        when(partieRepo.countByGagnantEntity_Pseudo("bob")).thenReturn(0L);
 
-        assertEquals(2, service.consulterScores().size());
-        verify(membreRepo).findAllByOrderByPointsDesc();
+        List<ScoreData> resultat = service.consulterScores();
+
+        assertEquals(2, resultat.size());
+        assertEquals("alice", resultat.get(0).getPseudo());
+        assertEquals(300, resultat.get(0).getPoints());
+        assertEquals(3L, resultat.get(0).getNbVictoires());
+        assertEquals("bob", resultat.get(1).getPseudo());
+        assertEquals(0L, resultat.get(1).getNbVictoires());
     }
 }

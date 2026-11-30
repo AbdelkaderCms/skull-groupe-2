@@ -44,4 +44,9 @@ public class MancheEntity {
     public void setEstGagnee(Boolean estGagnee) {
         this.estGagnee = estGagnee;
     }
+
+
+    public JoueurEntity getJoueurEntity() {
+        return joueurEntity;
+    }
 }
