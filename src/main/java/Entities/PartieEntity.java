@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -14,13 +15,17 @@ public class PartieEntity {
     private Integer nbJoueurs;
     private Integer nbIA;
     private LocalDateTime date;
+
+    @ManyToOne
+    private JoueurEntity joueurCourant;
+
     @ManyToOne
     //Gagnant
     private JoueurEntity gagnantEntity;
 
     @OneToMany
     @JoinColumn(name="partie_id", referencedColumnName = "id")
-    private Set<MancheEntity> mancheEntities;
+    private List<MancheEntity> mancheEntities;
 
     @ManyToMany
     @JoinTable(
@@ -28,7 +33,7 @@ public class PartieEntity {
             joinColumns =@JoinColumn(name="partie_entity_id"),
             inverseJoinColumns=@JoinColumn(name = "joueur_entity_id")
     )
-    private Set<JoueurEntity> joueurs;
+    private List<JoueurEntity> joueurs;
 
     public PartieEntity(){}
     public PartieEntity(Integer nbJoueurs,Integer nbIA){
@@ -57,16 +62,23 @@ public class PartieEntity {
         return date;
     }
 
-    public Set<JoueurEntity> getJoueurs() {
+    public List<JoueurEntity> getJoueurs() {
         return joueurs;
     }
 
-    public Set<MancheEntity> getMancheEntities() {
+    public List<MancheEntity> getMancheEntities() {
         return mancheEntities;
+    }
+
+    public JoueurEntity getJoueurCourant() {
+        return joueurCourant;
+    }
+
+    public void setJoueurCourant(JoueurEntity joueurCourant) {
+        this.joueurCourant = joueurCourant;
     }
 
     public void ajoutJoueur(JoueurEntity joueur){
         this.joueurs.add(joueur);
     }
-
 }

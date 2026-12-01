@@ -30,4 +30,7 @@ public class SetEntity {
         return id;
     }
 
+    public Set<TuileEntity> getTuileEntities() {
+        return tuileEntities;
+    }
 }

@@ -19,4 +19,12 @@ public class CoupEntity {
     public void setId(Integer id) {
         this.id = id;
     }
+
+    public MembreEntity getMembreEntity() {
+        return membreEntity;
+    }
+
+    public void setMembreEntity(MembreEntity membreEntity) {
+        this.membreEntity = membreEntity;
+    }
 }

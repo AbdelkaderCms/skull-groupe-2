@@ -1,14 +1,16 @@
 package Services;
 import DTOs.CreerPartieDTO;
-import Entities.PartieEntity;
+import Entities.*;
 import Exceptions.InvalidPayloadException;
 import Repositories.JoueurRepository;
 import Repositories.PartieRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class GameService {
@@ -36,6 +38,30 @@ public class GameService {
         partieEntity.ajoutJoueur(this.joueurRepository.getJoueurEntitiesByPseudo(pseudo));
         this.partieRepository.save(partieEntity);
         return partieEntity;
+    }
+
+
+    private boolean aPasse(MancheEntity manche, JoueurEntity joueur) {
+        for (CoupEntity coup : manche.getCoupEntities()) {
+            if (coup instanceof PasseEntity && coup.getMembreEntity() != null && coup.getMembreEntity().getId().equals(joueur.getId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+    public JoueurEntity joueurCourant(PartieEntity partie){
+        JoueurEntity joueurCourant=partie.getJoueurCourant();
+        List<JoueurEntity> joueurs =partie.getJoueurs();
+        int pos=joueurs.indexOf(joueurCourant);
+        pos=(pos+1)%joueurs.size();
+        JoueurEntity prochainJoueur;
+        while(joueurs.get(pos).getSetEntity().getTuileEntities().isEmpty()||aPasse(partie.getMancheEntities().getLast(),joueurs.get(pos))){
+            pos=(pos+1)%joueurs.size();
+        }
+        prochainJoueur=joueurs.get(pos);
+        return prochainJoueur;
     }
 
 }
