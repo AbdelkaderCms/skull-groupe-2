@@ -7,9 +7,7 @@ import DTOs.EnchereCouranteDTO;
 import DTOs.EtatMancheDTO;
 import Mappers.CreerPartieResponseMapper;
 import Mappers.EnchereMapper;
-import Services.EnchereService;
 import Services.GameService;
-import Services.QuitterPartieService;
 import io.swagger.v3.oas.annotations.*;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -24,15 +22,11 @@ import org.springframework.web.bind.annotation.*;
 public class GameController {
     private final GameService service;
     private final CreerPartieResponseMapper mapper;
-    private final EnchereService enchereService;
     private final EnchereMapper enchereMapper;
-    private final QuitterPartieService quitterPartieService;
-    public GameController(GameService service,CreerPartieResponseMapper mapper,EnchereService enchereService,EnchereMapper enchereMapper,QuitterPartieService quitterPartieService){
+    public GameController(GameService service,CreerPartieResponseMapper mapper,EnchereMapper enchereMapper){
         this.service=service;
         this.mapper=mapper;
-        this.enchereService=enchereService;
         this.enchereMapper=enchereMapper;
-        this.quitterPartieService=quitterPartieService;
     }
 
 
@@ -58,7 +52,7 @@ public class GameController {
     })
     @GetMapping("/{partieId}/manches/{mancheId}/encheres/courante")
     public ResponseEntity<EnchereCouranteDTO> consulterEnchereCourante(@PathVariable Long partieId, @PathVariable Integer mancheId){
-        EnchereCouranteDTO dto = enchereMapper.toEnchereCouranteDto(enchereService.consulterEnchereCourante(partieId, mancheId));
+        EnchereCouranteDTO dto = enchereMapper.toEnchereCouranteDto(service.consulterEnchereCourante(partieId, mancheId));
         return ResponseEntity.ok().body(dto);
     }
 
@@ -72,7 +66,7 @@ public class GameController {
     @PostMapping("/{partieId}/manches/{mancheId}/encheres")
     public ResponseEntity<EtatMancheDTO> encherir(@PathVariable Long partieId, @PathVariable Integer mancheId,
                                                   @RequestParam String pseudo, @RequestBody CreerEnchereDTO dto){
-        EtatMancheDTO etat = enchereMapper.toDto(enchereService.encherir(partieId, mancheId, pseudo, enchereMapper.toEntity(dto)));
+        EtatMancheDTO etat = enchereMapper.toDto(service.encherir(partieId, mancheId, pseudo, enchereMapper.toEntity(dto)));
         return ResponseEntity.ok().body(etat);
     }
     //Poser une tuile
@@ -88,7 +82,7 @@ public class GameController {
     })
     @PatchMapping("/{partieId}/joueurs/{joueurId}")
     public ResponseEntity<Void> quitterPartie(@PathVariable Long partieId, @PathVariable Long joueurId, @RequestParam String pseudo){
-        this.quitterPartieService.quitterPartie(partieId, joueurId, pseudo);
+        this.service.quitterPartie(partieId, joueurId, pseudo);
         return ResponseEntity.noContent().build();
     }
 
