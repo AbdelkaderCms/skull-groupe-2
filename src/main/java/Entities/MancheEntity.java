@@ -67,4 +67,12 @@ public class MancheEntity {
     public Set<CoupEntity> getCoupEntities() {
         return coupEntities;
     }
+
+    public TuileEntity getTuileEntity() {
+        return tuileEntity;
+    }
+
+    public void setTuileEntity(TuileEntity tuileEntity) {
+        this.tuileEntity = tuileEntity;
+    }
 }

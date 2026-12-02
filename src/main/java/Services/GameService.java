@@ -3,18 +3,21 @@ import DTOs.CreerPartieDTO;
 import Entities.*;
 import Exceptions.*;
 import Models.EtatMancheData;
+import Models.RevelationData;
 import Repositories.EnchereRepository;
 import Repositories.EvenementRepository;
 import Repositories.JoueurRepository;
 import Repositories.MancheRepository;
 import Repositories.MembreRepository;
 import Repositories.PartieRepository;
+import Repositories.SetRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 
 @Service
 public class GameService {
@@ -25,14 +28,17 @@ public class GameService {
     private final MancheRepository mancheRepository;
     private final EnchereRepository enchereRepository;
     private final EvenementRepository evenementRepository;
+    private final SetRepository setRepository;
+    private final Random random = new Random();
     public GameService(JoueurRepository joueurRepository, PartieRepository partieRepository, MembreRepository membreRepository, MancheRepository mancheRepository,
-                       EnchereRepository enchereRepository, EvenementRepository evenementRepository) {
+                       EnchereRepository enchereRepository, EvenementRepository evenementRepository, SetRepository setRepository) {
         this.joueurRepository = joueurRepository;
         this.partieRepository = partieRepository;
         this.membreRepository = membreRepository;
         this.mancheRepository = mancheRepository;
         this.enchereRepository = enchereRepository;
         this.evenementRepository = evenementRepository;
+        this.setRepository = setRepository;
     }
 
 
@@ -51,6 +57,36 @@ public class GameService {
         partieEntity.ajoutJoueur(this.joueurRepository.getJoueurEntitiesByPseudo(pseudo));
         this.partieRepository.save(partieEntity);
         return partieEntity;
+    }
+
+    @Transactional
+    public void rejoindrePartie(Long partieId, String pseudo) throws UnauthorizedException, NotFoundException, ConflictException {
+        MembreEntity membre = trouverMembre(pseudo);
+        PartieEntity partie = this.partieRepository.findById(partieId)
+                .orElseThrow(() -> new NotFoundException("Partie inexistante"));
+
+        if (partie.getJoueurs().stream().anyMatch(j -> j.getId().equals(membre.getId()))) {
+            return;
+        }
+        if (partie.getMancheEntities().isEmpty() == false) {
+            throw new ConflictException("Partie en cours");
+        }
+        if (partie.getJoueurs().size() >= partie.getNbJoueurs()) {
+            throw new ConflictException("Partie complète");
+        }
+
+        //Motifs : set courant du membre, sinon un set au hasard
+        SetEntity set = membre.getSetCourant();
+        if (set == null) {
+            List<SetEntity> sets = this.setRepository.findAll();
+            if (sets.isEmpty() == false) {
+                set = sets.get(random.nextInt(sets.size()));
+            }
+        }
+        membre.setSetEntity(set);
+
+        partie.ajoutJoueur(membre);
+        this.partieRepository.save(partie);
     }
 
     @Transactional
@@ -101,6 +137,51 @@ public class GameService {
         }
         this.mancheRepository.save(manche);
         return new EtatMancheData(manche, enchere);
+    }
+
+    @Transactional
+    public RevelationData revelerTuile(Long partieId, Integer mancheId, String pseudo, Long joueurId) throws UnauthorizedException, NotFoundException, ConflictException {
+        MembreEntity membre = trouverMembre(pseudo);
+        PartieEntity partie = this.partieRepository.findById(partieId)
+                .orElseThrow(() -> new NotFoundException("Partie ou manche introuvable"));
+        MancheEntity manche = trouverManche(partie, mancheId, "Partie ou manche introuvable");
+
+        JoueurEntity challenger = manche.getJoueurEntity();
+        if (Boolean.TRUE.equals(manche.getEstEnCours()) == false || challenger == null
+                || challenger.getId().equals(membre.getId()) == false || membre.getId().equals(joueurId) == false) {
+            throw new ConflictException("Révélation impossible");
+        }
+
+        //Le challenger révèle d'abord toute sa pile, puis celles des autres joueurs
+        PoseTuileEntity pose = tuileDuDessus(manche, membre);
+        List<JoueurEntity> ordre = ordreDeLaTable(partie, membre);
+        for (int i = 1; i < ordre.size() && pose == null; i++) {
+            pose = tuileDuDessus(manche, ordre.get(i));
+        }
+        if (pose == null) {
+            throw new ConflictException("Le joueur n'a plus de tuile à révéler");
+        }
+        pose.getTuileEntity().setEstCache(false);
+
+        int objectif = 0;
+        EnchereEntity derniere = derniereEnchere(manche);
+        if (derniere != null) {
+            objectif = derniere.getValeur();
+        }
+        int fleurs = fleursRevelees(manche);
+        String statut = "EN_COURS";
+        if (pose.getTuileEntity().getType() == TypeTuile.CRANE) {
+            statut = "ECHOUE";
+            manche.setEstEnCours(false);
+            manche.setEstGagnee(false);
+            manche.setTuileEntity(tuilePerdue(partie, membre));
+        } else if (fleurs == objectif) {
+            statut = "REUSSI";
+            manche.setEstEnCours(false);
+            manche.setEstGagnee(true);
+        }
+        this.mancheRepository.save(manche);
+        return new RevelationData(pose, objectif, fleurs, statut);
     }
 
     @Transactional
@@ -203,6 +284,45 @@ public class GameService {
             }
         }
         return joueur;
+    }
+
+    private PoseTuileEntity tuileDuDessus(MancheEntity manche, JoueurEntity joueur) {
+        PoseTuileEntity dessus = null;
+        for (CoupEntity coup : manche.getCoupEntities()) {
+            if (coup instanceof PoseTuileEntity pose && Boolean.FALSE.equals(pose.getTuileEntity().getEstCache()) == false
+                    && pose.getMembreEntity() != null && pose.getMembreEntity().getId().equals(joueur.getId())
+                    && (dessus == null || pose.getId() > dessus.getId())) {
+                dessus = pose;
+            }
+        }
+        return dessus;
+    }
+
+    private int fleursRevelees(MancheEntity manche) {
+        int fleurs = 0;
+        for (CoupEntity coup : manche.getCoupEntities()) {
+            if (coup instanceof PoseTuileEntity pose && Boolean.FALSE.equals(pose.getTuileEntity().getEstCache())
+                    && pose.getTuileEntity().getType() == TypeTuile.FLEUR) {
+                fleurs++;
+            }
+        }
+        return fleurs;
+    }
+
+    private TuileEntity tuilePerdue(PartieEntity partie, MembreEntity membre) {
+        if (membre.getSetEntity() == null) {
+            return null;
+        }
+        List<TuileEntity> restantes = new ArrayList<>(membre.getSetEntity().getTuileEntities());
+        for (MancheEntity manche : partie.getMancheEntities()) {
+            if (manche.getTuileEntity() != null && manche.getJoueurEntity() != null && manche.getJoueurEntity().getId().equals(membre.getId())) {
+                restantes.removeIf(t -> t.getId().equals(manche.getTuileEntity().getId()));
+            }
+        }
+        if (restantes.isEmpty()) {
+            return null;
+        }
+        return restantes.get(random.nextInt(restantes.size()));
     }
 
 }

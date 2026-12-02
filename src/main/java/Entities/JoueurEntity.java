@@ -30,4 +30,12 @@ public class JoueurEntity {
     public void setPseudo(String pseudo) {
         this.pseudo = pseudo;
     }
+
+    public SetEntity getSetEntity() {
+        return setEntity;
+    }
+
+    public void setSetEntity(SetEntity setEntity) {
+        this.setEntity = setEntity;
+    }
 }
