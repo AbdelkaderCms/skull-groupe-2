@@ -7,5 +7,13 @@ import jakarta.persistence.Id;
 public class TuileEntity {
     @Id
     private Integer id;
-    private Boolean estCache;
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
 }

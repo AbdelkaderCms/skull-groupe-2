@@ -2,6 +2,7 @@ package Entities;
 
 import jakarta.persistence.*;
 
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -14,12 +15,13 @@ public class MancheEntity {
     @ManyToOne
     private JoueurEntity joueurEntity;
 
+    //Tuile perdue (0/1)
     @ManyToOne
     private TuileEntity tuileEntity;
 
     @OneToMany
     @JoinColumn(name="manche_id", referencedColumnName = "id")
-    private Set<CoupEntity> coupEntities;
+    private List<CoupEntity> coupEntities;
 
     public Integer getId() {
         return id;
@@ -52,7 +54,11 @@ public class MancheEntity {
         this.joueurEntity = joueurEntity;
     }
 
-    public Set<CoupEntity> getCoupEntities() {
+    public List<CoupEntity> getCoupEntities() {
         return coupEntities;
+    }
+
+    public TuileEntity getTuileEntity() {
+        return tuileEntity;
     }
 }

@@ -1,9 +1,14 @@
 package Services;
 import DTOs.CreerPartieDTO;
 import Entities.*;
+import Exceptions.ConflictException;
+import Exceptions.ForbiddenException;
 import Exceptions.InvalidPayloadException;
+import Exceptions.NotFoundException;
 import Repositories.JoueurRepository;
+import Repositories.MancheRepository;
 import Repositories.PartieRepository;
+import Repositories.TuileRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -17,9 +22,13 @@ public class GameService {
     private final List<String> iaListe = new ArrayList<>(List.of("AliceIA", "BobIA", "CharlyIA", "DavidIA", "EmmaIA"));
     private  final JoueurRepository joueurRepository;
     private final PartieRepository partieRepository;
-    public GameService(JoueurRepository joueurRepository, PartieRepository partieRepository) {
+    private final TuileRepository tuileRepository;
+    private final MancheRepository mancheRepository;
+    public GameService(JoueurRepository joueurRepository, PartieRepository partieRepository, TuileRepository tuileRepository, MancheRepository mancheRepository) {
         this.joueurRepository = joueurRepository;
         this.partieRepository = partieRepository;
+        this.tuileRepository=tuileRepository;
+        this.mancheRepository=mancheRepository;
     }
 
 
@@ -43,7 +52,7 @@ public class GameService {
 
     private boolean aPasse(MancheEntity manche, JoueurEntity joueur) {
         for (CoupEntity coup : manche.getCoupEntities()) {
-            if (coup instanceof PasseEntity && coup.getMembreEntity() != null && coup.getMembreEntity().getId().equals(joueur.getId())) {
+            if (coup instanceof PasseEntity && coup.getJoueurEntity() != null && coup.getJoueurEntity().getId().equals(joueur.getId())) {
                 return true;
             }
         }
@@ -64,4 +73,57 @@ public class GameService {
         return prochainJoueur;
     }
 
+    public void poserUneTuile(Integer tuileId, String pseudo, Long partieId) throws ConflictException, ForbiddenException, NotFoundException, InvalidPayloadException {
+        if(tuileId<0 || tuileId>3){
+            throw new InvalidPayloadException("Identifiant tuile invalide");
+        }
+        PartieEntity partie=this.partieRepository.findById(partieId).orElseThrow(()-> new NotFoundException("Partie inexistante"));
+        if(!joueurCourant(partie).getPseudo().equals(pseudo)){
+            throw new ForbiddenException("Ce n'est pas le tour du joueur");
+        }
+        MancheEntity mancheCourante=partie.getMancheEntities().getLast();
+        boolean dejaPosee = mancheCourante.getCoupEntities().stream()
+                .filter(coup -> coup instanceof PoseTuileEntity)
+                .map(coup -> (PoseTuileEntity) coup)
+                .anyMatch(coup ->
+                        coup.getTuileEntity().getId().equals(tuileId)
+                                && coup.getJoueurEntity().getPseudo().equals(pseudo));
+        if(dejaPosee){
+            throw new ConflictException("Tuile déjà posée");
+        }
+
+        boolean estPerdue=partie.getMancheEntities().stream()
+                .anyMatch(manche->manche.getJoueurEntity().getPseudo().equals(pseudo)&&
+                        manche.getTuileEntity().getId().equals(tuileId));
+        if(estPerdue){
+            throw new ConflictException("Tuile déjà perdue");
+        }
+
+        boolean enchereEnCours=mancheCourante.getCoupEntities().getLast() instanceof EnchereEntity;
+        if(enchereEnCours){
+            throw new ConflictException("Enchere en cours");
+        }
+        JoueurEntity joueur=this.joueurRepository.getJoueurEntitiesByPseudo(pseudo);
+        TuileEntity tuile=this.tuileRepository.getTuileEntitiesById(tuileId);
+
+        mancheCourante.getCoupEntities().add(new PoseTuileEntity(joueur,tuile));
+
+        mancheRepository.save(mancheCourante);
+    }
+
+    public void passerSonTour(String pseudo, Long partieId){
+        PartieEntity partie=this.partieRepository.findById(partieId).orElseThrow(()-> new NotFoundException("Partie inexistante"));
+        if(!joueurCourant(partie).getPseudo().equals(pseudo)){
+            throw new ForbiddenException("Ce n'est pas le tour du joueur");
+        }
+        MancheEntity mancheCourante=partie.getMancheEntities().getLast();
+        boolean enchereEnCours=mancheCourante.getCoupEntities().getLast() instanceof EnchereEntity;
+        if(!enchereEnCours){
+            throw new ConflictException("Aucune enchere en cours");
+        }
+        JoueurEntity joueur=this.joueurRepository.getJoueurEntitiesByPseudo(pseudo);
+        mancheCourante.getCoupEntities().add(new PasseEntity(joueur));
+        mancheRepository.save(mancheCourante);
+
+    }
 }

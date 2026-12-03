@@ -6,11 +6,20 @@ import jakarta.persistence.*;
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name="type")
 public class CoupEntity {
+
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     protected Integer id;
 
     @ManyToOne
-    private MembreEntity membreEntity;
+    private JoueurEntity joueurEntity;
+
+    public CoupEntity(){}
+
+    public CoupEntity(JoueurEntity joueur){
+        this.joueurEntity=joueur;
+    }
+
 
     public Integer getId(){
         return this.id;
@@ -20,11 +29,11 @@ public class CoupEntity {
         this.id = id;
     }
 
-    public MembreEntity getMembreEntity() {
-        return membreEntity;
+    public JoueurEntity getJoueurEntity() {
+        return joueurEntity;
     }
 
-    public void setMembreEntity(MembreEntity membreEntity) {
-        this.membreEntity = membreEntity;
+    public void setJoueurEntity(JoueurEntity joueurEntity) {
+        this.joueurEntity = joueurEntity;
     }
 }
