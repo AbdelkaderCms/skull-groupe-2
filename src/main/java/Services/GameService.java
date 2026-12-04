@@ -10,6 +10,7 @@ import Repositories.JoueurRepository;
 import Repositories.MancheRepository;
 import Repositories.MembreRepository;
 import Repositories.PartieRepository;
+import Repositories.RevelationRepository;
 import Repositories.SetRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -29,9 +30,11 @@ public class GameService {
     private final EnchereRepository enchereRepository;
     private final EvenementRepository evenementRepository;
     private final SetRepository setRepository;
+    private final RevelationRepository revelationRepository;
     private final Random random = new Random();
     public GameService(JoueurRepository joueurRepository, PartieRepository partieRepository, MembreRepository membreRepository, MancheRepository mancheRepository,
-                       EnchereRepository enchereRepository, EvenementRepository evenementRepository, SetRepository setRepository) {
+                       EnchereRepository enchereRepository, EvenementRepository evenementRepository, SetRepository setRepository,
+                       RevelationRepository revelationRepository) {
         this.joueurRepository = joueurRepository;
         this.partieRepository = partieRepository;
         this.membreRepository = membreRepository;
@@ -39,6 +42,7 @@ public class GameService {
         this.enchereRepository = enchereRepository;
         this.evenementRepository = evenementRepository;
         this.setRepository = setRepository;
+        this.revelationRepository = revelationRepository;
     }
 
 
@@ -161,7 +165,9 @@ public class GameService {
         if (pose == null) {
             throw new ConflictException("Le joueur n'a plus de tuile à révéler");
         }
-        pose.getTuileEntity().setEstCache(false);
+        RevelationEntity revelation = new RevelationEntity(membre, pose.getTuileEntity(), pose.getMembreEntity());
+        this.revelationRepository.save(revelation);
+        manche.getCoupEntities().add(revelation);
 
         int objectif = 0;
         EnchereEntity derniere = derniereEnchere(manche);
@@ -181,7 +187,7 @@ public class GameService {
             manche.setEstGagnee(true);
         }
         this.mancheRepository.save(manche);
-        return new RevelationData(pose, objectif, fleurs, statut);
+        return new RevelationData(revelation, objectif, fleurs, statut);
     }
 
     @Transactional
@@ -289,7 +295,7 @@ public class GameService {
     private PoseTuileEntity tuileDuDessus(MancheEntity manche, JoueurEntity joueur) {
         PoseTuileEntity dessus = null;
         for (CoupEntity coup : manche.getCoupEntities()) {
-            if (coup instanceof PoseTuileEntity pose && Boolean.FALSE.equals(pose.getTuileEntity().getEstCache()) == false
+            if (coup instanceof PoseTuileEntity pose && estRevelee(manche, pose) == false
                     && pose.getMembreEntity() != null && pose.getMembreEntity().getId().equals(joueur.getId())
                     && (dessus == null || pose.getId() > dessus.getId())) {
                 dessus = pose;
@@ -298,11 +304,21 @@ public class GameService {
         return dessus;
     }
 
+    private boolean estRevelee(MancheEntity manche, PoseTuileEntity pose) {
+        for (CoupEntity coup : manche.getCoupEntities()) {
+            if (coup instanceof RevelationEntity revelation
+                    && revelation.getTuileEntity().getId().equals(pose.getTuileEntity().getId())
+                    && revelation.getJoueurEntity().getId().equals(pose.getMembreEntity().getId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private int fleursRevelees(MancheEntity manche) {
         int fleurs = 0;
         for (CoupEntity coup : manche.getCoupEntities()) {
-            if (coup instanceof PoseTuileEntity pose && Boolean.FALSE.equals(pose.getTuileEntity().getEstCache())
-                    && pose.getTuileEntity().getType() == TypeTuile.FLEUR) {
+            if (coup instanceof RevelationEntity revelation && revelation.getTuileEntity().getType() == TypeTuile.FLEUR) {
                 fleurs++;
             }
         }

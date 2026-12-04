@@ -4,7 +4,8 @@ import DTOs.DefiDTO;
 import DTOs.RevelationDTO;
 import DTOs.SetDTO;
 import DTOs.TuileDTO;
-import Entities.PoseTuileEntity;
+import Entities.JoueurEntity;
+import Entities.RevelationEntity;
 import Entities.TuileEntity;
 import Models.RevelationData;
 import org.springframework.stereotype.Component;
@@ -15,12 +16,13 @@ public class RevelationMapper {
         if(data==null){
             return null;
         }
-        PoseTuileEntity pose = data.getPose();
-        TuileEntity tuile = pose.getTuileEntity();
-        TuileDTO tuileDto = new TuileDTO(tuile.getId(), tuile.getType().name(), tuile.getEstCache());
+        RevelationEntity revelation = data.getRevelation();
+        TuileEntity tuile = revelation.getTuileEntity();
+        TuileDTO tuileDto = new TuileDTO(tuile.getId(), tuile.getType().name(), false);
+        JoueurEntity proprietaire = revelation.getJoueurEntity();
         SetDTO setDto = null;
-        if(pose.getMembreEntity().getSetEntity() != null){
-            setDto = new SetDTO(pose.getMembreEntity().getSetEntity().getId());
+        if(proprietaire.getSetEntity() != null){
+            setDto = new SetDTO(proprietaire.getSetEntity().getId());
         }
         return new RevelationDTO(tuileDto, setDto, new DefiDTO(data.getObjectif(), data.getFleursRevelees(), data.getStatut()));
     }

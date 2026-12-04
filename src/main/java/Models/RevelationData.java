@@ -1,22 +1,22 @@
 package Models;
 
-import Entities.PoseTuileEntity;
+import Entities.RevelationEntity;
 
 public class RevelationData {
-    private PoseTuileEntity pose;
+    private RevelationEntity revelation;
     private int objectif;
     private int fleursRevelees;
     private String statut;
 
-    public RevelationData(PoseTuileEntity pose, int objectif, int fleursRevelees, String statut){
-        this.pose = pose;
+    public RevelationData(RevelationEntity revelation, int objectif, int fleursRevelees, String statut){
+        this.revelation = revelation;
         this.objectif = objectif;
         this.fleursRevelees = fleursRevelees;
         this.statut = statut;
     }
 
-    public PoseTuileEntity getPose() {
-        return pose;
+    public RevelationEntity getRevelation() {
+        return revelation;
     }
 
     public int getObjectif() {
