@@ -10,4 +10,12 @@ import jakarta.persistence.ManyToOne;
 public class PoseTuileEntity extends CoupEntity{
     @ManyToOne
     private TuileEntity tuileEntity;
+
+    public TuileEntity getTuileEntity() {
+        return tuileEntity;
+    }
+
+    public void setTuileEntity(TuileEntity tuileEntity) {
+        this.tuileEntity = tuileEntity;
+    }
 }
