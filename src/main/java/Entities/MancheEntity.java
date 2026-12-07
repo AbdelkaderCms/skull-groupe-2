@@ -15,7 +15,6 @@ public class MancheEntity {
     @ManyToOne
     private JoueurEntity joueurEntity;
 
-    //Tuile perdue (0/1)
     @ManyToOne
     private TuileEntity tuileEntity;
 
@@ -46,6 +45,7 @@ public class MancheEntity {
     public void setEstGagnee(Boolean estGagnee) {
         this.estGagnee = estGagnee;
     }
+
     public JoueurEntity getJoueurEntity() {
         return joueurEntity;
     }
@@ -61,4 +61,5 @@ public class MancheEntity {
     public TuileEntity getTuileEntity() {
         return tuileEntity;
     }
+
 }

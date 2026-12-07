@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface MancheRepository extends JpaRepository<MancheEntity, Integer> {
+
 }

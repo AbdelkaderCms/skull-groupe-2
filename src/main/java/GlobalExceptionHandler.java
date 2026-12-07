@@ -1,65 +1,52 @@
+
 import Exceptions.*;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    //400
-    public ProblemDetail handleInvalidPayload(InvalidPayloadException exception){
-        ProblemDetail problem= ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                exception.getMessage()
-        );
-        problem.setTitle("Champ manquant ou invalide");
-        problem.setProperty("timestamp", Instant.now());
 
+    // Construit la réponse d'erreur : statut, titre, détail, date, et un champ "message" (format du contrat API)
+    private ProblemDetail construire(HttpStatus statut, String titre, String message) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(statut, message);
+        problem.setTitle(titre);
+        problem.setProperty("message", message);
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
+
+    //400
+    @ExceptionHandler(InvalidPayloadException.class)
+    public ProblemDetail handleInvalidPayload(InvalidPayloadException exception) {
+        return construire(HttpStatus.BAD_REQUEST, "Champ manquant ou invalide", exception.getMessage());
+    }
+
     //401
-    public ProblemDetail handleUnhauthorized(UnauthorizedException exception){
-        ProblemDetail problem=ProblemDetail.forStatusAndDetail(
-                HttpStatus.UNAUTHORIZED,
-                exception.getMessage()
-        );
-        problem.setTitle("Non autorisé");
-        problem.setProperty("timestamp",Instant.now());
-
-        return  problem;
+    @ExceptionHandler(UnauthorizedException.class)
+    public ProblemDetail handleUnauthorized(UnauthorizedException exception) {
+        return construire(HttpStatus.UNAUTHORIZED, "Non authentifié", exception.getMessage());
     }
+
     //403
-    public ProblemDetail handleForbidden(ForbiddenException exception){
-        ProblemDetail problem=ProblemDetail.forStatusAndDetail(
-                HttpStatus.FORBIDDEN,
-                exception.getMessage()
-        );
-        problem.setTitle("Interdiction");
-        problem.setProperty("timestamp",Instant.now());
-
-        return  problem;
+    @ExceptionHandler(ForbiddenException.class)
+    public ProblemDetail handleForbidden(ForbiddenException exception) {
+        return construire(HttpStatus.FORBIDDEN, "Accès interdit", exception.getMessage());
     }
+
     //404
-    public ProblemDetail handleNotFound(NotFoundException exception){
-        ProblemDetail problem=ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND,
-                exception.getMessage()
-        );
-        problem.setTitle("Donnée non trouvée");
-        problem.setProperty("timestamp",Instant.now());
-
-        return  problem;
+    @ExceptionHandler(NotFoundException.class)
+    public ProblemDetail handleNotFound(NotFoundException exception) {
+        return construire(HttpStatus.NOT_FOUND, "Ressource introuvable", exception.getMessage());
     }
-    //409
-    public ProblemDetail handleConflict(ConflictException exception){
-        ProblemDetail problem=ProblemDetail.forStatusAndDetail(
-            HttpStatus.CONFLICT,
-            exception.getMessage()
-        );
-        problem.setTitle("Conflit");
-        problem.setProperty("timestamp",Instant.now());
 
-        return  problem;
+    //409
+    @ExceptionHandler(ConflictException.class)
+    public ProblemDetail handleConflict(ConflictException exception) {
+        return construire(HttpStatus.CONFLICT, "Conflit", exception.getMessage());
     }
 }
