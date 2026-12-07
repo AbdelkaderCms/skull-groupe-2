@@ -15,10 +15,10 @@ import org.springframework.stereotype.Service;
 import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class GameService {
+
     private final List<String> iaListe = new ArrayList<>(List.of("AliceIA", "BobIA", "CharlyIA", "DavidIA", "EmmaIA"));
     private  final JoueurRepository joueurRepository;
     private final PartieRepository partieRepository;
