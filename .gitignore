@@ -34,3 +34,6 @@ build/
 
 .DS_Store
 Thumbs.db
+
+# Base H2 locale (ne pas committer)
+data/
