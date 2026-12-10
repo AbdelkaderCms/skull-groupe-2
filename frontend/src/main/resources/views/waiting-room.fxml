@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<!-- Salle d’attente : identifiant, remplissage, places et actions disponibles. -->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="fr.miage.skull.controllers.WaitingRoomController" styleClass="page">
     <top>
         <HBox alignment="CENTER_LEFT" spacing="20" styleClass="nav">
@@ -17,21 +16,21 @@
                         <Label text="Salle d’attente" styleClass="heading"/>
                         <Label text="IDENTIFIANT DE LA PARTIE" styleClass="history-caption"/>
                         <HBox alignment="CENTER" spacing="12">
-                            <Label fx:id="gameId" styleClass="history-id"/>
-                            <Button text="Copier" onAction="#copyId" styleClass="link"/>
+                            <Label fx:id="idPartie" styleClass="history-id"/>
+                            <Button text="Copier" onAction="#copierId" styleClass="link"/>
                         </HBox>
                         <HBox alignment="CENTER_LEFT">
                             <Label text="Participants"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="count" styleClass="history-value"/>
+                            <Label fx:id="nombre" styleClass="history-value"/>
                         </HBox>
-                        <ProgressBar fx:id="progress" maxWidth="Infinity" styleClass="lobby-progress"/>
-                        <TilePane fx:id="slots" alignment="CENTER" prefColumns="3" hgap="12" vgap="12" prefTileWidth="165" prefTileHeight="82"/>
-                        <Label fx:id="status" wrapText="true"/>
-                        <Button fx:id="simulate" text="Simuler l’arrivée d’un joueur" onAction="#simulateArrival" styleClass="link"/>
+                        <ProgressBar fx:id="progression" maxWidth="Infinity" styleClass="lobby-progress"/>
+                        <TilePane fx:id="emplacements" alignment="CENTER" prefColumns="3" hgap="12" vgap="12" prefTileWidth="165" prefTileHeight="82"/>
+                        <Label fx:id="statut" wrapText="true"/>
+                        <Button fx:id="simuler" text="Simuler l’arrivée d’un joueur" onAction="#simulerArrivee" styleClass="link"/>
                         <HBox alignment="CENTER" spacing="12">
-                            <Button fx:id="leave" text="Quitter la salle" onAction="#leave" styleClass="admin-reject"/>
-                            <Button fx:id="start" text="Commencer" disable="true" styleClass="gold"/>
+                            <Button fx:id="quitter" text="Quitter la salle" onAction="#quitter" styleClass="admin-reject"/>
+                            <Button fx:id="demarrer" text="Commencer" disable="true" styleClass="gold"/>
                         </HBox>
                     </VBox>
                 </StackPane>

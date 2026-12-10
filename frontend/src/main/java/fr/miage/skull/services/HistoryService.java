@@ -7,7 +7,7 @@ import java.util.List;
 
 /** Contrat de consultation de l’historique et d’envoi de signalements. */
 public interface HistoryService {
-    List<GameHistory> recent(User user);
+    List<GameHistory> recentes(User utilisateur);
 
-    void report(User reporter, String gameId, String player, String reason);
+    void signaler(User auteur, String idPartie, String joueur, String motif);
 }

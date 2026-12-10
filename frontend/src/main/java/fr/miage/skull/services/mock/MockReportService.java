@@ -7,28 +7,28 @@ import java.util.*;
 /** Conserve les signalements et bannissements en mémoire pour les tests locaux. */
 public class MockReportService implements ReportService {
     // LinkedHashMap conserve l’ordre de dépôt des demandes.
-    private final Map<Long, Report> reports = new LinkedHashMap<>();
-    private final Set<String> banned = new HashSet<>();
-    private long nextId;
-    public void submit(String player, String reason) {
-        if (player.isBlank() || reason.isBlank()) throw new IllegalArgumentException("Motif et joueur obligatoires");
-        long id = ++nextId;
-        reports.put(id, new Report(id, player, reason.trim()));
+    private final Map<Long, Report> signalements = new LinkedHashMap<>();
+    private final Set<String> bannis = new HashSet<>();
+    private long prochainId;
+    public void soumettre(String joueur, String motif) {
+        if (joueur.isBlank() || motif.isBlank()) throw new IllegalArgumentException("Motif et joueur obligatoires");
+        long id = ++prochainId;
+        signalements.put(id, new Report(id, joueur, motif.trim()));
     }
-    public List<Report> pending() {
-        return List.copyOf(reports.values());
+    public List<Report> enAttente() {
+        return List.copyOf(signalements.values());
     }
-    public void reject(long id) {
-        reports.remove(id);
+    public void rejeter(long id) {
+        signalements.remove(id);
     }
-    public void ban(long id) {
-        Report report = reports.get(id);
-        if (report == null) return;
+    public void bannir(long id) {
+        Report signalement = signalements.get(id);
+        if (signalement == null) return;
         // Le pseudo normalisé permet de retrouver le ban lors de la connexion.
-        banned.add(report.player().toLowerCase(Locale.ROOT));
-        reports.remove(id);
+        bannis.add(signalement.joueur().toLowerCase(Locale.ROOT));
+        signalements.remove(id);
     }
-    public boolean isBanned(String player) {
-        return banned.contains(player.toLowerCase(Locale.ROOT));
+    public boolean estBanni(String joueur) {
+        return bannis.contains(joueur.toLowerCase(Locale.ROOT));
     }
 }

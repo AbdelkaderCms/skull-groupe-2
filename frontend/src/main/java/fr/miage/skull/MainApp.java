@@ -8,15 +8,15 @@ import javafx.stage.Stage;
 public class MainApp extends Application {
 
     @Override
-    public void start(Stage stage) {
-        NavigationManager.init(stage);
-        stage.setMinWidth(900);
-        stage.setMinHeight(650);
-        NavigationManager.go("login");
-        stage.show();
+    public void start(Stage fenetre) {
+        NavigationManager.initialiser(fenetre);
+        fenetre.setMinWidth(900);
+        fenetre.setMinHeight(650);
+        NavigationManager.aller("login");
+        fenetre.show();
     }
 
-    public static void main(String[] args) {
-        launch(args);
+    public static void main(String[] arguments) {
+        launch(arguments);
     }
 }

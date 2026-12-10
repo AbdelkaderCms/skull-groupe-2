@@ -1,22 +1,84 @@
 package fr.miage.skull.services.mock;
 
+import fr.miage.skull.models.AvailableGame;
 import fr.miage.skull.models.CreatedGame;
 import fr.miage.skull.services.GameService;
+import java.util.*;
 
-import java.util.LinkedHashSet;
-import java.util.Set;
-import java.util.concurrent.atomic.AtomicLong;
-
-/** Crée des parties fictives avec un identifiant local et les IA demandées. */
+/** Parties conservées en mémoire dans cette instance du client uniquement. */
 public final class MockGameService implements GameService {
-    private final AtomicLong ids = new AtomicLong();
+    // Les participants sont modifiables, les identités des IA restent fixes.
+    private record Room(String hote, int capacite, int ia, Set<String> participants, Set<String> pseudosIA) {}
+    private final Map<Long, Room> salles = new LinkedHashMap<>();
+    private long prochainId;
 
-    public CreatedGame create(String pseudo, int playerCount, int botCount) {
-        if (playerCount < 3 || playerCount > 6 || botCount < 0 || botCount >= playerCount) throw new IllegalArgumentException("Paramètres invalides");
-        // Le créateur et les IA occupent les premières places ; les autres restent libres.
-        Set<String> names = new LinkedHashSet<>();
-        names.add(pseudo);
-        for (int i = 0; i < botCount; i++) names.add("IA " + (i + 1));
-        return new CreatedGame(ids.incrementAndGet(), Set.copyOf(names), playerCount, botCount);
+    // Salles fictives pour tester la recherche sans serveur.
+    public MockGameService() {
+        creer("Paul", 4, 1);
+        creer("Jean", 4, 1);
+        creer("Léa", 6, 2);
+        creer("Sarah", 5, 2);
+        creer("Bob", 3, 0);
+        creer("Alice", 4, 1);
+        creer("Nora", 6, 0);
+    }
+
+    @Override
+    public synchronized CreatedGame creer(String pseudo, int nombreJoueurs, int nombreIA) {
+        if (pseudo.isBlank() || nombreJoueurs < 3 || nombreJoueurs > 6 || nombreIA < 0 || nombreIA >= nombreJoueurs)
+            throw new IllegalArgumentException("Paramètres invalides");
+        Set<String> noms = new LinkedHashSet<>();
+        noms.add(pseudo);
+        Set<String> pseudosIA = new HashSet<>();
+        for (int i = 1; i <= nombreIA; i++) {
+            String nom = "IA " + i;
+            while (noms.contains(nom)) nom += " (bot)";
+            noms.add(nom);
+            pseudosIA.add(nom);
+        }
+        long id = ++prochainId;
+        Room salle = new Room(pseudo, nombreJoueurs, nombreIA, noms, Set.copyOf(pseudosIA));
+        salles.put(id, salle);
+        return instantane(id, salle);
+    }
+
+    @Override
+    public synchronized List<AvailableGame> disponibles() {
+        return salles.entrySet().stream()
+                .filter(entree -> entree.getValue().participants().size() < entree.getValue().capacite())
+                .map(entree -> {
+                    Room salle = entree.getValue();
+                    return new AvailableGame(entree.getKey(), salle.hote(), salle.participants().size(), salle.capacite(), salle.ia());
+                }).toList();
+    }
+
+    @Override
+    public synchronized CreatedGame rejoindre(long id, String pseudo) {
+        Room salle = salles.get(id);
+        if (salle == null || pseudo.isBlank()) throw new IllegalArgumentException("Partie indisponible.");
+        if (salle.participants().contains(pseudo)) throw new IllegalStateException("Ce pseudo est déjà présent dans la salle.");
+        if (salle.participants().size() >= salle.capacite()) throw new IllegalStateException("La partie est complète.");
+        salle.participants().add(pseudo);
+        return instantane(id, salle);
+    }
+
+    @Override
+    public synchronized void quitter(long id, String pseudo) {
+        Room salle = salles.get(id);
+        if (salle == null) return;
+        // Convention provisoire : le départ de l’hôte ferme la salle.
+        if (salle.hote().equals(pseudo)) salles.remove(id);
+        else salle.participants().remove(pseudo);
+    }
+
+    /** Identités des IA créées dans cette salle, indépendamment du pseudo des humains. */
+    public synchronized Set<String> pseudosIA(long id) {
+        Room salle = salles.get(id);
+        return salle == null ? Set.of() : salle.pseudosIA();
+    }
+
+    // Copie les participants pour ne pas exposer la collection interne.
+    private CreatedGame instantane(long id, Room salle) {
+        return new CreatedGame(id, Set.copyOf(salle.participants()), salle.capacite(), salle.ia());
     }
 }

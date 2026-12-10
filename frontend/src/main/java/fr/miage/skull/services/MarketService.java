@@ -6,26 +6,26 @@ import java.util.List;
 
 /** Contrat du marketplace, commun aux implémentations locale et distante. */
 public interface MarketService {
-    List<MarketSet> list(String pseudo) throws Exception;
+    List<MarketSet> lister(String pseudo) throws Exception;
 
     // Les implémentations sans routes d’écriture restent en lecture seule.
-    default boolean supportsChanges() {
+    default boolean autoriseModifications() {
         return false;
     }
 
-    default void buy(String pseudo, int id) {
+    default void acheter(String pseudo, int id) {
         throw new UnsupportedOperationException("Achat indisponible");
     }
 
-    default void equip(String pseudo, int id) {
+    default void equiper(String pseudo, int id) {
         throw new UnsupportedOperationException("Équipement indisponible");
     }
 
-    default int balance(String pseudo, int initial) {
+    default int solde(String pseudo, int initial) {
         return initial;
     }
 
-    default int equipped(String pseudo) {
+    default int equipe(String pseudo) {
         return 1;
     }
 }

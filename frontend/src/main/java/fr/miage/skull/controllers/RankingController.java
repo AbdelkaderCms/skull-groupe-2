@@ -10,36 +10,36 @@ import javafx.scene.layout.VBox;
 /** Affiche le classement fourni par le service et met en évidence le joueur connecté. */
 public class RankingController {
     @FXML
-    private VBox rows;
+    private VBox lignes;
 
     @FXML
     private void initialize() {
-        addRow("Rang", "Joueur", "Points", "Victoires", "data-header");
-        int rank = 1;
-        for (var entry : AppConfig.PLAYERS.ranking(AppConfig.user()))
-            addRow("#" + rank++, entry.name(), "" + entry.points(), "" + entry.wins(), entry.currentUser() ? "data-selected" : "data-row");
+        ajouterLigne("Rang", "Joueur", "Points", "Victoires", "data-header");
+        int rang = 1;
+        for (var entree : AppConfig.JOUEURS.classement(AppConfig.utilisateur()))
+            ajouterLigne("#" + rang++, entree.nom(), "" + entree.points(), "" + entree.victoires(), entree.utilisateurCourant() ? "data-selected" : "data-row");
     }
 
-    private void addRow(String rankText, String playerName, String pointsText, String winsText, String style) {
-        var row = new HBox(16);
-        row.getStyleClass().add(style);
+    private void ajouterLigne(String texteRang, String nomJoueur, String textePoints, String texteVictoires, String style) {
+        var ligne = new HBox(16);
+        ligne.getStyleClass().add(style);
 
-        String[] values = {rankText, playerName, pointsText, winsText};
+        String[] valeurs = {texteRang, nomJoueur, textePoints, texteVictoires};
 
-        for (int i = 0; i < values.length; i++) {
-            var label = new Label(values[i]);
+        for (int i = 0; i < valeurs.length; i++) {
+            var etiquette = new Label(valeurs[i]);
 
             // La couleur des points ne s’applique pas au titre de colonne.
             if (i == 2 && !style.equals("data-header")) {
-                label.getStyleClass().add("points");
+                etiquette.getStyleClass().add("points");
             }
 
-            label.setMaxWidth(Double.MAX_VALUE);
-            label.setPrefWidth(200);
-            HBox.setHgrow(label, Priority.ALWAYS);
-            row.getChildren().add(label);
+            etiquette.setMaxWidth(Double.MAX_VALUE);
+            etiquette.setPrefWidth(200);
+            HBox.setHgrow(etiquette, Priority.ALWAYS);
+            ligne.getChildren().add(etiquette);
         }
 
-        rows.getChildren().add(row);
+        lignes.getChildren().add(ligne);
     }
 }

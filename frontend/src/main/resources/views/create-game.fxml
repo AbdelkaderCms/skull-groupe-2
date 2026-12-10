@@ -4,7 +4,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Formulaire centré ; les listes et le résultat sont gérés par le contrôleur. -->
+
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="fr.miage.skull.controllers.CreateGameController"
@@ -30,17 +30,17 @@
                        styleClass="heading"/>
 
                 <Label text="Nombre de joueurs"/>
-                <ComboBox fx:id="players" prefWidth="180"/>
+                <ComboBox fx:id="joueurs" prefWidth="180"/>
 
                 <Label text="Nombre d’IA"/>
-                <ComboBox fx:id="bots" prefWidth="180"/>
+                <ComboBox fx:id="ia" prefWidth="180"/>
 
-                <Button fx:id="create"
+                <Button fx:id="creer"
                         text="Créer la partie"
-                        onAction="#create"
+                        onAction="#creer"
                         styleClass="gold"/>
 
-                <Label fx:id="status"
+                <Label fx:id="statut"
                        wrapText="true"
                        maxWidth="600"/>
 

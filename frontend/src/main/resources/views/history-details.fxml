@@ -4,7 +4,6 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
-<!-- Résumé et manches de la partie sélectionnée. -->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="fr.miage.skull.controllers.HistoryDetailsController" styleClass="page">
     <top>
@@ -15,11 +14,11 @@
             <Label text="Détails de la partie" styleClass="heading dark"/>
             <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="history-scroll">
                 <content>
-                    <VBox fx:id="rows" spacing="18"/>
+                    <VBox fx:id="lignes" spacing="18"/>
                 </content>
             </ScrollPane>
             <Button text="← Retour à l’historique"
-                    onAction="#back"
+                    onAction="#retour"
                     styleClass="gold"/>
         </VBox>
     </center>

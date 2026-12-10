@@ -10,25 +10,25 @@ import java.util.List;
 
 /** Fournit un historique fictif et transmet les signalements au service partagé. */
 public class MockHistoryService implements HistoryService {
-    private final fr.miage.skull.services.ReportService reports;
-    public MockHistoryService(fr.miage.skull.services.ReportService reports) { this.reports = reports; }
+    private final fr.miage.skull.services.ReportService signalements;
+    public MockHistoryService(fr.miage.skull.services.ReportService signalements) { this.signalements = signalements; }
 
-    public List<GameHistory> recent(User user) {
-        var result = new ArrayList<GameHistory>();
+    public List<GameHistory> recentes(User utilisateur) {
+        var resultat = new ArrayList<GameHistory>();
         for (int i = 5; i >= 1; i--) {
-            boolean won = i % 2 == 1;
-            String winner = won ? user.pseudo() : "Luna";
-            var rounds = List.of(new RoundResult(user.pseudo(), 3, true, "—"), new RoundResult("Victor", 4, false, "Fleur"), new RoundResult(winner, 2, true, "—"));
-            result.add(new GameHistory("Partie" + i, won ? 2 : 1, user.pseudo().equalsIgnoreCase("Victor")
-                    ? List.of(user.pseudo(), "Luna", "alex")
-                    : List.of(user.pseudo(), "Luna", "Victor"), winner, won, won ? 30 : 5, won ? 100 : 20, rounds));
+            boolean gagne = i % 2 == 1;
+            String gagnant = gagne ? utilisateur.pseudo() : "Luna";
+            var manches = List.of(new RoundResult(utilisateur.pseudo(), 3, true, "—"), new RoundResult("Victor", 4, false, "Fleur"), new RoundResult(gagnant, 2, true, "—"));
+            resultat.add(new GameHistory("Partie" + i, gagne ? 2 : 1, utilisateur.pseudo().equalsIgnoreCase("Victor")
+                    ? List.of(utilisateur.pseudo(), "Luna", "alex")
+                    : List.of(utilisateur.pseudo(), "Luna", "Victor"), gagnant, gagne, gagne ? 30 : 5, gagne ? 100 : 20, manches));
         }
-        return List.copyOf(result);
+        return List.copyOf(resultat);
     }
 
-    public void report(User reporter, String gameId, String player, String reason) {
-        if (reason.isBlank()) throw new IllegalArgumentException("Motif obligatoire");
+    public void signaler(User auteur, String idPartie, String joueur, String motif) {
+        if (motif.isBlank()) throw new IllegalArgumentException("Motif obligatoire");
         // Le contrat historique contient la provenance, mais le service de signalement ne conserve que joueur et motif.
-        reports.submit(player, reason);
+        signalements.soumettre(joueur, motif);
     }
 }

@@ -11,60 +11,60 @@ import javafx.scene.layout.*;
 /** Affiche les demandes de signalement et permet à l’administrateur de les traiter. */
 public class AdminController {
     @FXML
-    private VBox rows;
+    private VBox lignes;
     @FXML
-    private Label status;
-    private boolean authorized() {
-        return AppConfig.user() != null && AppConfig.user().admin();
+    private Label statut;
+    private boolean estAutorise() {
+        return AppConfig.utilisateur() != null && AppConfig.utilisateur().administrateur();
     }
     @FXML
     private void initialize() {
-        refresh();
+        actualiser();
     }
     @FXML
-    private void refresh() {
-        rows.getChildren().clear();
+    private void actualiser() {
+        lignes.getChildren().clear();
         // Ce contrôle local ne remplace pas une autorisation côté serveur.
-        if (!authorized()) {
-            status.setText("Accès réservé à l'administration.");
+        if (!estAutorise()) {
+            statut.setText("Accès réservé à l'administration.");
             return;
         }
-        var reports = AppConfig.REPORTS.pending();
-        status.setText(reports.isEmpty() ? "Aucun signalement à traiter." : "Signalements à traiter : " + reports.size());
-        for (var report : reports) {
-            var name = new Label(report.player());
-            name.getStyleClass().add("history-id");
-            var caption = new Label("JOUEUR SIGNALÉ");
-            caption.getStyleClass().add("history-caption");
-            var reasonTitle = new Label("MOTIF DU SIGNALEMENT");
-            reasonTitle.getStyleClass().add("history-caption");
-            var reason = new Label(report.reason());
-            reason.setWrapText(true);
-            var reject = new Button("Rejeter la demande");
-            reject.getStyleClass().add("admin-reject");
-            var ban = new Button("Bannir le joueur");
-            ban.getStyleClass().add("admin-ban");
-            reject.setOnAction(e -> decide(report, false));
-            ban.setOnAction(e -> decide(report, true));
-            var actions = new HBox(12, reject, ban);
+        var signalements = AppConfig.SIGNALEMENTS.enAttente();
+        statut.setText(signalements.isEmpty() ? "Aucun signalement à traiter." : "Signalements à traiter : " + signalements.size());
+        for (var signalement : signalements) {
+            var nom = new Label(signalement.joueur());
+            nom.getStyleClass().add("history-id");
+            var legende = new Label("JOUEUR SIGNALÉ");
+            legende.getStyleClass().add("history-caption");
+            var titreMotif = new Label("MOTIF DU SIGNALEMENT");
+            titreMotif.getStyleClass().add("history-caption");
+            var motif = new Label(signalement.motif());
+            motif.setWrapText(true);
+            var rejeter = new Button("Rejeter la demande");
+            rejeter.getStyleClass().add("admin-reject");
+            var bannir = new Button("Bannir le joueur");
+            bannir.getStyleClass().add("admin-ban");
+            rejeter.setOnAction(evenement -> traiter(signalement, false));
+            bannir.setOnAction(evenement -> traiter(signalement, true));
+            var actions = new HBox(12, rejeter, bannir);
             actions.setAlignment(Pos.CENTER_RIGHT);
-            var card = new VBox(10, caption, name, new Separator(), reasonTitle, reason, actions);
-            card.getStyleClass().addAll("data-row", "history-card");
-            rows.getChildren().add(card);
+            var carte = new VBox(10, legende, nom, new Separator(), titreMotif, motif, actions);
+            carte.getStyleClass().addAll("data-row", "history-card");
+            lignes.getChildren().add(carte);
         }
     }
-    private void decide(Report report, boolean ban) {
-        if (!authorized()) return;
+    private void traiter(Report signalement, boolean bannir) {
+        if (!estAutorise()) return;
         // Demande une confirmation avant de modifier les signalements.
-        var dialog = new Alert(Alert.AlertType.CONFIRMATION, ban ? "Bannir " + report.player() + " ?" : "Rejeter ce signalement ?", ButtonType.OK, ButtonType.CANCEL);
-        if (dialog.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
-        if (ban) AppConfig.REPORTS.ban(report.id());
-        else AppConfig.REPORTS.reject(report.id());
-        refresh();
+        var dialogue = new Alert(Alert.AlertType.CONFIRMATION, bannir ? "Bannir " + signalement.joueur() + " ?" : "Rejeter ce signalement ?", ButtonType.OK, ButtonType.CANCEL);
+        if (dialogue.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+        if (bannir) AppConfig.SIGNALEMENTS.bannir(signalement.id());
+        else AppConfig.SIGNALEMENTS.rejeter(signalement.id());
+        actualiser();
     }
     @FXML
-    private void logout() {
+    private void deconnecter() {
         AppConfig.session(null);
-        NavigationManager.go("login");
+        NavigationManager.aller("login");
     }
 }

@@ -1,0 +1,143 @@
+package fr.miage.skull.controllers;
+
+import fr.miage.skull.config.AppConfig;
+import fr.miage.skull.models.AvailableGame;
+import fr.miage.skull.utils.Background;
+import fr.miage.skull.utils.NavigationManager;
+import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import java.util.List;
+import java.util.Locale;
+
+/** Recherche locale dans les parties reçues du service et accès à la salle d’attente. */
+public class SearchGameController {
+    @FXML private TextField idPartie, hote;
+    @FXML private ComboBox<String> joueurs, ia;
+    @FXML private GridPane resultats;
+    @FXML private Label statut;
+    @FXML private Button actualiser;
+    private List<AvailableGame> parties = List.of();
+    private boolean occupe;
+
+    @FXML private void initialize() {
+        joueurs.getItems().addAll("Tous", "3", "4", "5", "6");
+        ia.getItems().addAll("Tous", "0", "1", "2", "3", "4", "5");
+        joueurs.setValue("Tous");
+        ia.setValue("Tous");
+        idPartie.textProperty().addListener((observable, ancien, valeur) -> afficher());
+        hote.textProperty().addListener((observable, ancien, valeur) -> afficher());
+        joueurs.valueProperty().addListener((observable, ancien, valeur) -> afficher());
+        ia.valueProperty().addListener((observable, ancien, valeur) -> afficher());
+        recharger();
+    }
+
+    @FXML private void reinitialiser() {
+        idPartie.clear();
+        hote.clear();
+        joueurs.setValue("Tous");
+        ia.setValue("Tous");
+    }
+
+    // Charge la liste hors du thread JavaFX ; les filtres restent locaux.
+    @FXML private void recharger() {
+        if (occupe) return;
+        if (AppConfig.MODE_API) {
+            actualiser.setDisable(true);
+            statut.setText("Recherche en attente du contrat backend.");
+            return;
+        }
+        occupe = true;
+        actualiser.setDisable(true);
+        statut.setText("Chargement…");
+        Background.executer(() -> AppConfig.PARTIE.disponibles(), lister -> {
+            parties = lister;
+            terminer();
+            afficher();
+        }, erreur -> {
+            terminer();
+            statut.setText("Recherche impossible : " + erreur.getMessage());
+        });
+    }
+
+    private void terminer() {
+        occupe = false;
+        actualiser.setDisable(false);
+    }
+
+    private void afficher() {
+        if (occupe || AppConfig.MODE_API) return;
+        resultats.getChildren().clear();
+        String id = idPartie.getText().trim();
+        String nom = hote.getText().trim().toLowerCase(Locale.ROOT);
+        int indice = 0;
+        // Tous les filtres sont cumulables ; le nombre de joueurs désigne la capacité totale.
+        for (AvailableGame partie : parties) {
+            if (!Long.toString(partie.id()).contains(id)
+                    || !partie.hote().toLowerCase(Locale.ROOT).contains(nom)
+                    || !correspond(joueurs.getValue(), partie.capacite())
+                    || !correspond(ia.getValue(), partie.ia())) continue;
+            resultats.add(carte(partie), indice % 2, indice / 2);
+            indice++;
+        }
+        statut.setText(indice == 0 ? "Aucune partie disponible pour ces filtres." : indice + " partie(s) disponible(s)");
+    }
+
+    private boolean correspond(String filtre, int valeur) {
+        return filtre == null || filtre.equals("Tous") || filtre.equals(Integer.toString(valeur));
+    }
+
+    private VBox carte(AvailableGame partie) {
+        Label titre = new Label("Partie " + partie.id());
+        titre.getStyleClass().add("history-id");
+        Label proprietaire = new Label("Hôte : " + partie.hote());
+        proprietaire.setWrapText(true);
+        Region espace = new Region();
+        HBox.setHgrow(espace, Priority.ALWAYS);
+        HBox entete = new HBox(8, titre, espace, proprietaire);
+        entete.setAlignment(Pos.CENTER_LEFT);
+        Button rejoindre = new Button("Rejoindre");
+        rejoindre.getStyleClass().add("history-detail");
+        rejoindre.setOnAction(evenement -> rejoindre(partie));
+        HBox details = new HBox(14, information("JOUEURS", partie.rejoints() + " / " + partie.capacite()),
+                information("IA", Integer.toString(partie.ia())), rejoindre);
+        details.setAlignment(Pos.CENTER_LEFT);
+        VBox carte = new VBox(12, entete, new Separator(), details);
+        carte.getStyleClass().addAll("data-row", "history-card");
+        carte.setMaxWidth(Double.MAX_VALUE);
+        return carte;
+    }
+
+    private VBox information(String legende, String valeur) {
+        Label etiquette = new Label(legende);
+        etiquette.getStyleClass().add("history-caption");
+        Label numero = new Label(valeur);
+        numero.getStyleClass().add("history-value");
+        VBox bloc = new VBox(4, etiquette, numero);
+        HBox.setHgrow(bloc, Priority.ALWAYS);
+        return bloc;
+    }
+
+    // Le service vérifie à nouveau la disponibilité avant la navigation.
+    private void rejoindre(AvailableGame partie) {
+        if (occupe || AppConfig.pseudo().isBlank()) return;
+        String pseudo = AppConfig.pseudo();
+        occupe = true;
+        actualiser.setDisable(true);
+        resultats.setDisable(true);
+        statut.setText("Connexion à la partie…");
+        Background.executer(() -> AppConfig.PARTIE.rejoindre(partie.id(), pseudo), rejoints -> {
+            if (statut.getScene() == null || !pseudo.equals(AppConfig.pseudo())) {
+                try { AppConfig.PARTIE.quitter(rejoints.id(), pseudo); } catch (Exception ignore) { /* Mock uniquement. */ }
+                return;
+            }
+            WaitingRoomController.selectionner(rejoints);
+            NavigationManager.aller("waiting-room");
+        }, erreur -> {
+            terminer();
+            resultats.setDisable(false);
+            statut.setText("Connexion impossible : " + erreur.getMessage());
+        });
+    }
+}

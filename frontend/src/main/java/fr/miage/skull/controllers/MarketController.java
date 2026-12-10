@@ -16,82 +16,82 @@ import javafx.scene.layout.VBox;
 /** Charge le catalogue et gère les actions d’achat et d’équipement disponibles. */
 public class MarketController {
     @FXML
-    private VBox rows;
+    private VBox lignes;
     @FXML
-    private Label status;
+    private Label statut;
     @FXML
-    private Button refresh;
+    private Button actualiser;
     @FXML
-    private NavController navController;
+    private NavController navigationController;
 
     @FXML
     private void initialize() {
-        load();
+        charger();
     }
 
     @FXML
-    private void load() {
-        load("");
+    private void charger() {
+        charger("");
     }
 
-    private void load(String message) {
-        String identity = AppConfig.marketIdentity();
-        rows.getChildren().clear();
-        if (identity.isBlank()) {
-            status.setText("Connectez-vous avant cette opération.");
+    private void charger(String message) {
+        String identite = AppConfig.identiteBoutique();
+        lignes.getChildren().clear();
+        if (identite.isBlank()) {
+            statut.setText("Connectez-vous avant cette opération.");
             return;
         }
-        refresh.setDisable(true);
-        status.setText("Chargement…");
+        actualiser.setDisable(true);
+        statut.setText("Chargement…");
         // Le chargement réseau ne doit pas bloquer l’interface.
-        Background.run(() -> AppConfig.MARKET.list(identity), sets -> {
-            for (MarketSet set : sets) rows.getChildren().add(createRow(set));
-            if (AppConfig.user() != null && identity.equals(AppConfig.marketIdentity())) {
-                navController.refreshProfile();
+        Background.executer(() -> AppConfig.BOUTIQUE.lister(identite), ensembles -> {
+            for (MarketSet ensemble : ensembles) lignes.getChildren().add(creerLigne(ensemble));
+            if (AppConfig.utilisateur() != null && identite.equals(AppConfig.identiteBoutique())) {
+                navigationController.actualiserProfil();
             }
-            status.setText(sets.isEmpty() ? "Aucun set." : !message.isEmpty() ? message :
-                    AppConfig.MARKET.supportsChanges() ? "Mode simulation — achats fictifs." : "Mode API — achat et équipement indisponibles.");
-            refresh.setDisable(false);
-        }, error -> {
-            status.setText("Marketplace inaccessible : " + error.getMessage());
-            refresh.setDisable(false);
+            statut.setText(ensembles.isEmpty() ? "Aucun set." : !message.isEmpty() ? message :
+                    AppConfig.BOUTIQUE.autoriseModifications() ? "Mode simulation — achats fictifs." : "Mode API — achat et équipement indisponibles.");
+            actualiser.setDisable(false);
+        }, erreur -> {
+            statut.setText("Marketplace inaccessible : " + erreur.getMessage());
+            actualiser.setDisable(false);
         });
     }
 
-    private HBox createRow(MarketSet set) {
-        HBox row = new HBox(18);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.getStyleClass().addAll("market-row", set.courant() ? "market-equipped" : "market-standard");
-        Label name = new Label("Set " + set.id());
-        name.setMinWidth(80);
-        HBox tiles = TilePreview.create(set.id());
-        HBox.setHgrow(tiles, Priority.ALWAYS);
-        Label price = new Label(set.possede() ? "" : "◈ " + set.prix());
-        price.getStyleClass().add("coins");
-        price.setMinWidth(70);
-        Button action = new Button(set.courant() ? "✓ Équipé" : set.possede() ? "✓ Équiper" : "Acheter");
+    private HBox creerLigne(MarketSet ensemble) {
+        HBox ligne = new HBox(18);
+        ligne.setAlignment(Pos.CENTER_LEFT);
+        ligne.getStyleClass().addAll("market-row", ensemble.courant() ? "market-equipped" : "market-standard");
+        Label nom = new Label("Set " + ensemble.id());
+        nom.setMinWidth(80);
+        HBox tuiles = TilePreview.creer(ensemble.id());
+        HBox.setHgrow(tuiles, Priority.ALWAYS);
+        Label prix = new Label(ensemble.possede() ? "" : "◈ " + ensemble.prix());
+        prix.getStyleClass().add("coins");
+        prix.setMinWidth(70);
+        Button action = new Button(ensemble.courant() ? "✓ Équipé" : ensemble.possede() ? "✓ Équiper" : "Acheter");
         action.getStyleClass().add("market-action");
         // Les actions non prises en charge par le service restent désactivées.
-        action.setDisable(set.courant() || !AppConfig.MARKET.supportsChanges());
-        action.setOnAction(event -> change(set));
-        row.getChildren().addAll(name, tiles, price, action);
-        return row;
+        action.setDisable(ensemble.courant() || !AppConfig.BOUTIQUE.autoriseModifications());
+        action.setOnAction(evenement -> modifier(ensemble));
+        ligne.getChildren().addAll(nom, tuiles, prix, action);
+        return ligne;
     }
 
-    private void change(MarketSet set) {
-        String identity = AppConfig.marketIdentity();
-        if (!set.possede()) {
+    private void modifier(MarketSet ensemble) {
+        String identite = AppConfig.identiteBoutique();
+        if (!ensemble.possede()) {
             Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
-                    "Acheter le set " + set.id() + " pour " + set.prix() + " pièces ?",
+                    "Acheter le set " + ensemble.id() + " pour " + ensemble.prix() + " pièces ?",
                     ButtonType.OK, ButtonType.CANCEL);
             if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
         }
         try {
-            if (set.possede()) AppConfig.MARKET.equip(identity, set.id());
-            else AppConfig.MARKET.buy(identity, set.id());
-            load(set.possede() ? "Set équipé." : "Achat effectué. Tu peux maintenant équiper ce set.");
-        } catch (RuntimeException error) {
-            status.setText(error.getMessage());
+            if (ensemble.possede()) AppConfig.BOUTIQUE.equiper(identite, ensemble.id());
+            else AppConfig.BOUTIQUE.acheter(identite, ensemble.id());
+            charger(ensemble.possede() ? "Set équipé." : "Achat effectué. Tu peux maintenant équiper ce set.");
+        } catch (RuntimeException erreur) {
+            statut.setText(erreur.getMessage());
         }
     }
 }

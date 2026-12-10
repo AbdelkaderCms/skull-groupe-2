@@ -11,45 +11,45 @@ import javafx.scene.control.TextField;
 public class RegisterController {
 
     @FXML
-    private TextField email;
+    private TextField courriel;
     @FXML
     private TextField pseudo;
     @FXML
-    private PasswordField password;
+    private PasswordField motDePasse;
     @FXML
-    private Label feedback;
+    private Label retourUtilisateur;
     @FXML
-    private PasswordField confirm;
+    private PasswordField confirmation;
 
     @FXML
-    private void submit() {
-        String chosen = pseudo.getText().trim();
-        if (chosen.isBlank()) {
-            feedback.setText("Choisissez un pseudo.");
+    private void soumettre() {
+        String choisi = pseudo.getText().trim();
+        if (choisi.isBlank()) {
+            retourUtilisateur.setText("Choisissez un pseudo.");
             return;
         }
-        String address = email.getText().trim();
-        String secret = password.getText();
-        if (!address.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+") || secret.isBlank()) {
-            feedback.setText("Adresse mail ou mot de passe invalide.");
+        String adresse = courriel.getText().trim();
+        String motDePasseSaisi = motDePasse.getText();
+        if (!adresse.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+") || motDePasseSaisi.isBlank()) {
+            retourUtilisateur.setText("Adresse mail ou mot de passe invalide.");
             return;
         }
-        if (!secret.equals(confirm.getText()) || secret.length() < 6) {
-            feedback.setText("Vérifiez la confirmation et les 6 caractères minimum.");
+        if (!motDePasseSaisi.equals(confirmation.getText()) || motDePasseSaisi.length() < 6) {
+            retourUtilisateur.setText("Vérifiez la confirmation et les 6 caractères minimum.");
             return;
         }
         // Le service vérifie notamment l’unicité du mail et du pseudo.
-        var result = AppConfig.AUTH.register(address, chosen, secret);
-        if (result.isEmpty()) {
-            feedback.setText("Adresse mail ou pseudo déjà utilisé ou réservé.");
+        var resultat = AppConfig.AUTHENTIFICATION.inscrire(adresse, choisi, motDePasseSaisi);
+        if (resultat.isEmpty()) {
+            retourUtilisateur.setText("Adresse mail ou pseudo déjà utilisé ou réservé.");
             return;
         }
-        AppConfig.session(result.get());
-        NavigationManager.go(result.get().admin() ? "admin" : "menu");
+        AppConfig.session(resultat.get());
+        NavigationManager.aller(resultat.get().administrateur() ? "admin" : "menu");
     }
 
     @FXML
-    private void switchView() {
-        NavigationManager.go("login");
+    private void changerVue() {
+        NavigationManager.aller("login");
     }
 }

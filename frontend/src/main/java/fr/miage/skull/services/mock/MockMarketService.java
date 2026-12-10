@@ -7,61 +7,61 @@ import java.util.*;
 
 /** Simule le catalogue, les achats et le set équipé indépendamment pour chaque joueur. */
 public final class MockMarketService implements MarketService {
-    private static final Map<Integer, Integer> PRICES = Map.of(1, 0, 2, 0, 3, 350, 4, 350);
+    private static final Map<Integer, Integer> PRIX = Map.of(1, 0, 2, 0, 3, 350, 4, 350);
 
     // État propre à chaque joueur ; réinitialisé au redémarrage.
     private static final class State {
-        int coins = 1240;
-        int equipped = 2;
-        final Set<Integer> owned = new HashSet<>(Set.of(1, 2));
+        int pieces = 1240;
+        int equipe = 2;
+        final Set<Integer> possedes = new HashSet<>(Set.of(1, 2));
     }
 
-    private final Map<String, State> states = new HashMap<>();
+    private final Map<String, State> etats = new HashMap<>();
 
-    private State state(String pseudo) {
+    private State etat(String pseudo) {
         // Crée le profil marketplace au premier accès.
-        return states.computeIfAbsent(pseudo, key -> new State());
+        return etats.computeIfAbsent(pseudo, cle -> new State());
     }
 
     @Override
-    public synchronized List<MarketSet> list(String pseudo) {
-        State state = state(pseudo);
-        return PRICES.keySet().stream().sorted()
-                .map(id -> new MarketSet(id, PRICES.get(id), state.owned.contains(id), state.equipped == id))
+    public synchronized List<MarketSet> lister(String pseudo) {
+        State etat = etat(pseudo);
+        return PRIX.keySet().stream().sorted()
+                .map(id -> new MarketSet(id, PRIX.get(id), etat.possedes.contains(id), etat.equipe == id))
                 .toList();
     }
 
     @Override
-    public boolean supportsChanges() {
+    public boolean autoriseModifications() {
         return true;
     }
 
     @Override
-    public synchronized void buy(String pseudo, int id) {
-        State state = state(pseudo);
-        Integer price = PRICES.get(id);
-        if (price == null) throw new IllegalArgumentException("Set inconnu");
-        if (state.owned.contains(id)) throw new IllegalStateException("Set déjà possédé");
-        if (state.coins < price) throw new IllegalStateException("Solde insuffisant");
+    public synchronized void acheter(String pseudo, int id) {
+        State etat = etat(pseudo);
+        Integer prix = PRIX.get(id);
+        if (prix == null) throw new IllegalArgumentException("Set inconnu");
+        if (etat.possedes.contains(id)) throw new IllegalStateException("Set déjà possédé");
+        if (etat.pieces < prix) throw new IllegalStateException("Solde insuffisant");
         // Le débit intervient seulement après toutes les vérifications.
-        state.coins -= price;
-        state.owned.add(id);
+        etat.pieces -= prix;
+        etat.possedes.add(id);
     }
 
     @Override
-    public synchronized void equip(String pseudo, int id) {
-        State state = state(pseudo);
-        if (!state.owned.contains(id)) throw new IllegalStateException("Set non possédé");
-        state.equipped = id;
+    public synchronized void equiper(String pseudo, int id) {
+        State etat = etat(pseudo);
+        if (!etat.possedes.contains(id)) throw new IllegalStateException("Set non possédé");
+        etat.equipe = id;
     }
 
     @Override
-    public synchronized int balance(String pseudo, int initial) {
-        return state(pseudo).coins;
+    public synchronized int solde(String pseudo, int initial) {
+        return etat(pseudo).pieces;
     }
 
     @Override
-    public synchronized int equipped(String pseudo) {
-        return state(pseudo).equipped;
+    public synchronized int equipe(String pseudo) {
+        return etat(pseudo).equipe;
     }
 }

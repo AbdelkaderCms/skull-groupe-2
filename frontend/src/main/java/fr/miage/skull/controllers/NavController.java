@@ -8,44 +8,44 @@ import javafx.scene.control.Label;
 /** Contrôleur de la barre de navigation commune aux pages joueur. */
 public class NavController {
     @FXML
-    private Label coins, points, name;
+    private Label pieces, points, nom;
 
     @FXML
     private void initialize() {
-        refreshProfile();
+        actualiserProfil();
     }
 
-    public void refreshProfile() {
-        var user = AppConfig.user();
+    public void actualiserProfil() {
+        var utilisateur = AppConfig.utilisateur();
         // Le solde mock peut évoluer après un achat, contrairement au profil initial.
-        coins.setText("◈ " + AppConfig.MARKET.balance(AppConfig.marketIdentity(), user.coins()));
-        points.setText("◆ " + user.points());
-        name.setText(user.pseudo());
+        pieces.setText("◈ " + AppConfig.BOUTIQUE.solde(AppConfig.identiteBoutique(), utilisateur.pieces()));
+        points.setText("◆ " + utilisateur.points());
+        nom.setText(utilisateur.pseudo());
     }
 
     @FXML
     private void menu() {
-        NavigationManager.go("menu");
+        NavigationManager.aller("menu");
     }
 
     @FXML
-    private void ranking() {
-        NavigationManager.go("ranking");
+    private void classement() {
+        NavigationManager.aller("ranking");
     }
 
     @FXML
-    private void history() {
-        NavigationManager.go("history");
+    private void historique() {
+        NavigationManager.aller("history");
     }
 
     @FXML
-    private void marketplace() {
-        NavigationManager.go("marketplace");
+    private void boutique() {
+        NavigationManager.aller("marketplace");
     }
 
     @FXML
-    private void logout() {
+    private void deconnecter() {
         AppConfig.session(null);
-        NavigationManager.go("login");
+        NavigationManager.aller("login");
     }
 }

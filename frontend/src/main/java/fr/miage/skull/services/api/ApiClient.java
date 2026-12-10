@@ -20,19 +20,19 @@ public final class ApiClient {
         this.base = base.replaceAll("/+$", "");
     }
 
-    static String pseudo(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    static String pseudo(String valeur) {
+        return URLEncoder.encode(valeur, StandardCharsets.UTF_8);
     }
 
-    String request(String path, String body, int expected) throws Exception {
-        var requestBuilder = HttpRequest.newBuilder(URI.create(base + path)).timeout(Duration.ofSeconds(8)).header("Accept", "application/json");
+    String requete(String chemin, String corps, int attendu) throws Exception {
+        var constructeurRequete = HttpRequest.newBuilder(URI.create(base + chemin)).timeout(Duration.ofSeconds(8)).header("Accept", "application/json");
         // Les routes intégrées utilisent GET sans corps ou POST avec JSON.
-        if (body == null) requestBuilder.GET();
-        else requestBuilder.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body));
-        var response = http.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString());
+        if (corps == null) constructeurRequete.GET();
+        else constructeurRequete.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(corps));
+        var reponse = http.send(constructeurRequete.build(), HttpResponse.BodyHandlers.ofString());
         // Une réponse inattendue est remontée au contrôleur, sans simuler un succès.
-        if (response.statusCode() != expected)
-            throw new IllegalStateException("Réponse HTTP " + response.statusCode() + " (attendu : " + expected + ")");
-        return response.body();
+        if (reponse.statusCode() != attendu)
+            throw new IllegalStateException("Réponse HTTP " + reponse.statusCode() + " (attendu : " + attendu + ")");
+        return reponse.body();
     }
 }

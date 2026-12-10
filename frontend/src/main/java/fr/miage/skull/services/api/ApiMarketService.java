@@ -13,7 +13,7 @@ public final class ApiMarketService implements MarketService {
         this.client = client;
     }
 
-    public List<MarketSet> list(String pseudo) throws Exception {
-        return List.of(client.json.readValue(client.request("/api/market?pseudo=" + ApiClient.pseudo(pseudo), null, 200), MarketSet[].class));
+    public List<MarketSet> lister(String pseudo) throws Exception {
+        return List.of(client.json.readValue(client.requete("/api/market?pseudo=" + ApiClient.pseudo(pseudo), null, 200), MarketSet[].class));
     }
 }

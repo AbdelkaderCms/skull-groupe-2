@@ -14,39 +14,39 @@ import javafx.scene.control.TextField;
 /** Contrôle les identifiants et affiche les erreurs de connexion. */
 public class LoginController {
     @FXML
-    private TextField email;
+    private TextField courriel;
     @FXML
-    private PasswordField password;
+    private PasswordField motDePasse;
     @FXML
-    private Label feedback;
+    private Label retourUtilisateur;
 
     @FXML
-    private void submit() {
-        String address = email.getText().trim();
-        String secret = password.getText();
-        if (!address.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+") || secret.isBlank()) {
-            feedback.setText("Adresse mail ou mot de passe invalide.");
+    private void soumettre() {
+        String adresse = courriel.getText().trim();
+        String motDePasseSaisi = motDePasse.getText();
+        if (!adresse.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+") || motDePasseSaisi.isBlank()) {
+            retourUtilisateur.setText("Adresse mail ou mot de passe invalide.");
             return;
         }
-        Optional<User> result;
+        Optional<User> resultat;
         // Le bannissement est distingué d’un simple échec d’authentification.
         try {
-            result = AppConfig.AUTH.login(address, secret);
-        } catch (AccountBannedException e) {
-            feedback.setText("Votre compte a été banni par un administrateur. Vous ne pouvez plus vous connecter.");
+            resultat = AppConfig.AUTHENTIFICATION.connecter(adresse, motDePasseSaisi);
+        } catch (AccountBannedException evenement) {
+            retourUtilisateur.setText("Votre compte a été banni par un administrateur. Vous ne pouvez plus vous connecter.");
             return;
         }
-        if (result.isEmpty()) {
-            feedback.setText("Adresse mail ou mot de passe incorrect.");
+        if (resultat.isEmpty()) {
+            retourUtilisateur.setText("Adresse mail ou mot de passe incorrect.");
             return;
         }
         // Enregistre la session avant de charger une vue qui utilise le profil.
-        AppConfig.session(result.get());
-        NavigationManager.go(result.get().admin() ? "admin" : "menu");
+        AppConfig.session(resultat.get());
+        NavigationManager.aller(resultat.get().administrateur() ? "admin" : "menu");
     }
 
     @FXML
-    private void switchView() {
-        NavigationManager.go("register");
+    private void changerVue() {
+        NavigationManager.aller("register");
     }
 }

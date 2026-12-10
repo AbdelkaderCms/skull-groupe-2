@@ -9,26 +9,26 @@ import javafx.stage.Stage;
 /** Centralise les changements de vue en conservant la même fenêtre JavaFX. */
 public final class NavigationManager {
 
-    private static Stage stage;
+    private static Stage fenetre;
 
-    public static void init(Stage window) {
-        stage = window;
+    public static void initialiser(Stage fenetre) {
+        NavigationManager.fenetre = fenetre;
     }
 
-    public static void go(String view) {
+    public static void aller(String vue) {
         try {
-            Parent root = FXMLLoader.load(MainApp.class.getResource("/views/" + view + ".fxml"));
+            Parent racine = FXMLLoader.load(MainApp.class.getResource("/views/" + vue + ".fxml"));
             // La scène et sa feuille de style sont créées une seule fois ; ensuite seul le contenu change.
-            if (stage.getScene() == null) {
-                Scene scene = new Scene(root, 1100, 780);
+            if (fenetre.getScene() == null) {
+                Scene scene = new Scene(racine, 1100, 780);
                 scene.getStylesheets().add(MainApp.class.getResource("/css/style.css").toExternalForm());
-                stage.setScene(scene);
+                fenetre.setScene(scene);
             } else {
-                stage.getScene().setRoot(root);
+                fenetre.getScene().setRoot(racine);
             }
-            stage.setTitle("Skull - " + view);
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException("Vue inaccessible : " + view, e);
+            fenetre.setTitle("Skull - " + vue);
+        } catch (java.io.IOException evenement) {
+            throw new IllegalStateException("Vue inaccessible : " + vue, evenement);
         }
     }
 }

@@ -9,24 +9,29 @@ import javafx.scene.layout.HBox;
 /** Affiche le set équipé et les accès aux fonctionnalités du jeu. */
 public class MenuController {
     @FXML
-    private Label feedback;
+    private Label retourUtilisateur;
     @FXML
-    private HBox equippedTiles;
+    private HBox tuilesEquipees;
 
     @FXML
     private void initialize() {
-        equippedTiles.getChildren().setAll(TilePreview.create(
-                AppConfig.MARKET.equipped(AppConfig.marketIdentity())));
-        if (AppConfig.API_MODE) feedback.setText("Aperçu provisoire du set en mode API.");
+        tuilesEquipees.getChildren().setAll(TilePreview.creer(
+                AppConfig.BOUTIQUE.equipe(AppConfig.identiteBoutique())));
+        if (AppConfig.MODE_API) retourUtilisateur.setText("Aperçu provisoire du set en mode API.");
     }
 
     @FXML
-    private void createGame() {
-        NavigationManager.go("create-game");
+    private void creerPartie() {
+        NavigationManager.aller("create-game");
     }
 
     @FXML
-    private void pending() {
-        feedback.setText("Cet écran sera ajouté à la prochaine étape.");
+    private void rechercherPartie() {
+        NavigationManager.aller("search-game");
+    }
+
+    @FXML
+    private void enAttente() {
+        retourUtilisateur.setText("Cet écran sera ajouté à la prochaine étape.");
     }
 }

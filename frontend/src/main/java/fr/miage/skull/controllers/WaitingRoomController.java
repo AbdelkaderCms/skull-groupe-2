@@ -11,83 +11,124 @@ import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.*;
 import java.util.*;
 
-/** Affiche les participants connus et les places libres, les arrivées sont simulées en mode mock. */
+/** Affiche les participants connus et les places libres ; les arrivées sont simulées en mode mock. */
 public class WaitingRoomController {
-    private static CreatedGame selected;
-    public static void select(CreatedGame game) {
-        selected = game;
+    private static CreatedGame selection;
+    public static void selectionner(CreatedGame partie) {
+        selection = partie;
     }
     @FXML
-    private Label gameId, count, status;
+    private Label idPartie, nombre, statut;
     @FXML
-    private ProgressBar progress;
+    private ProgressBar progression;
     @FXML
-    private TilePane slots;
+    private TilePane emplacements;
     @FXML
-    private Button simulate, start, leave;
+    private Button simuler, demarrer, quitter;
     private final List<String> participants = new ArrayList<>();
-    private CreatedGame game;
+    private CreatedGame partie;
+    private boolean lancementProgramme;
     @FXML
     private void initialize() {
         // Consomme la partie transmise par la vue précédente.
-        game = selected;
-        selected = null;
-        if (game == null) {
-            status.setText("Aucune partie sélectionnée.");
-            simulate.setDisable(true);
-            leave.setDisable(true);
+        partie = selection;
+        selection = null;
+        if (partie == null) {
+            statut.setText("Aucune partie sélectionnée.");
+            simuler.setDisable(true);
+            quitter.setDisable(true);
             return;
         }
-        participants.addAll(game.pseudoJoueurs());
+        participants.addAll(partie.pseudoJoueurs());
         // Place le joueur courant en premier, puis trie les autres pseudos.
-        participants.sort(Comparator.comparing((String p) -> !p.equals(AppConfig.pseudo())).thenComparing(Comparator.naturalOrder()));
-        gameId.setText(String.valueOf(game.id()));
+        participants.sort(Comparator.comparing((String joueur) -> !joueur.equals(AppConfig.pseudo())).thenComparing(Comparator.naturalOrder()));
+        idPartie.setText(String.valueOf(partie.id()));
         // En API, seul l’état initial est connu : aucun faux participant ni départ local.
-        simulate.setVisible(!AppConfig.API_MODE);
-        simulate.setManaged(!AppConfig.API_MODE);
-        leave.setDisable(AppConfig.API_MODE);
-        render();
+        simuler.setVisible(!AppConfig.MODE_API);
+        simuler.setManaged(!AppConfig.MODE_API);
+        quitter.setDisable(AppConfig.MODE_API);
+        afficher();
     }
-    private void render() {
-        slots.getChildren().clear();
-        for (int i = 0; i < game.nbJoueurs(); i++) {
-            boolean occupied = i < participants.size();
-            String name = occupied ? participants.get(i) : "En attente…";
-            var label = new Label(name);
-            label.setWrapText(true);
-            label.getStyleClass().add("history-player-name");
-            var caption = new Label(!occupied ? "Place libre" : name.equals(AppConfig.pseudo()) ? "Vous" : "Participant");
-            caption.getStyleClass().add("history-caption");
-            var slot = new VBox(8, label, caption);
+    private void afficher() {
+        emplacements.getChildren().clear();
+        for (int i = 0; i < partie.nbJoueurs(); i++) {
+            boolean occupe = i < participants.size();
+            String nom = occupe ? participants.get(i) : "En attente…";
+            var etiquette = new Label(nom);
+            etiquette.setWrapText(true);
+            etiquette.getStyleClass().add("history-player-name");
+            var legende = new Label(!occupe ? "Place libre" : nom.equals(AppConfig.pseudo()) ? "Vous" : "Participant");
+            legende.getStyleClass().add("history-caption");
+            var slot = new VBox(8, etiquette, legende);
             slot.setAlignment(Pos.CENTER);
             slot.getStyleClass().add("lobby-slot");
-            slots.getChildren().add(slot);
+            emplacements.getChildren().add(slot);
         }
-        count.setText(participants.size() + " / " + game.nbJoueurs());
-        progress.setProgress((double) participants.size() / game.nbJoueurs());
-        boolean full = participants.size() >= game.nbJoueurs();
-        simulate.setDisable(full || AppConfig.API_MODE);
-        // Le lancement réel attend l’interface de jeu et le contrat backend.
-        start.setDisable(true);
-        status.setText(AppConfig.API_MODE ? "État initial reçu du serveur. Actualisation et départ non disponibles." : full ? "Salle complète (simulation). Interface de jeu à venir." : "En attente des joueurs — simulation locale.");
+        nombre.setText(participants.size() + " / " + partie.nbJoueurs());
+        progression.setProgress((double) participants.size() / partie.nbJoueurs());
+        boolean complet = participants.size() >= partie.nbJoueurs();
+        simuler.setDisable(complet || AppConfig.MODE_API);
+        // En mock, le remplissage complet déclenche le jeu sans bouton de lancement.
+        demarrer.setVisible(false);
+        demarrer.setManaged(false);
+        statut.setText(AppConfig.MODE_API ? "État initial reçu du serveur. Actualisation et départ non disponibles." : complet ? "Salle complète : lancement automatique…" : "En attente des joueurs — simulation locale.");
+        if (complet && !AppConfig.MODE_API && !lancementProgramme) {
+            lancementProgramme = true;
+            quitter.setDisable(true);
+            // Une salle peut être complète dès initialize(), avant son rattachement à la scène.
+            if (emplacements.getScene() == null) {
+                emplacements.sceneProperty().addListener((observable, ancienneScene, nouvelleScene) -> {
+                    if (nouvelleScene != null) programmerLancement();
+                });
+            } else {
+                programmerLancement();
+            }
+        }
+    }
+
+    // Diffère la navigation pour laisser FXMLLoader terminer le chargement de la salle.
+    private void programmerLancement() {
+        javafx.application.Platform.runLater(() -> {
+            if (emplacements.getScene() == null || !lancementProgramme) return;
+            try {
+                GameController.selectionner(new CreatedGame(partie.id(), Set.copyOf(participants), partie.nbJoueurs(), partie.nbIA()));
+                NavigationManager.aller("game");
+            } catch (RuntimeException erreur) {
+                lancementProgramme = false;
+                quitter.setDisable(false);
+                statut.setText("Lancement impossible : " + erreur.getMessage());
+                erreur.printStackTrace();
+            }
+        });
+    }
+
+    @FXML
+    // Les humains simulés rejoignent la même salle via le service mock.
+    private void simulerArrivee() {
+        if (partie == null || AppConfig.MODE_API || participants.size() >= partie.nbJoueurs()) return;
+        int nombre = 1;
+        while (participants.contains("Joueur simulé " + nombre)) nombre++;
+        try {
+            CreatedGame actualisee = AppConfig.PARTIE.rejoindre(partie.id(), "Joueur simulé " + nombre);
+            participants.clear(); participants.addAll(actualisee.pseudoJoueurs());
+            afficher();
+        } catch (Exception erreur) { statut.setText(erreur.getMessage()); }
     }
     @FXML
-    private void simulateArrival() {
-        if (game == null || AppConfig.API_MODE || participants.size() >= game.nbJoueurs()) return;
-        int n = 1;
-        while (participants.contains("Joueur simulé " + n)) n++;
-        participants.add("Joueur simulé " + n);
-        render();
+    private void copierId() {
+        if (partie == null) return;
+        var contenu = new ClipboardContent();
+        contenu.putString(String.valueOf(partie.id()));
+        Clipboard.getSystemClipboard().setContent(contenu);
     }
     @FXML
-    private void copyId() {
-        if (game == null) return;
-        var content = new ClipboardContent();
-        content.putString(String.valueOf(game.id()));
-        Clipboard.getSystemClipboard().setContent(content);
-    }
-    @FXML
-    private void leave() {
-        if (!AppConfig.API_MODE) NavigationManager.go("menu");
+    private void quitter() {
+        if (AppConfig.MODE_API || partie == null) return;
+        try {
+            AppConfig.PARTIE.quitter(partie.id(), AppConfig.pseudo());
+            NavigationManager.aller("menu");
+        } catch (Exception erreur) {
+            statut.setText("Départ impossible : " + erreur.getMessage());
+        }
     }
 }

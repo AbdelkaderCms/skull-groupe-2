@@ -7,35 +7,35 @@ import fr.miage.skull.services.api.ApiGameService;
 import fr.miage.skull.services.api.ApiMarketService;
 import fr.miage.skull.services.mock.*;
 
-/** Centralise les services et la session locale ; seuls le catalogue et la création utilisent actuellement le mode API. */
+/** Centralise les services et la session locale */
 public final class AppConfig {
     // Le même service est partagé par l’authentification et l’historique pour appliquer les bans.
-    public static final ReportService REPORTS = new MockReportService();
-    public static final AuthService AUTH = new MockAuthService(REPORTS);
-    public static final PlayerService PLAYERS = new MockPlayerService();
-    public static final HistoryService HISTORY = new MockHistoryService(REPORTS);
+    public static final ReportService SIGNALEMENTS = new MockReportService();
+    public static final AuthService AUTHENTIFICATION = new MockAuthService(SIGNALEMENTS);
+    public static final PlayerService JOUEURS = new MockPlayerService();
+    public static final HistoryService HISTORIQUE = new MockHistoryService(SIGNALEMENTS);
     // Le mode API est explicite : aucune bascule silencieuse vers le mock.
-    public static final boolean API_MODE = "api".equalsIgnoreCase(System.getenv("SKULL_MODE"));
+    public static final boolean MODE_API = "api".equalsIgnoreCase(System.getenv("SKULL_MODE"));
     public static final ApiClient HTTP = new ApiClient(System.getenv().getOrDefault("SKULL_API_URL", "http://localhost:8080"));
-    public static final MarketService MARKET = API_MODE ? new ApiMarketService(HTTP) : new MockMarketService();
-    public static final GameService GAME = API_MODE ? new ApiGameService(HTTP) : new MockGameService();
+    public static final MarketService BOUTIQUE = MODE_API ? new ApiMarketService(HTTP) : new MockMarketService();
+    public static final GameService PARTIE = MODE_API ? new ApiGameService(HTTP) : new MockGameService();
 
     public static String pseudo() {
-        return user == null ? "" : user.pseudo();
+        return utilisateur == null ? "" : utilisateur.pseudo();
     }
 
-    public static String marketIdentity() {
+    public static String identiteBoutique() {
         return pseudo();
     }
 
     // Session locale à cette instance ; null après déconnexion.
-    private static User user;
+    private static User utilisateur;
 
-    public static User user() {
-        return user;
+    public static User utilisateur() {
+        return utilisateur;
     }
 
-    public static void session(User currentUser) {
-        user = currentUser;
+    public static void session(User utilisateurCourant) {
+        utilisateur = utilisateurCourant;
     }
 }

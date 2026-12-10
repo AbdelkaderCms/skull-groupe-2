@@ -3,7 +3,6 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.SVGPath?>
-<!-- Menu joueur : aperçu du set et accès à la création ou recherche de partie. -->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="fr.miage.skull.controllers.MenuController" styleClass="page">
     <top>
@@ -19,13 +18,13 @@
                     <Label text="Skull" styleClass="logo"/>
                     <Label text="Posez vos disques. Observez vos adversaires. Lancez l’enchère au bon moment et ne retournez jamais un crâne."
                            wrapText="true" maxWidth="340"/>
-                    <Button text="Voir les règles" onAction="#pending" styleClass="link"/>
+                    <Button text="Voir les règles" onAction="#enAttente" styleClass="link"/>
                 </VBox>
-                <HBox fx:id="equippedTiles" alignment="CENTER"/>
+                <HBox fx:id="tuilesEquipees" alignment="CENTER"/>
             </HBox>
             <HBox alignment="CENTER" spacing="180">
 
-                <Button onAction="#createGame" styleClass="round">
+                <Button onAction="#creerPartie" styleClass="round">
                     <graphic>
                         <VBox alignment="CENTER" spacing="14">
                             <SVGPath content="M 0 18 H 36 M 18 0 V 36"
@@ -36,7 +35,7 @@
                     </graphic>
                 </Button>
 
-                <Button onAction="#pending" styleClass="round">
+                <Button onAction="#rechercherPartie" styleClass="round">
                     <graphic>
                         <VBox alignment="CENTER" spacing="14">
                             <SVGPath content="M 0 36 L 36 0 M 12 0 H 36 V 24"
@@ -48,7 +47,7 @@
                 </Button>
 
             </HBox>
-            <Label fx:id="feedback" styleClass="dark"/>
+            <Label fx:id="retourUtilisateur" styleClass="dark"/>
         </VBox>
     </center>
 </BorderPane>

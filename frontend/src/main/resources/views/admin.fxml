@@ -1,26 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<!-- Liste défilante des signalements et actions de modération. -->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="fr.miage.skull.controllers.AdminController" styleClass="page">
     <top>
         <HBox alignment="CENTER_LEFT" spacing="20" styleClass="nav">
             <Label text="SKULL" styleClass="navlogo"/>
             <Label text="Administration"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Déconnexion" onAction="#logout"/>
+            <Button text="Déconnexion" onAction="#deconnecter"/>
         </HBox>
     </top>
     <center>
         <VBox spacing="18" styleClass="content-area">
             <Label text="Gestion des signalements" styleClass="round-section-title"/>
-            <Label fx:id="status" styleClass="dark"/>
+            <Label fx:id="statut" styleClass="dark"/>
             <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="history-scroll">
                 <content>
-                    <VBox fx:id="rows" spacing="16"/>
+                    <VBox fx:id="lignes" spacing="16"/>
                 </content>
             </ScrollPane>
-            <Button text="Actualiser" onAction="#refresh" styleClass="gold"/>
+            <Button text="Actualiser" onAction="#actualiser" styleClass="gold"/>
         </VBox>
     </center>
 </BorderPane>

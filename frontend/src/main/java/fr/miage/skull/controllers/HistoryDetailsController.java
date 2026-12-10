@@ -14,183 +14,183 @@ import javafx.scene.layout.VBox;
 /** Présente le résultat d’une partie et le déroulement de ses manches. */
 public class HistoryDetailsController {
 
-    private static GameHistory selected;
+    private static GameHistory selection;
 
-    public static void select(GameHistory game) {
-        selected = game;
+    public static void selectionner(GameHistory partie) {
+        selection = partie;
     }
 
     @FXML
-    private VBox rows;
+    private VBox lignes;
 
     @FXML
     private void initialize() {
 
-        if (selected == null) return;
+        if (selection == null) return;
 
         // Récapitulatif de la partie
-        var summary = new VBox(14);
-        summary.getStyleClass().addAll(
+        var resume = new VBox(14);
+        resume.getStyleClass().addAll(
                 "data-row", "history-card"
         );
 
-        var id = new Label(selected.id());
+        var id = new Label(selection.id());
         id.getStyleClass().add("history-id");
 
-        var result = new Label(
-                selected.won() ? "VICTOIRE" : "DÉFAITE"
+        var resultat = new Label(
+                selection.gagne() ? "VICTOIRE" : "DÉFAITE"
         );
 
-        result.getStyleClass().add(
-                selected.won() ? "history-win" : "history-loss"
+        resultat.getStyleClass().add(
+                selection.gagne() ? "history-win" : "history-loss"
         );
 
-        var header = new HBox(
+        var entete = new HBox(
                 15,
                 information("IDENTIFIANT DE LA PARTIE", id),
-                spacer(),
-                result
+                espaceur(),
+                resultat
         );
 
-        header.setAlignment(Pos.CENTER_LEFT);
+        entete.setAlignment(Pos.CENTER_LEFT);
 
-        var winner = new Label(selected.winner());
-        winner.getStyleClass().add("history-value");
+        var gagnant = new Label(selection.gagnant());
+        gagnant.getStyleClass().add("history-value");
 
-        var points = new Label("+" + selected.points());
+        var points = new Label("+" + selection.points());
         points.getStyleClass().addAll(
                 "points", "history-reward"
         );
 
-        var coins = new Label("+" + selected.coins());
-        coins.getStyleClass().addAll(
+        var pieces = new Label("+" + selection.pieces());
+        pieces.getStyleClass().addAll(
                 "coins", "history-reward"
         );
 
-        var stats = new HBox(
+        var statistiques = new HBox(
                 20,
-                information("VAINQUEUR", winner),
+                information("VAINQUEUR", gagnant),
                 information("POINTS", points),
-                information("PIÈCES", coins)
+                information("PIÈCES", pieces)
         );
 
-        summary.getChildren().addAll(
-                header,
+        resume.getChildren().addAll(
+                entete,
                 new Separator(),
-                stats
+                statistiques
         );
 
-        rows.getChildren().add(summary);
+        lignes.getChildren().add(resume);
 
         // Titre de la section des manches
-        var sectionTitle = new Label(
+        var titreSection = new Label(
                 "Déroulement de la partie"
         );
-        sectionTitle.getStyleClass().add(
+        titreSection.getStyleClass().add(
                 "round-section-title"
         );
 
-        var count = new Label(
-                selected.rounds().size() + " manches"
+        var nombre = new Label(
+                selection.manches().size() + " manches"
         );
-        count.getStyleClass().add("dark");
+        nombre.getStyleClass().add("dark");
 
         var section = new HBox(
-                15, sectionTitle, spacer(), count
+                15, titreSection, espaceur(), nombre
         );
 
         section.setAlignment(Pos.CENTER_LEFT);
 
-        rows.getChildren().add(section);
+        lignes.getChildren().add(section);
 
         // Affichage des différentes manches
-        int n = 1;
+        int numeroManche = 1;
 
-        for (var round : selected.rounds()) {
+        for (var manche : selection.manches()) {
 
-            var card = new VBox(12);
-            card.getStyleClass().addAll(
+            var carte = new VBox(12);
+            carte.getStyleClass().addAll(
                     "data-row", "history-card"
             );
 
             // Numéro et titre de la manche
-            var number = new Label(String.valueOf(n));
-            number.getStyleClass().add("round-number");
+            var numero = new Label(String.valueOf(numeroManche));
+            numero.getStyleClass().add("round-number");
 
-            var title = new Label("Manche " + n);
-            title.getStyleClass().add("round-title");
+            var titre = new Label("Manche " + numeroManche);
+            titre.getStyleClass().add("round-title");
 
             // Résultat de la manche
-            var status = new Label(
-                    round.success() ? "RÉUSSITE" : "ÉCHEC"
+            var statut = new Label(
+                    manche.reussi() ? "RÉUSSITE" : "ÉCHEC"
             );
 
-            status.getStyleClass().add(
-                    round.success()
+            statut.getStyleClass().add(
+                    manche.reussi()
                             ? "history-win"
                             : "history-loss"
             );
 
-            var roundHeader = new HBox(
-                    12, number, title, spacer(), status
+            var enteteManche = new HBox(
+                    12, numero, titre, espaceur(), statut
             );
 
-            roundHeader.setAlignment(Pos.CENTER_LEFT);
+            enteteManche.setAlignment(Pos.CENTER_LEFT);
 
             // Informations de la manche
-            var challenger = new Label(round.challenger());
-            challenger.getStyleClass().add("history-value");
+            var defieur = new Label(manche.defieur());
+            defieur.getStyleClass().add("history-value");
 
-            var bid = new Label(String.valueOf(round.bid()));
-            bid.getStyleClass().add("history-value");
+            var enchere = new Label(String.valueOf(manche.enchere()));
+            enchere.getStyleClass().add("history-value");
 
-            var lostTile = new Label(round.lostTile());
-            lostTile.getStyleClass().add("history-value");
+            var tuilePerdue = new Label(manche.tuilePerdue());
+            tuilePerdue.getStyleClass().add("history-value");
 
             var details = new HBox(
                     20,
-                    information("CHALLENGER", challenger),
-                    information("ENCHÈRE", bid),
-                    information("TUILE PERDUE", lostTile)
+                    information("CHALLENGER", defieur),
+                    information("ENCHÈRE", enchere),
+                    information("TUILE PERDUE", tuilePerdue)
             );
 
-            card.getChildren().addAll(
-                    roundHeader,
+            carte.getChildren().addAll(
+                    enteteManche,
                     new Separator(),
                     details
             );
 
-            rows.getChildren().add(card);
+            lignes.getChildren().add(carte);
 
-            n++;
+            numeroManche++;
         }
     }
 
-    private Region spacer() {
-        var space = new Region();
-        HBox.setHgrow(space, Priority.ALWAYS);
-        return space;
+    private Region espaceur() {
+        var espace = new Region();
+        HBox.setHgrow(espace, Priority.ALWAYS);
+        return espace;
     }
 
-    private VBox information(String title, Label value) {
+    private VBox information(String titre, Label valeur) {
 
-        var caption = new Label(title);
-        caption.getStyleClass().add("history-caption");
+        var legende = new Label(titre);
+        legende.getStyleClass().add("history-caption");
 
-        var block = new VBox(4, caption, value);
+        var bloc = new VBox(4, legende, valeur);
 
-        block.setPrefWidth(0);
-        block.setMaxWidth(Double.MAX_VALUE);
+        bloc.setPrefWidth(0);
+        bloc.setMaxWidth(Double.MAX_VALUE);
 
-        value.setWrapText(true);
+        valeur.setWrapText(true);
 
-        HBox.setHgrow(block, Priority.ALWAYS);
+        HBox.setHgrow(bloc, Priority.ALWAYS);
 
-        return block;
+        return bloc;
     }
 
     @FXML
-    private void back() {
-        NavigationManager.go("history");
+    private void retour() {
+        NavigationManager.aller("history");
     }
 }

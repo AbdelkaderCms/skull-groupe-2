@@ -7,18 +7,18 @@ import java.util.function.Consumer;
 
 /** Exécute les opérations potentiellement longues hors du thread graphique. */
 public final class Background {
-    public static <T> void run(Callable<T> call, Consumer<T> ok, Consumer<Throwable> fail) {
+    public static <T> void executer(Callable<T> operation, Consumer<T> succes, Consumer<Throwable> echec) {
         // La tâche effectue le travail en arrière-plan ; les callbacks JavaFX reviennent sur le thread graphique.
-        Task<T> task = new Task<>() {
+        Task<T> tache = new Task<>() {
             protected T call() throws Exception {
-                return call.call();
+                return operation.call();
             }
         };
-        task.setOnSucceeded(e -> ok.accept(task.getValue()));
-        task.setOnFailed(e -> fail.accept(task.getException()));
-        Thread thread = new Thread(task, "skull-api");
+        tache.setOnSucceeded(evenement -> succes.accept(tache.getValue()));
+        tache.setOnFailed(evenement -> echec.accept(tache.getException()));
+        Thread fil = new Thread(tache, "skull-api");
         // Le thread ne doit pas empêcher la fermeture de l’application.
-        thread.setDaemon(true);
-        thread.start();
+        fil.setDaemon(true);
+        fil.start();
     }
 }

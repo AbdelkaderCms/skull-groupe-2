@@ -11,49 +11,49 @@ import javafx.scene.control.Label;
 /** Prépare les paramètres de la partie et ouvre la salle d’attente après sa création. */
 public class CreateGameController {
     @FXML
-    private ComboBox<Integer> players, bots;
+    private ComboBox<Integer> joueurs, ia;
     @FXML
-    private Label status;
+    private Label statut;
     @FXML
-    private Button create;
+    private Button creer;
 
     @FXML
     private void initialize() {
-        players.getItems().addAll(3, 4, 5, 6);
-        players.valueProperty().addListener((o, a, b) -> update());
-        players.setValue(4);
+        joueurs.getItems().addAll(3, 4, 5, 6);
+        joueurs.valueProperty().addListener((observable, ancienneValeur, nouvelleValeur) -> mettreAJour());
+        joueurs.setValue(4);
     }
 
-    private void update() {
+    private void mettreAJour() {
         // On réserve au moins une place humaine, celle du créateur.
-        bots.getItems().clear();
-        for (int i = 0; i < players.getValue(); i++)
-            bots.getItems().add(i);
-        bots.setValue(0);
+        ia.getItems().clear();
+        for (int i = 0; i < joueurs.getValue(); i++)
+            ia.getItems().add(i);
+        ia.setValue(0);
     }
 
     @FXML
-    private void create() {
+    private void creer() {
         String pseudo = AppConfig.pseudo();
         if (pseudo.isBlank()) {
-            status.setText("Connectez-vous avant cette opération.");
+            statut.setText("Connectez-vous avant cette opération.");
             return;
         }
-        int playerCount = players.getValue(), botCount = bots.getValue();
+        int nombreJoueurs = joueurs.getValue(), nombreIA = ia.getValue();
         // Empêche les doubles créations pendant la requête.
-        create.setDisable(true);
-        players.setDisable(true);
-        bots.setDisable(true);
-        status.setText("Création");
-        Background.run(() -> AppConfig.GAME.create(pseudo, playerCount, botCount), game -> {
+        creer.setDisable(true);
+        joueurs.setDisable(true);
+        ia.setDisable(true);
+        statut.setText("Création");
+        Background.executer(() -> AppConfig.PARTIE.creer(pseudo, nombreJoueurs, nombreIA), partie -> {
                     // Ignore une réponse tardive si le joueur ou la vue a changé.
-                    if (!pseudo.equals(AppConfig.pseudo()) || status.getScene() == null) return;
-                    WaitingRoomController.select(game);
-                    NavigationManager.go("waiting-room");
+                    if (!pseudo.equals(AppConfig.pseudo()) || statut.getScene() == null) return;
+                    WaitingRoomController.selectionner(partie);
+                    NavigationManager.aller("waiting-room");
                 },
-                error -> {
+                erreur -> {
                     // Une erreur réseau ne garantit pas que le serveur n’a rien créé : pas de nouvelle tentative automatique.
-                    status.setText("Création non confirmée : " + error.getMessage() + ". Vérifier avant de réessayer.");
+                    statut.setText("Création non confirmée : " + erreur.getMessage() + ". Vérifier avant de réessayer.");
                 });
     }
 }

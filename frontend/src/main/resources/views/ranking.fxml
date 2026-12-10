@@ -3,7 +3,6 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
-<!-- Classement défilant ; les lignes sont construites en Java. -->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="fr.miage.skull.controllers.RankingController" styleClass="page">
     <top>
@@ -14,7 +13,7 @@
             <Label text="Classement" styleClass="heading dark"/>
             <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="history-scroll">
                 <content>
-                    <VBox fx:id="rows" spacing="12"/>
+                    <VBox fx:id="lignes" spacing="12"/>
                 </content>
             </ScrollPane>
         </VBox>

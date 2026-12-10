@@ -19,159 +19,159 @@ import javafx.scene.control.Separator;
 /** Construit les cartes de l’historique et permet de signaler les autres participants. */
 public class HistoryController {
     @FXML
-    private VBox rows;
+    private VBox lignes;
 
     @FXML
     private void initialize() {
-        for (var game : AppConfig.HISTORY.recent(AppConfig.user())) {
+        for (var partie : AppConfig.HISTORIQUE.recentes(AppConfig.utilisateur())) {
 
-            var card = new VBox(14);
-            card.getStyleClass().addAll("data-row", "history-card");
+            var carte = new VBox(14);
+            carte.getStyleClass().addAll("data-row", "history-card");
 
             // En-tête : identifiant et résultat
-            var id = new Label(game.id());
+            var id = new Label(partie.id());
             id.getStyleClass().add("history-id");
 
-            var result = new Label(game.won() ? "VICTOIRE" : "DÉFAITE");
-            result.getStyleClass().add(
-                    game.won() ? "history-win" : "history-loss"
+            var resultat = new Label(partie.gagne() ? "VICTOIRE" : "DÉFAITE");
+            resultat.getStyleClass().add(
+                    partie.gagne() ? "history-win" : "history-loss"
             );
 
-            var header = new HBox(
+            var entete = new HBox(
                     15,
                     information("PARTIE", id),
-                    spacer(),
-                    result
+                    espaceur(),
+                    resultat
             );
 
-            header.setAlignment(Pos.CENTER_LEFT);
+            entete.setAlignment(Pos.CENTER_LEFT);
 
             // Informations principales
-            var winner = new Label(game.winner());
-            winner.getStyleClass().add("history-value");
+            var gagnant = new Label(partie.gagnant());
+            gagnant.getStyleClass().add("history-value");
 
-            var challenges = new Label(String.valueOf(game.challenges()));
-            challenges.getStyleClass().add("history-value");
+            var defis = new Label(String.valueOf(partie.defis()));
+            defis.getStyleClass().add("history-value");
 
-            var stats = new HBox(
+            var statistiques = new HBox(
                     20,
-                    information("VAINQUEUR", winner),
-                    information("DÉFIS RÉUSSIS", challenges)
+                    information("VAINQUEUR", gagnant),
+                    information("DÉFIS RÉUSSIS", defis)
             );
 
             // Participants
-            var playersTitle = new Label("PARTICIPANTS");
-            playersTitle.getStyleClass().add("history-caption");
+            var titreJoueurs = new Label("PARTICIPANTS");
+            titreJoueurs.getStyleClass().add("history-caption");
 
-            var players = new FlowPane();
-            players.setHgap(16);
-            players.setVgap(10);
-            players.setAlignment(Pos.CENTER);
+            var joueurs = new FlowPane();
+            joueurs.setHgap(16);
+            joueurs.setVgap(10);
+            joueurs.setAlignment(Pos.CENTER);
 
-            for (String player : game.players()) {
+            for (String joueur : partie.joueurs()) {
 
-                var name = new Label(player);
-                name.getStyleClass().add("history-player-name");
+                var nom = new Label(joueur);
+                nom.getStyleClass().add("history-player-name");
 
-                var item = new VBox(5);
-                item.setAlignment(Pos.CENTER);
-                item.getStyleClass().add("history-player");
-                item.getChildren().add(name);
+                var element = new VBox(5);
+                element.setAlignment(Pos.CENTER);
+                element.getStyleClass().add("history-player");
+                element.getChildren().add(nom);
 
-                if (!player.equals(AppConfig.user().pseudo())) {
+                if (!joueur.equals(AppConfig.utilisateur().pseudo())) {
 
-                    var report = new Button("⚑ Signaler");
-                    report.getStyleClass().add("history-report");
+                    var signaler = new Button("⚑ Signaler");
+                    signaler.getStyleClass().add("history-report");
 
                     // Le bouton reste dans la mise en page pour éviter un déplacement au survol.
-                    report.setVisible(false);
+                    signaler.setVisible(false);
 
-                    item.hoverProperty().addListener(
-                            (o, old, v) -> report.setVisible(v)
+                    element.hoverProperty().addListener(
+                            (observable, ancien, v) -> signaler.setVisible(v)
                     );
 
-                    report.setOnAction(e -> report(game, player));
+                    signaler.setOnAction(evenement -> signaler(partie, joueur));
 
-                    item.getChildren().add(report);
+                    element.getChildren().add(signaler);
 
                 } else {
 
-                    var you = new Label("Vous");
-                    you.getStyleClass().add("history-caption");
-                    item.getChildren().add(you);
+                    var vous = new Label("Vous");
+                    vous.getStyleClass().add("history-caption");
+                    element.getChildren().add(vous);
                 }
 
-                players.getChildren().add(item);
+                joueurs.getChildren().add(element);
             }
 
             // Récompenses
-            var points = new Label("+" + game.points());
+            var points = new Label("+" + partie.points());
             points.getStyleClass().addAll("points", "history-reward");
 
-            var coins = new Label("+" + game.coins());
-            coins.getStyleClass().addAll("coins", "history-reward");
+            var pieces = new Label("+" + partie.pieces());
+            pieces.getStyleClass().addAll("coins", "history-reward");
 
             // Bouton de détail
             var detail = new Button("Détail  ›");
             detail.getStyleClass().add("history-detail");
 
-            detail.setOnAction(e -> {
+            detail.setOnAction(evenement -> {
                 // Transmet la partie sélectionnée avant le chargement de la vue.
-                HistoryDetailsController.select(game);
-                NavigationManager.go("history-details");
+                HistoryDetailsController.selectionner(partie);
+                NavigationManager.aller("history-details");
             });
 
-            var footer = new HBox(
+            var pied = new HBox(
                     20,
                     information("POINTS", points),
-                    information("PIÈCES", coins),
+                    information("PIÈCES", pieces),
                     detail
             );
 
-            footer.setAlignment(Pos.CENTER_LEFT);
+            pied.setAlignment(Pos.CENTER_LEFT);
 
             // Assemblage de la carte
-            card.getChildren().addAll(
-                    header,
+            carte.getChildren().addAll(
+                    entete,
                     new Separator(),
-                    stats,
-                    playersTitle,
-                    players,
+                    statistiques,
+                    titreJoueurs,
+                    joueurs,
                     new Separator(),
-                    footer
+                    pied
             );
 
-            rows.getChildren().add(card);
+            lignes.getChildren().add(carte);
         }
     }
 
-    private void report(GameHistory game, String player) {
-        var dialog = new TextInputDialog();
-        dialog.setTitle("Signalement");
-        dialog.setHeaderText("Signaler " + player);
-        dialog.setContentText("Motif :");
+    private void signaler(GameHistory partie, String joueur) {
+        var dialogue = new TextInputDialog();
+        dialogue.setTitle("Signalement");
+        dialogue.setHeaderText("Signaler " + joueur);
+        dialogue.setContentText("Motif :");
         // Un motif vide ou une annulation ne crée aucun signalement.
-        dialog.showAndWait().filter(s -> !s.isBlank()).ifPresent(s -> {
-            AppConfig.HISTORY.report(AppConfig.user(), game.id(), player, s.trim());
+        dialogue.showAndWait().filter(s -> !s.isBlank()).ifPresent(s -> {
+            AppConfig.HISTORIQUE.signaler(AppConfig.utilisateur(), partie.id(), joueur, s.trim());
             new Alert(Alert.AlertType.INFORMATION, "Signalement enregistré dans le mock.").showAndWait();
         });
     }
 
-    private Region spacer() {
-        var space = new Region();
-        HBox.setHgrow(space, Priority.ALWAYS);
-        return space;
+    private Region espaceur() {
+        var espace = new Region();
+        HBox.setHgrow(espace, Priority.ALWAYS);
+        return espace;
     }
 
-    private VBox information(String title, Label value) {
-        var caption = new Label(title);
-        caption.getStyleClass().add("history-caption");
+    private VBox information(String titre, Label valeur) {
+        var legende = new Label(titre);
+        legende.getStyleClass().add("history-caption");
 
-        var block = new VBox(4, caption, value);
+        var bloc = new VBox(4, legende, valeur);
 
-        block.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(block, Priority.ALWAYS);
+        bloc.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(bloc, Priority.ALWAYS);
 
-        return block;
+        return bloc;
     }
 }
