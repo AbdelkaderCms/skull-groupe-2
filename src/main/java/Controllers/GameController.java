@@ -1,8 +1,12 @@
 package Controllers;
 
+import DTOs.CreerEnchereDTO;
 import DTOs.CreerPartieDTO;
 import DTOs.CreerPartieResponseDTO;
+import DTOs.EnchereCouranteDTO;
+import DTOs.EtatMancheDTO;
 import Mappers.CreerPartieResponseMapper;
+import Mappers.EnchereMapper;
 import Services.GameService;
 import io.swagger.v3.oas.annotations.*;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -18,9 +22,11 @@ import org.springframework.web.bind.annotation.*;
 public class GameController {
     private final GameService service;
     private final CreerPartieResponseMapper mapper;
-    public GameController(GameService service,CreerPartieResponseMapper mapper){
+    private final EnchereMapper enchereMapper;
+    public GameController(GameService service,CreerPartieResponseMapper mapper,EnchereMapper enchereMapper){
         this.service=service;
         this.mapper=mapper;
+        this.enchereMapper=enchereMapper;
     }
 
 
@@ -38,12 +44,48 @@ public class GameController {
     //Rejoindre une partie
     //Démarrer une partie
 
+    //Consulter l'enchère courante
+    @Operation(summary="Consulter l'enchère en cours et l'enchère minimale possible")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "OK"),
+        @ApiResponse(responseCode = "404", description = "Manche introuvable")
+    })
+    @GetMapping("/{partieId}/manches/{mancheId}/encheres/courante")
+    public ResponseEntity<EnchereCouranteDTO> consulterEnchereCourante(@PathVariable Long partieId, @PathVariable Integer mancheId){
+        EnchereCouranteDTO dto = enchereMapper.toEnchereCouranteDto(service.consulterEnchereCourante(partieId, mancheId));
+        return ResponseEntity.ok().body(dto);
+    }
+
     //Enchérir
+    @Operation(summary="Enchérir ou surenchérir")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Enchère enregistrée"),
+        @ApiResponse(responseCode = "404", description = "Partie ou manche introuvable"),
+        @ApiResponse(responseCode = "409", description = "Enchère impossible")
+    })
+    @PostMapping("/{partieId}/manches/{mancheId}/encheres")
+    public ResponseEntity<EtatMancheDTO> encherir(@PathVariable Long partieId, @PathVariable Integer mancheId,
+                                                  @RequestParam String pseudo, @RequestBody CreerEnchereDTO dto){
+        EtatMancheDTO etat = enchereMapper.toDto(service.encherir(partieId, mancheId, pseudo, enchereMapper.toEntity(dto)));
+        return ResponseEntity.ok().body(etat);
+    }
     //Poser une tuile
     // Révéler une tuile
     //Passer son tour
 
     //Quitter une partie en cours
+    @Operation(summary="Quitter une partie")
+    @ApiResponses({
+        @ApiResponse(responseCode = "204", description = "Partie quittée"),
+        @ApiResponse(responseCode = "403", description = "Accès Interdit"),
+        @ApiResponse(responseCode = "404", description = "Joueur inexistant")
+    })
+    @PatchMapping("/{partieId}/joueurs/{joueurId}")
+    public ResponseEntity<Void> quitterPartie(@PathVariable Long partieId, @PathVariable Long joueurId, @RequestParam String pseudo){
+        this.service.quitterPartie(partieId, joueurId, pseudo);
+        return ResponseEntity.noContent().build();
+    }
+
 
     //Fin de la manche
     //Fin de partie

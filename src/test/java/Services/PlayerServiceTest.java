@@ -1,0 +1,162 @@
+package Services;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import DTOs.BannirMembreDTO;
+import DTOs.SignalerJoueurDTO;
+import Entities.MembreEntity;
+import Entities.SignalementEntity;
+import Exceptions.InvalidPayloadException;
+import Exceptions.NotFoundException;
+import Repositories.MembreRepository;
+import Repositories.SignalementRepository;
+
+// Tests de PlayerService : les repositories sont des mocks, pas de vraie base
+@ExtendWith(MockitoExtension.class)
+class PlayerServiceTest {
+
+    @Mock
+    private SignalementRepository signalementRepo; // faux repository des signalements
+
+    @Mock
+    private MembreRepository membreRepo; 
+
+    @InjectMocks
+    private PlayerService service; // 
+
+    // Fabrique un DTO de signalement
+    private SignalerJoueurDTO signalement(Long idJoueur, String motif, String description) {
+        SignalerJoueurDTO dto = new SignalerJoueurDTO();
+        dto.setIdJoueurSignale(idJoueur);
+        dto.setMotif(motif);
+        dto.setDescription(description);
+        return dto;
+    }
+
+    // Fabrique un DTO de bannissement
+    private BannirMembreDTO bannissement(Boolean estBanni) {
+        BannirMembreDTO dto = new BannirMembreDTO();
+        dto.setEstBanni(estBanni);
+        return dto;
+    }
+
+    // Teste qu'un signalement valide est enregistré avec le bon motif, la bonne description et le bon membre
+    @Test
+    void signalerJoueur_valide_enregistreLeSignalement() {
+        MembreEntity membre = new MembreEntity();
+        when(membreRepo.findById(7L)).thenReturn(Optional.of(membre));
+        when(signalementRepo.save(any(SignalementEntity.class))).thenAnswer(i -> i.getArgument(0));
+
+        SignalementEntity resultat = service.signalerJoueur(signalement(7L, "Triche", "Il connaissait mes tuiles"));
+
+        assertEquals("Triche", resultat.getMotif());
+        assertEquals("Il connaissait mes tuiles", resultat.getDescription());
+        assertSame(membre, resultat.getMembreEntity());
+        verify(signalementRepo).save(any(SignalementEntity.class));
+    }
+
+    // Teste que la description est facultative
+    @Test
+    void signalerJoueur_sansDescription_estAccepte() {
+        when(membreRepo.findById(7L)).thenReturn(Optional.of(new MembreEntity()));
+        when(signalementRepo.save(any(SignalementEntity.class))).thenAnswer(i -> i.getArgument(0));
+
+        SignalementEntity resultat = service.signalerJoueur(signalement(7L, "Triche", null));
+
+        assertEquals("Triche", resultat.getMotif());
+    }
+
+    // Teste qu'un motif vide est refusé (400) et que rien n'est enregistré
+    @Test
+    void signalerJoueur_motifVide_lanceInvalidPayload() {
+        assertThrows(InvalidPayloadException.class, () -> service.signalerJoueur(signalement(7L, "  ", "x")));
+        verify(signalementRepo, never()).save(any(SignalementEntity.class));
+    }
+
+    // Teste qu'un identifiant de joueur manquant est refusé (400)
+    @Test
+    void signalerJoueur_idNull_lanceInvalidPayload() {
+        assertThrows(InvalidPayloadException.class, () -> service.signalerJoueur(signalement(null, "Triche", "x")));
+        verify(signalementRepo, never()).save(any(SignalementEntity.class));
+    }
+
+    // Teste qu'une requête sans corps est refusée (400)
+    @Test
+    void signalerJoueur_dtoNull_lanceInvalidPayload() {
+        assertThrows(InvalidPayloadException.class, () -> service.signalerJoueur(null));
+    }
+
+    // Teste qu'un joueur signalé inexistant donne une erreur 404 et que rien n'est enregistré
+    @Test
+    void signalerJoueur_joueurInconnu_lanceNotFound() {
+        when(membreRepo.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> service.signalerJoueur(signalement(99L, "Triche", "x")));
+        verify(signalementRepo, never()).save(any(SignalementEntity.class));
+    }
+
+    // Teste que la consultation retourne tous les signalements du repository
+    @Test
+    void consulterSignalements_retourneTousLesSignalements() {
+        when(signalementRepo.findAll()).thenReturn(List.of(new SignalementEntity(), new SignalementEntity()));
+
+        assertEquals(2, service.consulterSignalements().size());
+    }
+
+    // Teste qu'un membre est banni (estBanni passe à true) et enregistré
+    @Test
+    void bannirMembre_valide_metEstBanniAVrai() {
+        MembreEntity membre = new MembreEntity();
+        membre.setEstBanni(false);
+        when(membreRepo.findById(7L)).thenReturn(Optional.of(membre));
+
+        service.bannirMembre(7L, bannissement(true));
+
+        assertTrue(membre.getEstBanni());
+        verify(membreRepo).save(membre);
+    }
+
+    // Teste qu'une demande avec estBanni à false est refusée (400)
+    @Test
+    void bannirMembre_estBanniFaux_lanceInvalidPayload() {
+        assertThrows(InvalidPayloadException.class, () -> service.bannirMembre(7L, bannissement(false)));
+        verify(membreRepo, never()).save(any(MembreEntity.class));
+    }
+
+    // Teste qu'une demande sans valeur est refusée (400)
+    @Test
+    void bannirMembre_estBanniAbsent_lanceInvalidPayload() {
+        assertThrows(InvalidPayloadException.class, () -> service.bannirMembre(7L, bannissement(null)));
+    }
+
+    // Teste qu'une demande sans corps est refusée (400)
+    @Test
+    void bannirMembre_dtoNull_lanceInvalidPayload() {
+        assertThrows(InvalidPayloadException.class, () -> service.bannirMembre(7L, null));
+    }
+
+    // Teste qu'un membre inexistant donne une erreur 404 et que rien n'est enregistré
+    @Test
+    void bannirMembre_membreInconnu_lanceNotFound() {
+        when(membreRepo.findById(9L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> service.bannirMembre(9L, bannissement(true)));
+        verify(membreRepo, never()).save(any(MembreEntity.class));
+    }
+}
