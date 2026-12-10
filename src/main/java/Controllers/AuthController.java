@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,7 +24,7 @@ public class AuthController {
         this.service = service;
     }
 
-    //Inscription
+    // Inscription
     @Operation(summary = "Créer un compte membre")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Membre créé"),
@@ -36,7 +37,7 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    //Connexion
+    // Connexion : renvoie le token dans le corps et dans l'en-tête Authorization (contrat API)
     @Operation(summary = "Se connecter avec son email et son mot de passe")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Connexion réussie"),
@@ -46,6 +47,9 @@ public class AuthController {
     })
     @PostMapping("/login")
     public ResponseEntity<ConnexionResponseDTO> connecter(@RequestBody(required = false) ConnexionDTO dto) {
-        return ResponseEntity.ok(service.connecter(dto));
+        ConnexionResponseDTO reponse = service.connecter(dto);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + reponse.getToken())
+                .body(reponse);
     }
 }

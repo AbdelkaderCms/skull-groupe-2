@@ -33,10 +33,12 @@ public class AuthService {
     private final AdminRepository adminRepository;
     // BCrypt : hachage à sens unique avec sel aléatoire, le mot de passe n'est jamais stocké en clair
     private final PasswordEncoder encoder = new BCryptPasswordEncoder();
+    private final JwtService jwtService; // génère le jeton JWT à la connexion
 
-    public AuthService(MembreRepository membreRepository, AdminRepository adminRepository) {
+    public AuthService(MembreRepository membreRepository, AdminRepository adminRepository, JwtService jwtService) {
         this.membreRepository = membreRepository;
         this.adminRepository = adminRepository;
+        this.jwtService = jwtService;
     }
 
     // Inscrit un nouveau membre : 400 si un champ manque ou a un mauvais format, 409 si le pseudo ou l'email est déjà pris
@@ -86,7 +88,9 @@ public class AuthService {
             if (encoder.matches(dto.getMdp(), admin.get().getMdp()) == false) {
                 throw new UnauthorizedException(IDENTIFIANTS_INCORRECTS);
             }
-            return new ConnexionResponseDTO(null, admin.get().getEmail(), "ADMIN");
+            // Génère un JWT pour l'administrateur
+            String tokenAdmin = jwtService.genererToken(null, admin.get().getEmail(), "ADMIN");
+            return new ConnexionResponseDTO(null, admin.get().getEmail(), "ADMIN", tokenAdmin);
         }
 
         MembreEntity membre = membreRepository.findByEmail(mail)
@@ -98,8 +102,9 @@ public class AuthService {
         if (Boolean.TRUE.equals(membre.getEstBanni())) {
             throw new ForbiddenException("Compte banni");
         }
-        // Le JWT sera généré ici plus tard ; en attendant le client réutilise le pseudo dans ses requêtes
-        return new ConnexionResponseDTO(membre.getId(), membre.getPseudo(), "MEMBRE");
+        // Génère un JWT pour le membre connecté
+        String tokenMembre = jwtService.genererToken(membre.getId(), membre.getPseudo(), "MEMBRE");
+        return new ConnexionResponseDTO(membre.getId(), membre.getPseudo(), "MEMBRE", tokenMembre);
     }
 
     // Crée le compte administrateur au premier démarrage (appelée par AdminInitializer) ; ne fait rien s'il existe déjà
