@@ -16,7 +16,7 @@ public class EnchereMapper {
         EnchereEntity enchere = new EnchereEntity(dto.getValeur());
         MembreEntity membre = new MembreEntity();
         membre.setId(dto.getJoueurId());
-        enchere.setMembreEntity(membre);
+        enchere.setJoueurEntity(membre);
         return enchere;
     }
 
@@ -24,7 +24,7 @@ public class EnchereMapper {
         if(enchere==null){
             return null;
         }
-        return new EnchereDTO(enchere.getMembreEntity().getId(), enchere.getValeur());
+        return new EnchereDTO(enchere.getJoueurEntity().getId(), enchere.getValeur());
     }
 
     public EnchereCouranteDTO toEnchereCouranteDto(EnchereEntity derniere){

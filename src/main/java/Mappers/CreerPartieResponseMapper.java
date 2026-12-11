@@ -6,6 +6,7 @@ import Entities.PartieEntity;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Component
@@ -14,7 +15,7 @@ public class CreerPartieResponseMapper {
         if(entity==null){
             return null;
         }
-        Set<JoueurEntity> joueurListe= entity.getJoueurs();
+        List<JoueurEntity> joueurListe= entity.getJoueurs();
         Set<String> nomsListe = new HashSet<>();
         for (JoueurEntity joueur : joueurListe) {
             nomsListe.add(joueur.getPseudo());
