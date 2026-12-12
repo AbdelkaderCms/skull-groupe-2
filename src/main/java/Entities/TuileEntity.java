@@ -1,12 +1,14 @@
 package Entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 @Entity
 public class TuileEntity {
     @Id
     private Integer id;
+    private Boolean estCache;
+    @Enumerated(EnumType.STRING)
+    private TypeTuile type;
 
     public Integer getId() {
         return id;
@@ -16,4 +18,19 @@ public class TuileEntity {
         this.id = id;
     }
 
+    public Boolean getEstCache() {
+        return estCache;
+    }
+
+    public void setEstCache(Boolean estCache) {
+        this.estCache = estCache;
+    }
+
+    public TypeTuile getType() {
+        return type;
+    }
+
+    public void setType(TypeTuile type) {
+        this.type = type;
+    }
 }

@@ -62,4 +62,7 @@ public class MancheEntity {
         return tuileEntity;
     }
 
+    public void setTuileEntity(TuileEntity tuileEntity) {
+        this.tuileEntity = tuileEntity;
+    }
 }

@@ -5,8 +5,11 @@ import DTOs.CreerPartieDTO;
 import DTOs.CreerPartieResponseDTO;
 import DTOs.EnchereCouranteDTO;
 import DTOs.EtatMancheDTO;
+import DTOs.RevelationDTO;
+import DTOs.RevelerTuileDTO;
 import Mappers.CreerPartieResponseMapper;
 import Mappers.EnchereMapper;
+import Mappers.RevelationMapper;
 import Services.GameService;
 import io.swagger.v3.oas.annotations.*;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -23,10 +26,12 @@ public class GameController {
     private final GameService service;
     private final CreerPartieResponseMapper mapper;
     private final EnchereMapper enchereMapper;
-    public GameController(GameService service,CreerPartieResponseMapper mapper,EnchereMapper enchereMapper){
+    private final RevelationMapper revelationMapper;
+    public GameController(GameService service,CreerPartieResponseMapper mapper,EnchereMapper enchereMapper,RevelationMapper revelationMapper){
         this.service=service;
         this.mapper=mapper;
         this.enchereMapper=enchereMapper;
+        this.revelationMapper=revelationMapper;
     }
 
 
@@ -42,6 +47,16 @@ public class GameController {
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
     //Rejoindre une partie
+    @Operation(summary="Rejoindre une partie")
+    @ApiResponses({
+        @ApiResponse(responseCode = "204", description = "Partie rejointe"),
+        @ApiResponse(responseCode = "409", description = "Partie en cours ou partie complète")
+    })
+    @PatchMapping("/{partieId}/joueur")
+    public ResponseEntity<Void> rejoindrePartie(@PathVariable Long partieId, @RequestParam String pseudo){
+        this.service.rejoindrePartie(partieId, pseudo);
+        return ResponseEntity.noContent().build();
+    }
     //Démarrer une partie
 
     //Consulter l'enchère courante
@@ -84,6 +99,18 @@ public class GameController {
         return ResponseEntity.ok().build();
     }
     // Révéler une tuile
+    @Operation(summary="Révéler la prochaine tuile pendant la résolution du défi")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Tuile révélée"),
+        @ApiResponse(responseCode = "404", description = "Partie ou manche introuvable"),
+        @ApiResponse(responseCode = "409", description = "Révélation impossible ou plus de tuile à révéler")
+    })
+    @PostMapping("/{partieId}/manches/{mancheId}/revelations")
+    public ResponseEntity<RevelationDTO> revelerTuile(@PathVariable Long partieId, @PathVariable Integer mancheId,
+                                                      @RequestParam String pseudo, @RequestBody RevelerTuileDTO dto){
+        RevelationDTO revelation = revelationMapper.toDto(service.revelerTuile(partieId, mancheId, pseudo, dto.getJoueurId()));
+        return ResponseEntity.ok().body(revelation);
+    }
     //Passer son tour
     @Operation(summary="Le joueur passe son tour")
     @ApiResponses({
@@ -108,7 +135,6 @@ public class GameController {
         this.service.quitterPartie(partieId, joueurId, pseudo);
         return ResponseEntity.noContent().build();
     }
-
 
     //Fin de la manche
     //Fin de partie
