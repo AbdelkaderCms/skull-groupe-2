@@ -21,15 +21,16 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import Controllers.PlayerController;
-import DTOs.BannirMembreDTO;
-import DTOs.SignalerJoueurDTO;
-import Entities.MembreEntity;
-import Entities.SignalementEntity;
-import Exceptions.InvalidPayloadException;
-import Exceptions.NotFoundException;
-import Mappers.SignalementMapper;
-import Services.PlayerService;
+import skull.Controllers.PlayerController;
+import skull.DTOs.BannirMembreDTO;
+import skull.DTOs.SignalerJoueurDTO;
+import skull.Entities.MembreEntity;
+import skull.Entities.SignalementEntity;
+import skull.Exceptions.InvalidPayloadException;
+import skull.Exceptions.NotFoundException;
+import skull.Mappers.MembreMapper;
+import skull.Mappers.SignalementMapper;
+import skull.Services.PlayerService;
 
 // Tests de PlayerController : on isole le controller, on mocke le service,
 // on simule des requêtes HTTP et on vérifie les codes de retour du contrat API
@@ -47,7 +48,7 @@ class PlayerControllerTest {
     // Avant chaque test : on branche le controller, son mapper et le GlobalExceptionHandler (pour tester les codes d'erreur)
     @BeforeEach
     void preparer() {
-        PlayerController controller = new PlayerController(service, new SignalementMapper());
+        PlayerController controller = new PlayerController(service, new SignalementMapper(), new MembreMapper());
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();

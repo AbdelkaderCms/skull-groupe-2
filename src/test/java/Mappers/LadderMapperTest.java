@@ -9,10 +9,11 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import DTOs.HistoriquePartieDTO;
-import Entities.JoueurEntity;
-import Entities.MancheEntity;
-import Entities.PartieEntity;
+import skull.DTOs.HistoriquePartieDTO;
+import skull.Entities.JoueurEntity;
+import skull.Entities.MancheEntity;
+import skull.Entities.PartieEntity;
+import skull.Mappers.LadderMapper;
 
 // Tests de LadderMapper : vérifient la liste des joueurs et le nombre de défis gagnés 
 class LadderMapperTest {
