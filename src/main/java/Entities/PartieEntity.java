@@ -81,4 +81,8 @@ public class PartieEntity {
     public void ajoutJoueur(JoueurEntity joueur){
         this.joueurs.add(joueur);
     }
+
+    public void ajoutManche(MancheEntity manche) {
+        this.mancheEntities.add(manche);
+    }
 }

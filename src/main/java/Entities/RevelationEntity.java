@@ -11,15 +11,15 @@ public class RevelationEntity extends CoupEntity{
     private TuileEntity tuileEntity;
 
     @ManyToOne
-    private JoueurEntity joueurEntity;
+    private JoueurEntity joueurEntityReveler;
 
     public RevelationEntity(){
     }
 
-    public RevelationEntity(MembreEntity membre, TuileEntity tuile, JoueurEntity joueur){
-        this.setMembreEntity(membre);
+    public RevelationEntity(JoueurEntity joueur, TuileEntity tuile, JoueurEntity joueurReveler){
+        this.setJoueurEntity(joueur);
         this.tuileEntity=tuile;
-        this.joueurEntity=joueur;
+        this.joueurEntityReveler=joueurReveler;
     }
 
     public TuileEntity getTuileEntity() {
@@ -30,11 +30,11 @@ public class RevelationEntity extends CoupEntity{
         this.tuileEntity = tuileEntity;
     }
 
-    public JoueurEntity getJoueurEntity() {
-        return joueurEntity;
+    public JoueurEntity getJoueurEntityReveler() {
+        return joueurEntityReveler;
     }
 
-    public void setJoueurEntity(JoueurEntity joueurEntity) {
-        this.joueurEntity = joueurEntity;
+    public void setJoueurEntityReveler(JoueurEntity joueurEntity) {
+        this.joueurEntityReveler = joueurEntity;
     }
 }

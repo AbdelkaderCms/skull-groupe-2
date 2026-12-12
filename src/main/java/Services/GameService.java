@@ -21,10 +21,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import javax.swing.*;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 @Service
 public class GameService {
@@ -100,6 +97,11 @@ public class GameService {
 
         partie.ajoutJoueur(membre);
         this.partieRepository.save(partie);
+        if (partie.getJoueurs().size() == partie.getNbJoueurs()) {
+            //notifier aux joueurs debut de partie
+            notifyWS();
+            nouvelleManche(partie);
+        }
     }
 
     @Transactional
@@ -115,7 +117,7 @@ public class GameService {
         if (enchere.getValeur() == null || enchere.getJoueurEntity().getId() == null) {
             throw new InvalidPayloadException("Champs invalides ou manquants");
         }
-        MembreEntity membre = trouverMembre(pseudo);
+        JoueurEntity membre = trouverMembre(pseudo);
         PartieEntity partie = this.partieRepository.findById(partieId)
                 .orElseThrow(() -> new NotFoundException("Partie ou manche introuvable"));
         MancheEntity manche = trouverManche(partie, mancheId, "Partie ou manche introuvable");
@@ -144,39 +146,40 @@ public class GameService {
         //Fin des enchères
         if (enchere.getValeur() == tuilesPosees) {
             manche.setJoueurEntity(membre);
-            partie.setJoueurCourant(membre);
+            // notifier du challenger
+            notifyWS();
         } else {
-            partie.setJoueurCourant(joueurCourant(partie));
+            prochainJoueur(partie);
         }
         this.mancheRepository.save(manche);
         return new EtatMancheData(manche, enchere);
     }
 
-    public RevelationData revelerTuile(Long partieId, Integer mancheId, String pseudo, Long joueurId) throws UnauthorizedException, NotFoundException, ConflictException {
-        MembreEntity membre = trouverMembre(pseudo);
+    public RevelationData revelerTuile(Long partieId, Integer mancheId, String pseudo, String revelerJoueurPseudo) throws UnauthorizedException, NotFoundException, ConflictException {
         PartieEntity partie = this.partieRepository.findById(partieId)
                 .orElseThrow(() -> new NotFoundException("Partie ou manche introuvable"));
         MancheEntity manche = trouverManche(partie, mancheId, "Partie ou manche introuvable");
 
         JoueurEntity challenger = manche.getJoueurEntity();
         if (Boolean.TRUE.equals(manche.getEstEnCours()) == false || challenger == null
-                || challenger.getId().equals(membre.getId()) == false || membre.getId().equals(joueurId) == false) {
+                || challenger.getPseudo().equals(pseudo) == false) {
             throw new ConflictException("Révélation impossible");
         }
-
+        JoueurEntity revelerJoueur = partie.getJoueurs().stream()
+                .filter(joueur -> joueur.getPseudo().equals(revelerJoueurPseudo))
+                .findFirst().orElseThrow(() -> new NotFoundException("Joueur a reveler tuile introuvable"));
         //Le challenger révèle d'abord toute sa pile, puis celles des autres joueurs
-        PoseTuileEntity pose = tuileDuDessus(manche, membre);
-        List<JoueurEntity> ordre = partie.getJoueurs();
-        for (int i = 1; i < ordre.size() && pose == null; i++) {
-            pose = tuileDuDessus(manche, ordre.get(i));
-        }
+        PoseTuileEntity pose = tuileDuDessus(manche, revelerJoueur);
         if (pose == null) {
             throw new ConflictException("Le joueur n'a plus de tuile à révéler");
         }
-        RevelationEntity revelation = new RevelationEntity(membre, pose.getTuileEntity(), pose.getJoueurEntity());
+        if (!revelerJoueur.getId().equals(challenger.getId()) && tuileDuDessus(manche, challenger) != null){
+            throw new ConflictException("Le challenger doit révéler toutes ces tuiles en premier");
+        }
+
+        RevelationEntity revelation = new RevelationEntity(challenger, pose.getTuileEntity(), pose.getJoueurEntity());
         this.revelationRepository.save(revelation);
         manche.getCoupEntities().add(revelation);
-
         int objectif = 0;
         EnchereEntity derniere = derniereEnchere(manche);
         if (derniere != null) {
@@ -188,13 +191,20 @@ public class GameService {
             statut = "ECHOUE";
             manche.setEstEnCours(false);
             manche.setEstGagnee(false);
-            manche.setTuileEntity(tuilePerdue(partie, membre));
+            manche.setTuileEntity(tuilePerdue(partie, challenger));
         } else if (fleurs == objectif) {
             statut = "REUSSI";
             manche.setEstEnCours(false);
             manche.setEstGagnee(true);
         }
         this.mancheRepository.save(manche);
+        //notifier aux joueurs la révélation
+        notifyWS();
+        if (!manche.getEstEnCours()) {
+            //notifier la fin de manche + gain ou perte de la manche + perte de la tuile
+            notifyWS();
+            finManche(partie);
+        }
         return new RevelationData(revelation, objectif, fleurs, statut);
     }
 
@@ -229,6 +239,8 @@ public class GameService {
             }
         }
         this.evenementRepository.save(new EvenementEntity(membre, dernier));
+        //notifier que le joueur a quitter la partie
+        notifyWS();
     }
 
     private MembreEntity trouverMembre(String pseudo) throws UnauthorizedException {
@@ -323,6 +335,9 @@ public class GameService {
         mancheCourante.getCoupEntities().add(new PoseTuileEntity(joueur,tuile));
 
         mancheRepository.save(mancheCourante);
+        //notifier de la pose de la tuile
+        notifyWS();
+        prochainJoueur(partie);
     }
 
     public void passerSonTour(String pseudo, Long partieId){
@@ -374,7 +389,7 @@ public class GameService {
         return fleurs;
     }
 
-    private TuileEntity tuilePerdue(PartieEntity partie, MembreEntity membre) {
+    private TuileEntity tuilePerdue(PartieEntity partie, JoueurEntity membre) {
         if (membre.getSetEntity() == null) {
             return null;
         }
@@ -390,4 +405,75 @@ public class GameService {
         return restantes.get(random.nextInt(restantes.size()));
     }
 
+    private long getNbManchesGagnees(PartieEntity partie, JoueurEntity joueur) {
+        return partie.getMancheEntities().stream()
+                .filter(manche -> manche.getEstGagnee() && manche.getJoueurEntity() == joueur)
+                .count();
+    }
+
+    private void finManche(PartieEntity partie){
+        JoueurEntity gagnant = getGagnant(partie);
+        if (gagnant == null) {
+            nouvelleManche(partie);
+        } else {
+            finPartie(partie, gagnant);
+        }
+    }
+
+    private void nouvelleManche(PartieEntity partie){
+        MancheEntity nouvelleManche = new MancheEntity();
+        partie.ajoutManche(nouvelleManche);
+        partieRepository.save(partie);
+        // Notifier le joueur qui doit jouer
+        notifyWS();
+    }
+
+    public JoueurEntity getGagnant(PartieEntity partie) {
+
+        Optional<JoueurEntity> gagnant = partie.getJoueurs()
+                .stream()
+                .filter(j -> getNbManchesGagnees(partie, j) >= 2)
+                .findFirst();
+
+        if (gagnant.isPresent()) {
+            return gagnant.get();
+        }
+
+        List<JoueurEntity> joueursAvecTuiles = partie.getJoueurs()
+                .stream()
+                .filter(j -> tuilePerdue(partie, j) == null)
+                .toList();
+
+        if (joueursAvecTuiles.size() == 1) {
+            return joueursAvecTuiles.getFirst();
+        }
+
+        return null;
+    }
+
+    public void finPartie(PartieEntity partie, JoueurEntity joueur) {
+        if (!(joueur instanceof IAEntity)) {
+            MembreEntity membre = (MembreEntity) joueur;
+            membre.setMonnaie(membre.getMonnaie() + 100);
+            membreRepository.save(membre);
+        }
+        //Notifier le gagnant
+        notifyWS();
+    }
+
+    public void prochainJoueur(PartieEntity partie){
+        JoueurEntity prochainJoueur = joueurCourant(partie);
+        partie.setJoueurCourant(prochainJoueur);
+        partieRepository.save(partie);
+        // Notifier le nouveau joueur courant
+        notifyWS();
+        if (prochainJoueur instanceof IAEntity){
+            tourIA();
+        }
+    }
+    // A remplacer par la fonction pour faire jouer une IA
+    public void tourIA(){}
+
+    // A remplacer par la notification par websocket
+    public void notifyWS(){}
 }

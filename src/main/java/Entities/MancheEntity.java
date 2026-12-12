@@ -22,6 +22,11 @@ public class MancheEntity {
     @JoinColumn(name="manche_id", referencedColumnName = "id")
     private List<CoupEntity> coupEntities;
 
+    public MancheEntity(){
+        this.estEnCours=true;
+        this.coupEntities = List.of();
+    }
+
     public Integer getId() {
         return id;
     }
@@ -56,6 +61,10 @@ public class MancheEntity {
 
     public List<CoupEntity> getCoupEntities() {
         return coupEntities;
+    }
+
+    public void addCoupEntities(CoupEntity coupEntity) {
+        this.coupEntities.add(coupEntity);
     }
 
     public TuileEntity getTuileEntity() {

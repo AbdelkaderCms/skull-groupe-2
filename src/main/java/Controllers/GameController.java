@@ -107,8 +107,8 @@ public class GameController {
     })
     @PostMapping("/{partieId}/manches/{mancheId}/revelations")
     public ResponseEntity<RevelationDTO> revelerTuile(@PathVariable Long partieId, @PathVariable Integer mancheId,
-                                                      @RequestParam String pseudo, @RequestBody RevelerTuileDTO dto){
-        RevelationDTO revelation = revelationMapper.toDto(service.revelerTuile(partieId, mancheId, pseudo, dto.getJoueurId()));
+                                                      @RequestParam String pseudo, @RequestParam String revelerJoueur){
+        RevelationDTO revelation = revelationMapper.toDto(service.revelerTuile(partieId, mancheId, pseudo, revelerJoueur));
         return ResponseEntity.ok().body(revelation);
     }
     //Passer son tour
