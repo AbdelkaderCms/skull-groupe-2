@@ -5,15 +5,9 @@ import Exceptions.ConflictException;
 import Exceptions.ForbiddenException;
 import Exceptions.InvalidPayloadException;
 import Exceptions.NotFoundException;
-import Repositories.JoueurRepository;
-import Repositories.MancheRepository;
+import Repositories.*;
 import Exceptions.*;
 import Models.EtatMancheData;
-import Repositories.EnchereRepository;
-import Repositories.EvenementRepository;
-import Repositories.MembreRepository;
-import Repositories.PartieRepository;
-import Repositories.TuileRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +15,7 @@ import javax.swing.*;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 
 @Service
 public class GameService {
@@ -33,8 +28,10 @@ public class GameService {
     private final MancheRepository mancheRepository;
     private final EnchereRepository enchereRepository;
     private final EvenementRepository evenementRepository;
+    private final SetRepository setRepository;
+    private final Random random = new Random();
     public GameService(JoueurRepository joueurRepository, PartieRepository partieRepository, MembreRepository membreRepository, MancheRepository mancheRepository,
-                       EnchereRepository enchereRepository, EvenementRepository evenementRepository, TuileRepository tuileRepository) {
+                       EnchereRepository enchereRepository, EvenementRepository evenementRepository, TuileRepository tuileRepository, SetRepository setRepository) {
         this.joueurRepository = joueurRepository;
         this.partieRepository = partieRepository;
         this.membreRepository = membreRepository;
@@ -42,6 +39,7 @@ public class GameService {
         this.enchereRepository = enchereRepository;
         this.evenementRepository = evenementRepository;
         this.tuileRepository = tuileRepository;
+        this.setRepository = setRepository;
     }
 
 
@@ -106,10 +104,40 @@ public class GameService {
             manche.setJoueurEntity(membre);
             partie.setJoueurCourant(membre);
         } else {
-            partie.setJoueurCourant(joueurSuivant(partie, manche, membre));
+            partie.setJoueurCourant(joueurCourant(partie));
         }
         this.mancheRepository.save(manche);
         return new EtatMancheData(manche, enchere);
+    }
+
+    @Transactional
+    public void rejoindrePartie(Long partieId, String pseudo) throws UnauthorizedException, NotFoundException, ConflictException {
+        MembreEntity membre = trouverMembre(pseudo);
+        PartieEntity partie = this.partieRepository.findById(partieId)
+                .orElseThrow(() -> new NotFoundException("Partie inexistante"));
+
+        if (partie.getJoueurs().stream().anyMatch(j -> j.getId().equals(membre.getId()))) {
+            return;
+        }
+        if (partie.getMancheEntities().isEmpty() == false) {
+            throw new ConflictException("Partie en cours");
+        }
+        if (partie.getJoueurs().size() >= partie.getNbJoueurs()) {
+            throw new ConflictException("Partie complète");
+        }
+
+        //Motifs : set courant du membre, sinon un set au hasard
+        SetEntity set = membre.getSetCourant();
+        if (set == null) {
+            List<SetEntity> sets = this.setRepository.findAll();
+            if (sets.isEmpty() == false) {
+                set = sets.get(random.nextInt(sets.size()));
+            }
+        }
+        membre.setSetEntity(set);
+
+        partie.ajoutJoueur(membre);
+        this.partieRepository.save(partie);
     }
 
     @Transactional
@@ -120,7 +148,7 @@ public class GameService {
         if (partie.getJoueurs().stream().noneMatch(j -> j.getId().equals(joueurId))) {
             throw new NotFoundException("Joueur inexistant");
         }
-        if (joueurId.equals(membre.getId()) == false) {
+        if (!joueurId.equals(membre.getId())) {
             throw new ForbiddenException("Accès Interdit");
         }
         if (partie.getGagnant() != null) {
@@ -146,7 +174,7 @@ public class GameService {
     }
 
     private MembreEntity trouverMembre(String pseudo) throws UnauthorizedException {
-        if (this.membreRepository.existsByPseudo(pseudo) == false) {
+        if (!this.membreRepository.existsByPseudo(pseudo)) {
             throw new UnauthorizedException("Joueur inexistant");
         }
         return this.membreRepository.findByPseudo(pseudo);
@@ -253,32 +281,6 @@ public class GameService {
         mancheCourante.getCoupEntities().add(new PasseEntity(joueur));
         mancheRepository.save(mancheCourante);
 
-    }
-
-    private List<JoueurEntity> ordreDeLaTable(PartieEntity partie, JoueurEntity depart) {
-        List<JoueurEntity> joueurs = new ArrayList<>(partie.getJoueurs());
-        joueurs.sort(Comparator.comparing(JoueurEntity::getId));
-        int position = 0;
-        for (int i = 0; i < joueurs.size(); i++) {
-            if (joueurs.get(i).getId().equals(depart.getId())) {
-                position = i;
-            }
-        }
-        List<JoueurEntity> ordre = new ArrayList<>();
-        for (int i = 0; i < joueurs.size(); i++) {
-            ordre.add(joueurs.get((position + i) % joueurs.size()));
-        }
-        return ordre;
-    }
-
-    private JoueurEntity joueurSuivant(PartieEntity partie, MancheEntity manche, JoueurEntity joueur) {
-        List<JoueurEntity> ordre = ordreDeLaTable(partie, joueur);
-        for (int i = 1; i < ordre.size(); i++) {
-            if (!aPasse(manche, ordre.get(i))) {
-                return ordre.get(i);
-            }
-        }
-        return joueur;
     }
 
 }
