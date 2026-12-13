@@ -7,6 +7,7 @@ import java.util.List;
 @Entity
 public class MancheEntity {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private Boolean estEnCours;
     private Boolean estGagnee;

@@ -27,8 +27,8 @@ public class MarketService {
         if (this.membreRepository.existsByPseudo(pseudo) == false) {
             throw new UnauthorizedException("Joueur inexistant");
         }
-        MembreEntity membre = this.membreRepository.findByPseudo(pseudo);
-        List<SetEntity> sets = setRepository.findAllSets();
+        MembreEntity membre = this.membreRepository.findByPseudo(pseudo).get();
+        List<SetEntity> sets = setRepository.findAll();
         List<SetMarketplaceData> resultat = new ArrayList<>();
         SetEntity setCourant = membre.getSetCourant();
         Set<SetEntity> setsPossedes = membre.getSetsPossedes();
@@ -50,7 +50,7 @@ public class MarketService {
         if (this.membreRepository.existsByPseudo(pseudo) == false) {
             throw new UnauthorizedException("Joueur inexistant");
         }
-        MembreEntity membre = this.membreRepository.findByPseudo(pseudo);
+        MembreEntity membre = this.membreRepository.findByPseudo(pseudo).get();
         SetEntity set = setRepository.findById(aspectId)
                 .orElseThrow(() -> new NotFoundException("Set inexistant"));
         if(membre.getSetsPossedes().stream().anyMatch(s -> s.getId().equals(set.getId()))){
@@ -69,7 +69,7 @@ public class MarketService {
         if (this.membreRepository.existsByPseudo(pseudo) == false) {
             throw new UnauthorizedException("Joueur inexistant");
         }
-        MembreEntity membre = this.membreRepository.findByPseudo(pseudo);
+        MembreEntity membre = this.membreRepository.findByPseudo(pseudo).get();
         SetEntity set = setRepository.findById(aspectId)
                 .orElseThrow(() -> new NotFoundException("Set inexistant"));
         if(membre.getSetsPossedes().stream().anyMatch(s -> s.getId().equals(set.getId()))){

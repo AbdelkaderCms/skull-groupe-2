@@ -1,14 +1,12 @@
 package skull.Entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.*;
 
 @Entity
-@MappedSuperclass
+@Inheritance(strategy = InheritanceType.JOINED)
 public class JoueurEntity {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String pseudo;
 

@@ -2,6 +2,7 @@ package skull.Entities;
 
 import jakarta.persistence.*;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -26,7 +27,7 @@ public class MembreEntity extends JoueurEntity{
 
     public MembreEntity(){
         this.estBanni = false;
-        this.sets = Set.of();
+        this.sets = new HashSet<>();;
     }
 
     public String getEmail() {

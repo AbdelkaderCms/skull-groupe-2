@@ -68,7 +68,7 @@ public class MarketController {
 
 
     })
-    @PatchMapping
+    @PatchMapping("/courant")
     public ResponseEntity<Void> changerAspectCourant(@RequestParam Integer aspectID, @RequestParam String pseudo){
         this.service.definirAspectCourant(aspectID,pseudo);
         return ResponseEntity.ok().build();
