@@ -1,5 +1,6 @@
 package skull.Services;
 
+import org.springframework.security.core.userdetails.UserDetails;
 import skull.Entities.MembreEntity;
 import skull.Entities.PartieEntity;
 import skull.Models.ScoreData;
@@ -23,8 +24,8 @@ public class LadderService {
     }
 
     // Retourne les 5 dernières parties du joueur (liste vide s'il n'en a aucune ou si le pseudo est inconnu)
-    public List<PartieEntity> consulterHistorique(String pseudo) {
-        return partieRepository.findTop5ByJoueurs_PseudoOrderByDateDesc(pseudo);
+    public List<PartieEntity> consulterHistorique(UserDetails userDetails) {
+        return partieRepository.findTop5ByJoueurs_PseudoOrderByDateDesc(userDetails.getUsername());
     }
 
     // Retourne les membres classés du plus de points au moins de points, avec leur nombre de victoires

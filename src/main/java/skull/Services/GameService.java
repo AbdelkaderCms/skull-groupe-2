@@ -100,22 +100,22 @@ public class GameService {
     }
 
     @Transactional
-    public EnchereEntity consulterEnchereCourante(Long partieId, Integer mancheId) throws NotFoundException {
+    public EnchereEntity consulterEnchereCourante(Long partieId) throws NotFoundException {
         PartieEntity partie = this.partieRepository.findById(partieId)
                 .orElseThrow(() -> new NotFoundException("Manche introuvable"));
-        MancheEntity manche = trouverManche(partie, mancheId, "Manche introuvable");
+        MancheEntity manche = getLastManche(partie);
         return derniereEnchere(manche);
     }
 
     @Transactional
-    public EtatMancheData encherir(Long partieId, Integer mancheId, String pseudo, EnchereEntity enchere) throws InvalidPayloadException, UnauthorizedException, NotFoundException, ConflictException {
+    public EtatMancheData encherir(Long partieId, String pseudo, EnchereEntity enchere) throws InvalidPayloadException, UnauthorizedException, NotFoundException, ConflictException {
         if (enchere.getValeur() == null || enchere.getJoueurEntity().getId() == null) {
             throw new InvalidPayloadException("Champs invalides ou manquants");
         }
         JoueurEntity membre = trouverMembre(pseudo);
         PartieEntity partie = this.partieRepository.findById(partieId)
                 .orElseThrow(() -> new NotFoundException("Partie ou manche introuvable"));
-        MancheEntity manche = trouverManche(partie, mancheId, "Partie ou manche introuvable");
+        MancheEntity manche = getLastManche(partie);
 
         EnchereEntity derniere = derniereEnchere(manche);
         int enchereCourante = 0;
@@ -152,10 +152,10 @@ public class GameService {
         return new EtatMancheData(manche, enchere);
     }
 
-    public RevelationData revelerTuile(Long partieId, Integer mancheId, String pseudo, String revelerJoueurPseudo) throws UnauthorizedException, NotFoundException, ConflictException {
+    public RevelationData revelerTuile(Long partieId, String pseudo, String revelerJoueurPseudo) throws UnauthorizedException, NotFoundException, ConflictException {
         PartieEntity partie = this.partieRepository.findById(partieId)
                 .orElseThrow(() -> new NotFoundException("Partie ou manche introuvable"));
-        MancheEntity manche = trouverManche(partie, mancheId, "Partie ou manche introuvable");
+        MancheEntity manche = getLastManche(partie);
 
         JoueurEntity challenger = manche.getJoueurEntity();
         if (Boolean.TRUE.equals(manche.getEstEnCours()) == false || challenger == null
@@ -206,15 +206,12 @@ public class GameService {
     }
 
     @Transactional
-    public void quitterPartie(Long partieId, Long joueurId, String pseudo) throws UnauthorizedException, NotFoundException, ForbiddenException {
+    public void quitterPartie(Long partieId, String pseudo) throws UnauthorizedException, NotFoundException, ForbiddenException {
         MembreEntity membre = trouverMembre(pseudo);
         PartieEntity partie = this.partieRepository.findById(partieId)
                 .orElseThrow(() -> new NotFoundException("Joueur inexistant"));
-        if (partie.getJoueurs().stream().noneMatch(j -> j.getId().equals(joueurId))) {
+        if (partie.getJoueurs().stream().noneMatch(j -> j.getId().equals(membre.getId()))) {
             throw new NotFoundException("Joueur inexistant");
-        }
-        if (!joueurId.equals(membre.getId())) {
-            throw new ForbiddenException("Accès Interdit");
         }
         if (partie.getGagnant() != null) {
             return;
@@ -245,13 +242,6 @@ public class GameService {
             throw new UnauthorizedException("Joueur inexistant");
         }
         return this.membreRepository.findByPseudo(pseudo).get();
-    }
-
-    private MancheEntity trouverManche(PartieEntity partie, Integer mancheId, String message) throws NotFoundException {
-        return partie.getMancheEntities().stream()
-                .filter(m -> m.getId().equals(mancheId))
-                .findFirst()
-                .orElseThrow(() -> new NotFoundException(message));
     }
 
     private EnchereEntity derniereEnchere(MancheEntity manche) {
@@ -479,5 +469,12 @@ public class GameService {
         );
 
         notificationService.notifierPartie(partie.getId(), notification);
+    }
+
+    private MancheEntity getLastManche(PartieEntity partie) throws NotFoundException {
+        if (partie.getMancheEntities().isEmpty()){
+            throw new NotFoundException("Manche introuvable");
+        }
+        return partie.getMancheEntities().getLast();
     }
 }

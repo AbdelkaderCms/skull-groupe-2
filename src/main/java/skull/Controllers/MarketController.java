@@ -1,5 +1,7 @@
 package skull.Controllers;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import skull.DTOs.SetMarketplaceDTO;
 import skull.Mappers.SetMarketPlaceMapper;
 import skull.Models.SetMarketplaceData;
@@ -32,8 +34,8 @@ public class MarketController {
         @ApiResponse(responseCode = "200",description ="OK")
     })
     @GetMapping
-    public ResponseEntity<List<SetMarketplaceDTO>> consulterMarketplace(@RequestParam String pseudo){
-        List<SetMarketplaceData> sets = service.consulterMarketplace(pseudo);
+    public ResponseEntity<List<SetMarketplaceDTO>> consulterMarketplace(@AuthenticationPrincipal UserDetails userDetails){
+        List<SetMarketplaceData> sets = service.consulterMarketplace(userDetails.getUsername());
         List<SetMarketplaceDTO> setsDto = new ArrayList<>(List.of());
         for (SetMarketplaceData set: sets){
             setsDto.add(mapper.toDto(set));
@@ -52,8 +54,8 @@ public class MarketController {
         @ApiResponse(responseCode = "400", description = "Payload incomplet")
     })
     @PatchMapping
-    public ResponseEntity<Void> acheterAspect(@RequestParam Integer aspectID, @RequestParam String pseudo){
-        this.service.acheterAspect(aspectID, pseudo);
+    public ResponseEntity<Void> acheterAspect(@AuthenticationPrincipal UserDetails userDetails, @RequestParam Integer aspectID){
+        this.service.acheterAspect(aspectID, userDetails.getUsername());
         return ResponseEntity.ok().build();
     }
 
@@ -69,8 +71,8 @@ public class MarketController {
 
     })
     @PatchMapping("/courant")
-    public ResponseEntity<Void> changerAspectCourant(@RequestParam Integer aspectID, @RequestParam String pseudo){
-        this.service.definirAspectCourant(aspectID,pseudo);
+    public ResponseEntity<Void> changerAspectCourant(@AuthenticationPrincipal UserDetails userDetails, @RequestParam Integer aspectID){
+        this.service.definirAspectCourant(aspectID,userDetails.getUsername());
         return ResponseEntity.ok().build();
     }
 }

@@ -7,4 +7,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface JoueurRepository extends JpaRepository<JoueurEntity,Long> {
     public JoueurEntity getJoueurEntitiesByPseudo(String pseudo);
+
+    boolean existsByPseudo(String pseudo);
 }

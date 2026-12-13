@@ -27,7 +27,7 @@ public class CustomUserDetailsService
         return membreRepository
                 .findByPseudo(pseudo)
                 .map(user -> new User(
-                        user.getEmail(),
+                        user.getPseudo(),
                         user.getMdp(),
                         List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole()))
                 ) )

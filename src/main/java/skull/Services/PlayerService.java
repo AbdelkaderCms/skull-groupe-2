@@ -8,6 +8,7 @@ import skull.Entities.SignalementEntity;
 import skull.Exceptions.ConflictException;
 import skull.Exceptions.InvalidPayloadException;
 import skull.Exceptions.NotFoundException;
+import skull.Repositories.JoueurRepository;
 import skull.Repositories.MembreRepository;
 import skull.Repositories.SignalementRepository;
 import org.springframework.stereotype.Service;
@@ -21,15 +22,17 @@ public class PlayerService {
     private final SignalementRepository signalementRepository;
     private final MembreRepository membreRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JoueurRepository joueurRepository;
 
-    public PlayerService(SignalementRepository signalementRepository, MembreRepository membreRepository, PasswordEncoder passwordEncoder) {
+    public PlayerService(SignalementRepository signalementRepository, MembreRepository membreRepository, PasswordEncoder passwordEncoder, JoueurRepository joueurRepository) {
         this.signalementRepository = signalementRepository;
         this.membreRepository = membreRepository;
         this.passwordEncoder = passwordEncoder;
+        this.joueurRepository = joueurRepository;
     }
 
     public void inscription(MembreEntity membre) throws ConflictException {
-        if (membreRepository.existsByPseudo(membre.getPseudo())){
+        if (joueurRepository.existsByPseudo(membre.getPseudo())){
             throw new ConflictException("Pseudo déjà utilisé");
         }
         if (membreRepository.existsByEmail(membre.getEmail())){

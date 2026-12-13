@@ -1,5 +1,7 @@
 package skull.Controllers;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import skull.DTOs.CreerEnchereDTO;
 import skull.DTOs.CreerPartieDTO;
 import skull.DTOs.CreerPartieResponseDTO;
@@ -41,8 +43,8 @@ public class GameController {
         @ApiResponse(responseCode = "201", description="Partie crée")
     })
     @PostMapping
-    public ResponseEntity<CreerPartieResponseDTO> creerPartie(@RequestBody CreerPartieDTO dto,@RequestParam String pseudo){
-        CreerPartieResponseDTO responseDto=mapper.toDto(service.creePartie(dto,pseudo));
+    public ResponseEntity<CreerPartieResponseDTO> creerPartie(@AuthenticationPrincipal UserDetails userDetails, @RequestBody CreerPartieDTO dto){
+        CreerPartieResponseDTO responseDto=mapper.toDto(service.creePartie(dto,userDetails.getUsername()));
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
     //Rejoindre une partie
@@ -52,8 +54,8 @@ public class GameController {
         @ApiResponse(responseCode = "409", description = "Partie en cours ou partie complète")
     })
     @PatchMapping("/parties/{partieId}/joueur")
-    public ResponseEntity<Void> rejoindrePartie(@PathVariable Long partieId, @RequestParam String pseudo){
-        this.service.rejoindrePartie(partieId, pseudo);
+    public ResponseEntity<Void> rejoindrePartie(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long partieId){
+        this.service.rejoindrePartie(partieId, userDetails.getUsername());
         return ResponseEntity.noContent().build();
     }
 
@@ -63,9 +65,9 @@ public class GameController {
         @ApiResponse(responseCode = "200", description = "OK"),
         @ApiResponse(responseCode = "404", description = "Manche introuvable")
     })
-    @GetMapping("/parties/{partieId}/manches/{mancheId}/encheres/courante")
-    public ResponseEntity<EnchereCouranteDTO> consulterEnchereCourante(@PathVariable Long partieId, @PathVariable Integer mancheId){
-        EnchereCouranteDTO dto = enchereMapper.toEnchereCouranteDto(service.consulterEnchereCourante(partieId, mancheId));
+    @GetMapping("/parties/{partieId}/encheres/courante")
+    public ResponseEntity<EnchereCouranteDTO> consulterEnchereCourante(@PathVariable Long partieId){
+        EnchereCouranteDTO dto = enchereMapper.toEnchereCouranteDto(service.consulterEnchereCourante(partieId));
         return ResponseEntity.ok().body(dto);
     }
 
@@ -76,10 +78,9 @@ public class GameController {
         @ApiResponse(responseCode = "404", description = "Partie ou manche introuvable"),
         @ApiResponse(responseCode = "409", description = "Enchère impossible")
     })
-    @PostMapping("/parties/{partieId}/manches/{mancheId}/encheres")
-    public ResponseEntity<EtatMancheDTO> encherir(@PathVariable Long partieId, @PathVariable Integer mancheId,
-                                                  @RequestParam String pseudo, @RequestBody CreerEnchereDTO dto){
-        EtatMancheDTO etat = enchereMapper.toDto(service.encherir(partieId, mancheId, pseudo, enchereMapper.toEntity(dto)));
+    @PostMapping("/parties/{partieId}/encheres")
+    public ResponseEntity<EtatMancheDTO> encherir(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long partieId, @RequestBody CreerEnchereDTO dto){
+        EtatMancheDTO etat = enchereMapper.toDto(service.encherir(partieId, userDetails.getUsername(), enchereMapper.toEntity(dto)));
         return ResponseEntity.ok().body(etat);
     }
     //Poser une tuile
@@ -92,8 +93,8 @@ public class GameController {
             @ApiResponse(responseCode = "409", description="Tuile perdue ou déjà posée")
     })
     @PostMapping("parties/{partieId}/tuiles")
-    public ResponseEntity<Void> poserUneTuile(@RequestParam Integer tuileId, @RequestParam String pseudo,@PathVariable Long partieId){
-        service.poserUneTuile(tuileId, pseudo, partieId);
+    public ResponseEntity<Void> poserUneTuile(@AuthenticationPrincipal UserDetails userDetails, @RequestParam Integer tuileId,@PathVariable Long partieId){
+        service.poserUneTuile(tuileId, userDetails.getUsername(), partieId);
         return ResponseEntity.ok().build();
     }
     // Révéler une tuile
@@ -103,10 +104,10 @@ public class GameController {
         @ApiResponse(responseCode = "404", description = "Partie ou manche introuvable"),
         @ApiResponse(responseCode = "409", description = "Révélation impossible ou plus de tuile à révéler")
     })
-    @PostMapping("/parties/{partieId}/manches/{mancheId}/revelations")
-    public ResponseEntity<RevelationDTO> revelerTuile(@PathVariable Long partieId, @PathVariable Integer mancheId,
-                                                      @RequestParam String pseudo, @RequestParam String revelerJoueur){
-        RevelationDTO revelation = revelationMapper.toDto(service.revelerTuile(partieId, mancheId, pseudo, revelerJoueur));
+    @PostMapping("/parties/{partieId}/revelations")
+    public ResponseEntity<RevelationDTO> revelerTuile(@PathVariable Long partieId,
+                                                      @AuthenticationPrincipal UserDetails userDetails, @RequestParam String revelerJoueur){
+        RevelationDTO revelation = revelationMapper.toDto(service.revelerTuile(partieId, userDetails.getUsername(), revelerJoueur));
         return ResponseEntity.ok().body(revelation);
     }
     //Passer son tour
@@ -117,8 +118,8 @@ public class GameController {
             @ApiResponse(responseCode = "403", description="Ce n'est pas le tour du joueur/aucune enchère en cours")
     })
     @PostMapping("/parties/{partieId}/passerTour")
-    public ResponseEntity<Void> passerSonTour(@RequestParam String pseudo, @PathVariable Long partieId){
-        service.passerSonTour(pseudo, partieId);
+    public ResponseEntity<Void> passerSonTour(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long partieId){
+        service.passerSonTour(userDetails.getUsername(), partieId);
         return ResponseEntity.ok().build();
     }
     //Quitter une partie en cours
@@ -128,9 +129,9 @@ public class GameController {
         @ApiResponse(responseCode = "403", description = "Accès Interdit"),
         @ApiResponse(responseCode = "404", description = "Joueur inexistant")
     })
-    @PatchMapping("/{partieId}/joueurs/{joueurId}")
-    public ResponseEntity<Void> quitterPartie(@PathVariable Long partieId, @PathVariable Long joueurId, @RequestParam String pseudo){
-        this.service.quitterPartie(partieId, joueurId, pseudo);
+    @PatchMapping("/{partieId}/quitter")
+    public ResponseEntity<Void> quitterPartie(@PathVariable Long partieId,  @AuthenticationPrincipal UserDetails userDetails){
+        this.service.quitterPartie(partieId, userDetails.getUsername());
         return ResponseEntity.noContent().build();
     }
 }

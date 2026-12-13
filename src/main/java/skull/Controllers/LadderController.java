@@ -1,5 +1,7 @@
 package skull.Controllers;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import skull.DTOs.HistoriquePartieDTO;
 import skull.DTOs.HistoriqueResponseDTO;
 import skull.DTOs.ScoreDTO;
@@ -40,10 +42,10 @@ public class LadderController {
         @ApiResponse(responseCode = "204", description = "Aucune partie dans l'historique")
     })
     @GetMapping("/me/historique")
-    public ResponseEntity<HistoriqueResponseDTO> consulterHistorique(@RequestParam String pseudo) {
-        List<HistoriquePartieDTO> parties = service.consulterHistorique(pseudo)
+    public ResponseEntity<HistoriqueResponseDTO> consulterHistorique(@AuthenticationPrincipal UserDetails userDetails) {
+        List<HistoriquePartieDTO> parties = service.consulterHistorique(userDetails)
                 .stream()
-                .map(partie -> mapper.toHistoriqueDto(partie, pseudo))
+                .map(partie -> mapper.toHistoriqueDto(partie, userDetails.getUsername()))
                 .toList();
         if (parties.isEmpty()) {
             return ResponseEntity.noContent().build(); // 204 : le diagramme demande "Historique vide"
