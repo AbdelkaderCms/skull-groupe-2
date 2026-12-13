@@ -118,6 +118,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Compatible avec jackson-databind 3.2.2 (JsonApplyView) -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+            <version>2.22</version>
+        </dependency>
+
         <!-- Outils de test Spring Security (MockMvc, utilisateurs fictifs, etc.) -->
         <dependency>
             <groupId>org.springframework.security</groupId>
