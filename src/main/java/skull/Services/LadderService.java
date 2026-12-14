@@ -24,8 +24,8 @@ public class LadderService {
     }
 
     // Retourne les 5 dernières parties du joueur (liste vide s'il n'en a aucune ou si le pseudo est inconnu)
-    public List<PartieEntity> consulterHistorique(UserDetails userDetails) {
-        return partieRepository.findTop5ByJoueurs_PseudoOrderByDateDesc(userDetails.getUsername());
+    public List<PartieEntity> consulterHistorique(String pseudo) {
+        return partieRepository.findTop5ByJoueurs_PseudoOrderByDateDesc(pseudo);
     }
 
     // Retourne les membres classés du plus de points au moins de points, avec leur nombre de victoires

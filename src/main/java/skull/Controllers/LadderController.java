@@ -43,7 +43,7 @@ public class LadderController {
     })
     @GetMapping("/me/historique")
     public ResponseEntity<HistoriqueResponseDTO> consulterHistorique(@AuthenticationPrincipal UserDetails userDetails) {
-        List<HistoriquePartieDTO> parties = service.consulterHistorique(userDetails)
+        List<HistoriquePartieDTO> parties = service.consulterHistorique(userDetails.getUsername())
                 .stream()
                 .map(partie -> mapper.toHistoriqueDto(partie, userDetails.getUsername()))
                 .toList();
