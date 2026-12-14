@@ -1,0 +1,13 @@
+package skull.DTOs.NotificationDTOs;
+
+public class MancheNotificationDTO {
+    String pseudoChallenger;
+    Boolean aGagne;
+    Integer tuilePerduId;
+
+    public MancheNotificationDTO(String pseudo, Boolean aGagne, Integer tuileId){
+        this.pseudoChallenger = pseudo;
+        this.aGagne = aGagne;
+        this.tuilePerduId = tuileId;
+    }
+}
