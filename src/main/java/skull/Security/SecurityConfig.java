@@ -28,6 +28,11 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/login").permitAll()
+                        .requestMatchers(
+                                "/swagger",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
+                        ).permitAll()
                         .requestMatchers("/api/membres").permitAll()
                         .requestMatchers("/api/membres/*/banni").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/signalements").hasRole("ADMIN")
