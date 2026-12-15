@@ -61,6 +61,16 @@ public class GameService {
         return partieEntity;
     }
 
+    public List<PartieEntity> consulterToutesParties(){
+        return this.partieRepository.findAll().stream()
+                .filter(partie -> partie.getMancheEntities() != null || partie.getMancheEntities().isEmpty())
+                .toList();
+    }
+
+    public PartieEntity consulterPartie(Long id) throws NotFoundException{
+        return this.partieRepository.findById(id).orElseThrow(() -> new NotFoundException("Partie introuvable"));
+    }
+
     @Transactional
     public void rejoindrePartie(Long partieId, String pseudo) throws UnauthorizedException, NotFoundException, ConflictException {
         MembreEntity membre = trouverMembre(pseudo);
@@ -445,7 +455,7 @@ public class GameService {
             membreRepository.save(membre);
         }
         //Notifier le gagnant
-        notifierJoueurs(partie, TypeAction.PARTIE_TERMINEE, new JoueurNotificationDTO(joueur.getPseudo()));
+        notifierJoueurs(partie, TypeAction.PARTIE_TERMINEE, new GagnantNotificationDTO(joueur.getPseudo(), 100));
     }
 
     public void prochainJoueur(PartieEntity partie){

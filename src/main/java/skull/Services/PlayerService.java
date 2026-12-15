@@ -42,6 +42,10 @@ public class PlayerService {
         membreRepository.save(membre);
     }
 
+    public MembreEntity consulterJoueur(String pseudo) throws NotFoundException{
+        return membreRepository.findByPseudo(pseudo).orElseThrow(() -> new NotFoundException("Le membre n'existe pas"));
+    }
+
     // Enregistre un signalement : 400 si les champs sont invalides, 404 si le joueur signalé n'existe pas
     public SignalementEntity signalerJoueur(SignalerJoueurDTO dto) {
         if (dto == null || dto.getIdJoueurSignale() == null

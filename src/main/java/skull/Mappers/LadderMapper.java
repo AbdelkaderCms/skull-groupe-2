@@ -1,10 +1,13 @@
 package skull.Mappers;
 
 import skull.DTOs.HistoriquePartieDTO;
+import skull.DTOs.JoueurResponseDTO;
 import skull.DTOs.ScoreDTO;
 import skull.Entities.JoueurEntity;
 import skull.Entities.MancheEntity;
+import skull.Entities.MembreEntity;
 import skull.Entities.PartieEntity;
+import skull.Models.JoueurData;
 import skull.Models.ScoreData;
 import org.springframework.stereotype.Component;
 
@@ -25,13 +28,12 @@ public class LadderMapper {
         String pseudoGagnant = (gagnant == null) ? null : gagnant.getPseudo(); // pas de gagnant si la partie est en cours
 
         // Pseudos de tous les joueurs de la partie, triés pour avoir un ordre stable
-        List<String> pseudos = new ArrayList<>();
+        List<JoueurResponseDTO> joueurs = new ArrayList<>();
         if (partie.getJoueurs() != null) {
             for (JoueurEntity joueur : partie.getJoueurs()) {
-                pseudos.add(joueur.getPseudo());
+                joueurs.add(new JoueurResponseDTO(joueur.getPseudo(), joueur instanceof MembreEntity, joueur.getId()));
             }
         }
-        Collections.sort(pseudos);
 
         // Défis gagnés par le joueur courant : manches où il est le challenger et où le défi est gagné
         int nbDefisGagnes = 0;
@@ -45,7 +47,7 @@ public class LadderMapper {
             }
         }
         return new HistoriquePartieDTO(partie.getId(), partie.getDate(), partie.getNbJoueurs(), partie.getNbIA(),
-                pseudoGagnant, pseudos, nbDefisGagnes);
+                pseudoGagnant, joueurs, nbDefisGagnes);
     }
 
     // Convertit une ligne de données du tableau des scores en DTO
