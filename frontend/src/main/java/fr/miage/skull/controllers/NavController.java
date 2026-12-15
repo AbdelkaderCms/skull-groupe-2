@@ -19,12 +19,6 @@ public class NavController {
 
     public void actualiserProfil() {
         var utilisateur = AppConfig.utilisateur();
-        if (AppConfig.MODE_API) {
-            pieces.setText("◈ —");
-            points.setText("◆ —");
-            nom.setText(utilisateur.pseudo());
-            return;
-        }
         // Le solde mock peut évoluer après un achat.
         pieces.setText("◈ " + AppConfig.BOUTIQUE.solde(AppConfig.identiteBoutique(), utilisateur.pieces()));
         points.setText("◆ " + utilisateur.points());

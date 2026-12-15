@@ -2,6 +2,7 @@ package fr.miage.skull.services.api;
 
 import fr.miage.skull.models.User;
 import fr.miage.skull.services.AuthService;
+import fr.miage.skull.services.AccountBannedException;
 
 import java.util.Base64;
 import java.util.Map;
@@ -39,15 +40,21 @@ public final class ApiAuthService implements AuthService {
             for (var role : donnees.path("roles")) {
                 if ("ROLE_ADMIN".equals(role.asText())) admin = true;
             }
-            // Profil incomplet pour le moment.
-            User utilisateur = new User("", nom, 0, 0, admin);
             client.autorisation(autorisation);
+            // Le profil est chargé avant d’ouvrir le menu, dans la même tâche de connexion.
+            User utilisateur = new ApiProfileService(client).consulter(admin);
+            if (!nom.equals(utilisateur.pseudo())) throw new IllegalStateException("Identité du profil incohérente.");
             return Optional.of(utilisateur);
+        } catch (AccountBannedException erreur) {
+            client.autorisation(null);
+            throw erreur;
         } catch (ApiClient.ErreurHttp erreur) {
+            client.autorisation(null);
             if (erreur.statut == 401) return Optional.empty();
             throw erreur;
         } catch (Exception erreur) {
-            throw new IllegalStateException("Connexion au serveur impossible ou réponse invalide.", erreur);
+            client.autorisation(null);
+            throw new IllegalStateException("Connexion ou récupération du profil impossible : " + erreur.getMessage(), erreur);
         }
     }
 
