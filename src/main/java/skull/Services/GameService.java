@@ -88,7 +88,7 @@ public class GameService {
         }
 
         //Motifs : set courant du membre, sinon un set au hasard
-        SetEntity set = membre.getSetCourant();
+        SetEntity set = membre.getSetEntity();
         if (set == null) {
             List<SetEntity> sets = this.setRepository.findAll();
             if (sets.isEmpty() == false) {

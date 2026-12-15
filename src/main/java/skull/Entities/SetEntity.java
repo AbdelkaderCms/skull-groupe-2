@@ -30,6 +30,10 @@ public class SetEntity {
         return id;
     }
 
+    public void setTuileEntities(Set<TuileEntity> tuileEntities) {
+        this.tuileEntities = tuileEntities;
+    }
+
     public Set<TuileEntity> getTuileEntities() {
         return tuileEntities;
     }

@@ -30,7 +30,7 @@ public class MarketService {
         MembreEntity membre = this.membreRepository.findByPseudo(pseudo).get();
         List<SetEntity> sets = setRepository.findAll();
         List<SetMarketplaceData> resultat = new ArrayList<>();
-        SetEntity setCourant = membre.getSetCourant();
+        SetEntity setCourant = membre.getSetEntity();
         Set<SetEntity> setsPossedes = membre.getSetsPossedes();
 
         for (SetEntity set : sets) {
@@ -75,7 +75,7 @@ public class MarketService {
         if(membre.getSetsPossedes().stream().noneMatch(s -> s.getId().equals(set.getId()))){
             throw new ConflictException("Set non possédé");
         }
-        membre.setSetCourant(set);
+        membre.setSetEntity(set);
     }
 }
 
