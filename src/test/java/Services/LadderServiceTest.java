@@ -13,11 +13,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import Entities.MembreEntity;
-import Entities.PartieEntity;
-import Models.ScoreData;
-import Repositories.MembreRepository;
-import Repositories.PartieRepository;
+import skull.Entities.MembreEntity;
+import skull.Entities.PartieEntity;
+import skull.Models.ScoreData;
+import skull.Repositories.MembreRepository;
+import skull.Repositories.PartieRepository;
+import skull.Services.LadderService;
 
 // Tests de LadderService : les repositories sont des mocks, pas de vraie base
 @ExtendWith(MockitoExtension.class)
@@ -30,7 +31,7 @@ class LadderServiceTest {
     private MembreRepository membreRepo; 
 
     @InjectMocks
-    private LadderService service; 
+    private LadderService service;
 
     // Teste que l'historique retourne les parties trouvées pour le pseudo
     @Test
