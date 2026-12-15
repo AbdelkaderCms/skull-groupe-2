@@ -18,14 +18,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import DTOs.BannirMembreDTO;
-import DTOs.SignalerJoueurDTO;
-import Entities.MembreEntity;
-import Entities.SignalementEntity;
-import Exceptions.InvalidPayloadException;
-import Exceptions.NotFoundException;
-import Repositories.MembreRepository;
-import Repositories.SignalementRepository;
+import skull.DTOs.BannirMembreDTO;
+import skull.DTOs.SignalerJoueurDTO;
+import skull.Entities.MembreEntity;
+import skull.Entities.SignalementEntity;
+import skull.Exceptions.InvalidPayloadException;
+import skull.Exceptions.NotFoundException;
+import skull.Repositories.MembreRepository;
+import skull.Repositories.SignalementRepository;
+import skull.Services.PlayerService;
 
 // Tests de PlayerService : les repositories sont des mocks, pas de vraie base
 @ExtendWith(MockitoExtension.class)
@@ -38,7 +39,7 @@ class PlayerServiceTest {
     private MembreRepository membreRepo; 
 
     @InjectMocks
-    private PlayerService service; // 
+    private PlayerService service; //
 
     // Fabrique un DTO de signalement
     private SignalerJoueurDTO signalement(Long idJoueur, String motif, String description) {

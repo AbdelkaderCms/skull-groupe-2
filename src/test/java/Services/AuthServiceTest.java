@@ -28,18 +28,22 @@ import Exceptions.UnauthorizedException;
 import Repositories.AdminRepository;
 import Repositories.MembreRepository;
 
-// Tests unitaires de AuthService : les repositories sont mockés, pas de vraie base
+// Tests unitaires de AuthService : les repositories et JwtService sont mockés
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
 
     @Mock
-    private MembreRepository membreRepo; // faux repository des membres
+    private MembreRepository membreRepo; 
 
     @Mock
-    private AdminRepository adminRepo; // faux repository des administrateurs
+    private AdminRepository adminRepo; 
+
+
+    @Mock
+    private JwtService jwtService; 
 
     @InjectMocks
-    private AuthService service; // service réel, avec les mocks injectés automatiquement
+    private AuthService service; 
 
     // Fabrique un DTO d'inscription
     private InscriptionDTO inscription(String pseudo, String mail, String mdp) {
@@ -134,27 +138,31 @@ class AuthServiceTest {
         assertThrows(ForbiddenException.class, () -> service.connecter(connexion("moussa@mail.fr", "Secret12!")));
     }
 
-    // Connexion membre réussie : pseudo + rôle MEMBRE
+    // Connexion membre réussie : pseudo + rôle MEMBRE + token JWT
     @Test
     void connexionReussie() {
         doReturn(Optional.of(membre("moussa@mail.fr", "Secret12!", false))).when(membreRepo).findByEmail("moussa@mail.fr");
+        doReturn("fake.jwt.token").when(jwtService).genererToken(any(), any(), any());
 
         ConnexionResponseDTO reponse = service.connecter(connexion("moussa@mail.fr", "Secret12!"));
 
         assertEquals("moussa", reponse.getPseudo());
         assertEquals("MEMBRE", reponse.getRole());
+        assertEquals("fake.jwt.token", reponse.getToken());
     }
 
-    // Connexion admin réussie : rôle ADMIN
+    // Connexion admin réussie : rôle ADMIN + token JWT
     @Test
     void connexionAdmin() {
         AdminEntity admin = new AdminEntity();
         admin.setEmail("admin@skull.fr");
         admin.setMdp(new BCryptPasswordEncoder().encode("Admin123!"));
         doReturn(Optional.of(admin)).when(adminRepo).findById("admin@skull.fr");
+        doReturn("fake.jwt.token").when(jwtService).genererToken(any(), any(), any());
 
         ConnexionResponseDTO reponse = service.connecter(connexion("admin@skull.fr", "Admin123!"));
 
         assertEquals("ADMIN", reponse.getRole());
+        assertEquals("fake.jwt.token", reponse.getToken());
     }
 }
