@@ -72,7 +72,7 @@ public class MarketService {
         MembreEntity membre = this.membreRepository.findByPseudo(pseudo).get();
         SetEntity set = setRepository.findById(aspectId)
                 .orElseThrow(() -> new NotFoundException("Set inexistant"));
-        if(membre.getSetsPossedes().stream().anyMatch(s -> s.getId().equals(set.getId()))){
+        if(membre.getSetsPossedes().stream().noneMatch(s -> s.getId().equals(set.getId()))){
             throw new ConflictException("Set non possédé");
         }
         membre.setSetCourant(set);
