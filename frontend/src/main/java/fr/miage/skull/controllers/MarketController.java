@@ -2,6 +2,9 @@ package fr.miage.skull.controllers;
 
 import fr.miage.skull.config.AppConfig;
 import fr.miage.skull.models.MarketSet;
+import fr.miage.skull.models.User;
+import fr.miage.skull.services.api.ApiProfileService;
+import java.util.List;
 import fr.miage.skull.utils.Background;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -36,27 +39,35 @@ public class MarketController {
         charger("");
     }
 
+    private record Catalogue(List<MarketSet> ensembles, User profil) {}
+
     private void charger(String message) {
-        String identite = AppConfig.identiteBoutique();
+        User utilisateur = AppConfig.utilisateur();
         lignes.getChildren().clear();
-        if (identite.isBlank()) {
+        if (utilisateur == null) {
             statut.setText("Connectez-vous avant cette opération.");
             return;
         }
         actualiser.setDisable(true);
         statut.setText("Chargement…");
-        // Le chargement réseau ne doit pas bloquer l’interface.
-        Background.executer(() -> AppConfig.BOUTIQUE.lister(identite), ensembles -> {
-            for (MarketSet ensemble : ensembles) lignes.getChildren().add(creerLigne(ensemble));
-            if (AppConfig.utilisateur() != null && identite.equals(AppConfig.identiteBoutique())) {
-                navigationController.actualiserProfil();
-            }
-            statut.setText(ensembles.isEmpty() ? "Aucun set." : !message.isEmpty() ? message :
-                    AppConfig.BOUTIQUE.autoriseModifications() ? "Mode simulation — achats fictifs." : "Mode API — achat et équipement indisponibles.");
+        Background.executer(() -> {
+            User profil = AppConfig.MODE_API
+                    ? new ApiProfileService(AppConfig.HTTP).consulter(utilisateur.administrateur())
+                    : utilisateur;
+            return new Catalogue(AppConfig.BOUTIQUE.lister(utilisateur.pseudo()), profil);
+        }, catalogue -> {
+            if (AppConfig.utilisateur() != utilisateur) return;
+            if (AppConfig.MODE_API) AppConfig.session(catalogue.profil());
+            navigationController.actualiserProfil();
+            for (MarketSet ensemble : catalogue.ensembles()) lignes.getChildren().add(creerLigne(ensemble));
+            statut.setText(!message.isEmpty() ? message : catalogue.ensembles().isEmpty() ? "Aucun set."
+                    : AppConfig.MODE_API ? "" : "Mode simulation — achats fictifs.");
             actualiser.setDisable(false);
+            lignes.setDisable(false);
         }, erreur -> {
-            statut.setText("Marketplace inaccessible : " + erreur.getMessage());
+            statut.setText((message.isEmpty() ? "" : message + " ") + "Actualisation impossible : " + erreur.getMessage());
             actualiser.setDisable(false);
+            lignes.setDisable(false);
         });
     }
 
@@ -88,12 +99,21 @@ public class MarketController {
                     ButtonType.OK, ButtonType.CANCEL);
             if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
         }
-        try {
+        User utilisateur = AppConfig.utilisateur();
+        if (utilisateur == null) return;
+        lignes.setDisable(true);
+        actualiser.setDisable(true);
+        statut.setText("Opération en cours…");
+        Background.executer(() -> {
             if (ensemble.possede()) AppConfig.BOUTIQUE.equiper(identite, ensemble.id());
             else AppConfig.BOUTIQUE.acheter(identite, ensemble.id());
+            return null;
+        }, resultat -> {
+            if (AppConfig.utilisateur() != utilisateur) return;
             charger(ensemble.possede() ? "Set équipé." : "Achat effectué. Tu peux maintenant équiper ce set.");
-        } catch (RuntimeException erreur) {
-            statut.setText(erreur.getMessage());
-        }
+        }, erreur -> {
+            if (AppConfig.utilisateur() != utilisateur) return;
+            charger("Opération non confirmée : " + erreur.getMessage());
+        });
     }
 }

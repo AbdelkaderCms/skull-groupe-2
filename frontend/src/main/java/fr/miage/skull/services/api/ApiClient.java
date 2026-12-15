@@ -42,13 +42,16 @@ public final class ApiClient {
     }
 
     String requete(String chemin, String corps, int attendu) throws Exception {
+        return requete(corps == null ? "GET" : "POST", chemin, corps, attendu);
+    }
+
+    String requete(String methode, String chemin, String corps, int attendu) throws Exception {
         var constructeurRequete = HttpRequest.newBuilder(URI.create(base + chemin)).timeout(Duration.ofSeconds(8)).header("Accept", "application/json");
         String jeton = autorisation;
         if (jeton != null) constructeurRequete.header("Authorization", jeton);
-        // Les routes intégrées utilisent GET sans corps ou POST avec JSON.
-        if (corps == null) constructeurRequete.GET();
-        else
-            constructeurRequete.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(corps));
+        if (corps != null) constructeurRequete.header("Content-Type", "application/json");
+        constructeurRequete.method(methode, corps == null ? HttpRequest.BodyPublishers.noBody()
+                : HttpRequest.BodyPublishers.ofString(corps));
         var reponse = http.send(constructeurRequete.build(), HttpResponse.BodyHandlers.ofString());
         // Une réponse inattendue est remontée au contrôleur, sans simuler un succès.
         if (reponse.statusCode() != attendu)

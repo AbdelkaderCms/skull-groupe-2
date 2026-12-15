@@ -15,11 +15,11 @@ public interface MarketService {
         return false;
     }
 
-    default void acheter(String pseudo, int id) {
+    default void acheter(String pseudo, int id) throws Exception {
         throw new UnsupportedOperationException("Achat indisponible");
     }
 
-    default void equiper(String pseudo, int id) {
+    default void equiper(String pseudo, int id) throws Exception {
         throw new UnsupportedOperationException("Équipement indisponible");
     }
 
