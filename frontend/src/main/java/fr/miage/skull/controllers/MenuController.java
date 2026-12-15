@@ -15,9 +15,12 @@ public class MenuController {
 
     @FXML
     private void initialize() {
+        if (AppConfig.MODE_API) {
+            retourUtilisateur.setText("Profil et set équipé : données serveur en attente.");
+            return;
+        }
         tuilesEquipees.getChildren().setAll(TilePreview.creer(
                 AppConfig.BOUTIQUE.equipe(AppConfig.identiteBoutique())));
-        if (AppConfig.MODE_API) retourUtilisateur.setText("Aperçu provisoire du set en mode API.");
     }
 
     @FXML

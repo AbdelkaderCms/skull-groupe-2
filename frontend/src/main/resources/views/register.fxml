@@ -18,10 +18,10 @@
             <Label text="Confirmer le mot de passe"/>
             <PasswordField fx:id="confirmation"/>
         </VBox>
-        <Button text="S’inscrire" onAction="#soumettre" styleClass="gold" defaultButton="true"/>
+        <Button text="S’inscrire" fx:id="boutonSoumettre" onAction="#soumettre" styleClass="gold" defaultButton="true"/>
         <HBox alignment="CENTER" spacing="12">
             <Label text="Vous avez déjà un compte ?"/>
-            <Button text="Se connecter" onAction="#changerVue" styleClass="link"/>
+            <Button text="Se connecter" fx:id="boutonChanger" onAction="#changerVue" styleClass="link"/>
         </HBox>
         <Label fx:id="retourUtilisateur" wrapText="true"/>
     </VBox>

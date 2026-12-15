@@ -5,7 +5,9 @@ import fr.miage.skull.services.GameService;
 
 import java.util.Map;
 
-/** Création de partie via le contrat REST actuellement connu. */
+/**
+ * Création de partie via le contrat REST actuellement connu.
+ */
 public final class ApiGameService implements GameService {
     private final ApiClient client;
 

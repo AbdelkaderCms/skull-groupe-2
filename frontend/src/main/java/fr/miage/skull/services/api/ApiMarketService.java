@@ -5,7 +5,9 @@ import fr.miage.skull.services.MarketService;
 
 import java.util.List;
 
-/** Lecture du catalogue via le backend ; les achats ne sont pas encore intégrés. */
+/**
+ * Lecture du catalogue via le backend ; les achats ne sont pas encore intégrés.
+ */
 public final class ApiMarketService implements MarketService {
     private final ApiClient client;
 

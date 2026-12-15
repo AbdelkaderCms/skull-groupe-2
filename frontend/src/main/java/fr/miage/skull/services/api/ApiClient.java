@@ -10,14 +10,31 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
-/** Client HTTP commun aux services REST, avec sérialisation JSON et délais d’attente. */
+/**
+ * Client HTTP commun aux services REST, avec sérialisation JSON et délais d’attente.
+ */
 public final class ApiClient {
     private final String base;
+    private volatile String autorisation;
+
+    public void autorisation(String valeur) {
+        autorisation = valeur;
+    }
+
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
     final ObjectMapper json = new ObjectMapper();
 
     public ApiClient(String base) {
         this.base = base.replaceAll("/+$", "");
+    }
+
+    static final class ErreurHttp extends IllegalStateException {
+        final int statut;
+
+        ErreurHttp(int statut) {
+            super("Réponse HTTP " + statut);
+            this.statut = statut;
+        }
     }
 
     static String pseudo(String valeur) {
@@ -26,13 +43,16 @@ public final class ApiClient {
 
     String requete(String chemin, String corps, int attendu) throws Exception {
         var constructeurRequete = HttpRequest.newBuilder(URI.create(base + chemin)).timeout(Duration.ofSeconds(8)).header("Accept", "application/json");
+        String jeton = autorisation;
+        if (jeton != null) constructeurRequete.header("Authorization", jeton);
         // Les routes intégrées utilisent GET sans corps ou POST avec JSON.
         if (corps == null) constructeurRequete.GET();
-        else constructeurRequete.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(corps));
+        else
+            constructeurRequete.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(corps));
         var reponse = http.send(constructeurRequete.build(), HttpResponse.BodyHandlers.ofString());
         // Une réponse inattendue est remontée au contrôleur, sans simuler un succès.
         if (reponse.statusCode() != attendu)
-            throw new IllegalStateException("Réponse HTTP " + reponse.statusCode() + " (attendu : " + attendu + ")");
+            throw new ErreurHttp(reponse.statusCode());
         return reponse.body();
     }
 }
