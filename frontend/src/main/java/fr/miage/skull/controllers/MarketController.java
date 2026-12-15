@@ -13,7 +13,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/** Charge le catalogue et gère les actions d’achat et d’équipement disponibles. */
+/**
+ * Charge le catalogue et gère les actions d’achat et d’équipement disponibles.
+ */
 public class MarketController {
     @FXML
     private VBox lignes;

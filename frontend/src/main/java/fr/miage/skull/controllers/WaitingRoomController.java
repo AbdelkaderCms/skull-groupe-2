@@ -5,18 +5,29 @@ import fr.miage.skull.models.CreatedGame;
 import fr.miage.skull.utils.NavigationManager;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
-import javafx.scene.layout.*;
-import java.util.*;
+import javafx.scene.layout.TilePane;
+import javafx.scene.layout.VBox;
 
-/** Affiche les participants connus et les places libres ; les arrivées sont simulées en mode mock. */
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Affiche les participants connus et les places libres ; les arrivées sont simulées en mode mock.
+ */
 public class WaitingRoomController {
     private static CreatedGame selection;
+
     public static void selectionner(CreatedGame partie) {
         selection = partie;
     }
+
     @FXML
     private Label idPartie, nombre, statut;
     @FXML
@@ -28,6 +39,7 @@ public class WaitingRoomController {
     private final List<String> participants = new ArrayList<>();
     private CreatedGame partie;
     private boolean lancementProgramme;
+
     @FXML
     private void initialize() {
         // Consomme la partie transmise par la vue précédente.
@@ -49,6 +61,7 @@ public class WaitingRoomController {
         quitter.setDisable(AppConfig.MODE_API);
         afficher();
     }
+
     private void afficher() {
         emplacements.getChildren().clear();
         for (int i = 0; i < partie.nbJoueurs(); i++) {
@@ -110,10 +123,14 @@ public class WaitingRoomController {
         while (participants.contains("Joueur simulé " + nombre)) nombre++;
         try {
             CreatedGame actualisee = AppConfig.PARTIE.rejoindre(partie.id(), "Joueur simulé " + nombre);
-            participants.clear(); participants.addAll(actualisee.pseudoJoueurs());
+            participants.clear();
+            participants.addAll(actualisee.pseudoJoueurs());
             afficher();
-        } catch (Exception erreur) { statut.setText(erreur.getMessage()); }
+        } catch (Exception erreur) {
+            statut.setText(erreur.getMessage());
+        }
     }
+
     @FXML
     private void copierId() {
         if (partie == null) return;
@@ -121,6 +138,7 @@ public class WaitingRoomController {
         contenu.putString(String.valueOf(partie.id()));
         Clipboard.getSystemClipboard().setContent(contenu);
     }
+
     @FXML
     private void quitter() {
         if (AppConfig.MODE_API || partie == null) return;

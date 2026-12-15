@@ -5,7 +5,9 @@ import javafx.concurrent.Task;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
-/** Exécute les opérations potentiellement longues hors du thread graphique. */
+/**
+ * Exécute les opérations potentiellement longues hors du thread graphique.
+ */
 public final class Background {
     public static <T> void executer(Callable<T> operation, Consumer<T> succes, Consumer<Throwable> echec) {
         // La tâche effectue le travail en arrière-plan ; les callbacks JavaFX reviennent sur le thread graphique.

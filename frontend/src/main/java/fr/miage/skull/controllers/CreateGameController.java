@@ -8,7 +8,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 
-/** Prépare les paramètres de la partie et ouvre la salle d’attente après sa création. */
+/**
+ * Prépare les paramètres de la partie et ouvre la salle d’attente après sa création.
+ */
 public class CreateGameController {
     @FXML
     private ComboBox<Integer> joueurs, ia;

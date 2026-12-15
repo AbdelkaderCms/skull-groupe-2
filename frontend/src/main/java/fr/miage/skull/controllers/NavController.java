@@ -5,7 +5,9 @@ import fr.miage.skull.utils.NavigationManager;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 
-/** Contrôleur de la barre de navigation commune aux pages joueur. */
+/**
+ * Contrôleur de la barre de navigation commune aux pages joueur.
+ */
 public class NavController {
     @FXML
     private Label pieces, points, nom;

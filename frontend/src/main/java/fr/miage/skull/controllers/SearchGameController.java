@@ -8,20 +8,29 @@ import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+
 import java.util.List;
 import java.util.Locale;
 
-/** Recherche locale dans les parties reçues du service et accès à la salle d’attente. */
+/**
+ * Recherche locale dans les parties reçues du service et accès à la salle d’attente.
+ */
 public class SearchGameController {
-    @FXML private TextField idPartie, hote;
-    @FXML private ComboBox<String> joueurs, ia;
-    @FXML private GridPane resultats;
-    @FXML private Label statut;
-    @FXML private Button actualiser;
+    @FXML
+    private TextField idPartie, hote;
+    @FXML
+    private ComboBox<String> joueurs, ia;
+    @FXML
+    private GridPane resultats;
+    @FXML
+    private Label statut;
+    @FXML
+    private Button actualiser;
     private List<AvailableGame> parties = List.of();
     private boolean occupe;
 
-    @FXML private void initialize() {
+    @FXML
+    private void initialize() {
         joueurs.getItems().addAll("Tous", "3", "4", "5", "6");
         ia.getItems().addAll("Tous", "0", "1", "2", "3", "4", "5");
         joueurs.setValue("Tous");
@@ -33,7 +42,8 @@ public class SearchGameController {
         recharger();
     }
 
-    @FXML private void reinitialiser() {
+    @FXML
+    private void reinitialiser() {
         idPartie.clear();
         hote.clear();
         joueurs.setValue("Tous");
@@ -41,7 +51,8 @@ public class SearchGameController {
     }
 
     // Charge la liste hors du thread JavaFX ; les filtres restent locaux.
-    @FXML private void recharger() {
+    @FXML
+    private void recharger() {
         if (occupe) return;
         if (AppConfig.MODE_API) {
             actualiser.setDisable(true);
@@ -129,7 +140,9 @@ public class SearchGameController {
         statut.setText("Connexion à la partie…");
         Background.executer(() -> AppConfig.PARTIE.rejoindre(partie.id(), pseudo), rejoints -> {
             if (statut.getScene() == null || !pseudo.equals(AppConfig.pseudo())) {
-                try { AppConfig.PARTIE.quitter(rejoints.id(), pseudo); } catch (Exception ignore) { /* Mock uniquement. */ }
+                try {
+                    AppConfig.PARTIE.quitter(rejoints.id(), pseudo);
+                } catch (Exception ignore) { /* Mock uniquement. */ }
                 return;
             }
             WaitingRoomController.selectionner(rejoints);

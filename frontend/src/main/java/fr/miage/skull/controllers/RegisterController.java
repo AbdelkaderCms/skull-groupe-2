@@ -1,18 +1,21 @@
 package fr.miage.skull.controllers;
 
 import fr.miage.skull.config.AppConfig;
+import fr.miage.skull.utils.Background;
 import fr.miage.skull.utils.NavigationManager;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import fr.miage.skull.utils.Background;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-/** Gère le formulaire d’inscription et ouvre une session après validation. */
+/**
+ * Gère le formulaire d’inscription et ouvre une session après validation.
+ */
 public class RegisterController {
 
-    @FXML private Button boutonSoumettre, boutonChanger;
+    @FXML
+    private Button boutonSoumettre, boutonChanger;
     @FXML
     private TextField courriel;
     @FXML
@@ -37,7 +40,7 @@ public class RegisterController {
             retourUtilisateur.setText("Adresse mail ou mot de passe invalide.");
             return;
         }
-        if (!motDePasseSaisi.equals(confirmation.getText()) || motDePasseSaisi.length() <8) {
+        if (!motDePasseSaisi.equals(confirmation.getText()) || motDePasseSaisi.length() < 8) {
             retourUtilisateur.setText("Vérifiez la confirmation et les " + 8 + " caractères minimum.");
             return;
         }

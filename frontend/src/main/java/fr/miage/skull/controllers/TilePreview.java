@@ -4,7 +4,9 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 
-/** Construit un aperçu provisoire des quatre tuiles d’un set, partagé par le menu et le marketplace. */
+/**
+ * Construit un aperçu provisoire des quatre tuiles d’un set, partagé par le menu et le marketplace.
+ */
 final class TilePreview {
     private TilePreview() {
     }

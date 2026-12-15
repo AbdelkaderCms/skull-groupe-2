@@ -5,18 +5,12 @@ import fr.miage.skull.models.GameHistory;
 import fr.miage.skull.utils.NavigationManager;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextInputDialog;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.FlowPane;
-import javafx.scene.control.Separator;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 
-/** Construit les cartes de l’historique et permet de signaler les autres participants. */
+/**
+ * Construit les cartes de l’historique et permet de signaler les autres participants.
+ */
 public class HistoryController {
     @FXML
     private VBox lignes;

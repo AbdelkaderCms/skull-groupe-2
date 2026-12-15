@@ -6,21 +6,27 @@ import fr.miage.skull.utils.NavigationManager;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.layout.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 
-/** Affiche les demandes de signalement et permet à l’administrateur de les traiter. */
+/**
+ * Affiche les demandes de signalement et permet à l’administrateur de les traiter.
+ */
 public class AdminController {
     @FXML
     private VBox lignes;
     @FXML
     private Label statut;
+
     private boolean estAutorise() {
         return AppConfig.utilisateur() != null && AppConfig.utilisateur().administrateur();
     }
+
     @FXML
     private void initialize() {
         actualiser();
     }
+
     @FXML
     private void actualiser() {
         lignes.getChildren().clear();
@@ -53,6 +59,7 @@ public class AdminController {
             lignes.getChildren().add(carte);
         }
     }
+
     private void traiter(Report signalement, boolean bannir) {
         if (!estAutorise()) return;
         // Demande une confirmation avant de modifier les signalements.
@@ -62,6 +69,7 @@ public class AdminController {
         else AppConfig.SIGNALEMENTS.rejeter(signalement.id());
         actualiser();
     }
+
     @FXML
     private void deconnecter() {
         AppConfig.session(null);

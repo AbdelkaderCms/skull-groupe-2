@@ -11,7 +11,9 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-/** Présente le résultat d’une partie et le déroulement de ses manches. */
+/**
+ * Présente le résultat d’une partie et le déroulement de ses manches.
+ */
 public class HistoryDetailsController {
 
     private static GameHistory selection;

@@ -6,7 +6,9 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-/** Centralise les changements de vue en conservant la même fenêtre JavaFX. */
+/**
+ * Centralise les changements de vue en conservant la même fenêtre JavaFX.
+ */
 public final class NavigationManager {
 
     private static Stage fenetre;

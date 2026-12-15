@@ -1,3 +1,3 @@
 package fr.miage.skull.models;
 
-public enum Tile { FLEUR, CRANE }
+public enum Tile {FLEUR, CRANE}

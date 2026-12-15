@@ -1,21 +1,23 @@
 package fr.miage.skull.controllers;
 
 import fr.miage.skull.config.AppConfig;
-import fr.miage.skull.models.User;
-
-import fr.miage.skull.utils.Background;
-import javafx.scene.control.Button;
 import fr.miage.skull.services.AccountBannedException;
+import fr.miage.skull.utils.Background;
 import fr.miage.skull.utils.NavigationManager;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-/** Contrôle les identifiants et affiche les erreurs de connexion. */
+/**
+ * Contrôle les identifiants et affiche les erreurs de connexion.
+ */
 public class LoginController {
-    @FXML private Label identifiant;
-    @FXML private Button boutonSoumettre, boutonChanger;
+    @FXML
+    private Label identifiant;
+    @FXML
+    private Button boutonSoumettre, boutonChanger;
     @FXML
     private TextField courriel;
     @FXML

@@ -4,7 +4,9 @@ import fr.miage.skull.models.MarketSet;
 
 import java.util.List;
 
-/** Contrat du marketplace, commun aux implémentations locale et distante. */
+/**
+ * Contrat du marketplace, commun aux implémentations locale et distante.
+ */
 public interface MarketService {
     List<MarketSet> lister(String pseudo) throws Exception;
 

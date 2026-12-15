@@ -1,10 +1,18 @@
 package fr.miage.skull.services.mock;
 
-import fr.miage.skull.models.*;
+import fr.miage.skull.models.CreatedGame;
+import fr.miage.skull.models.GamePhase;
+import fr.miage.skull.models.GameState;
+import fr.miage.skull.models.Tile;
 import fr.miage.skull.services.GamePlayService;
-import java.util.*;
 
-/** Moteur local : les piles secrètes ne quittent jamais ce service. */
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * Moteur local : les piles secrètes ne quittent jamais ce service.
+ */
 public final class MockGamePlayService implements GamePlayService {
     // État privé : deck = tuiles possédées, hand = tuiles jouables, pile = tuiles posées.
     private static final class Player {
@@ -13,10 +21,12 @@ public final class MockGamePlayService implements GamePlayService {
         final List<Tile> main = new ArrayList<>(), pile = new ArrayList<>();
         int defisReussis;
         boolean retire;
+
         Player(String nom) {
             this.nom = nom;
         }
     }
+
     private final long id;
     private final String joueurLocal;
     private final List<Player> joueurs = new ArrayList<>();
@@ -29,22 +39,27 @@ public final class MockGamePlayService implements GamePlayService {
 
     public MockGamePlayService(CreatedGame partie, String joueurLocal) {
         if (partie.nbJoueurs() < 3 || partie.nbJoueurs() > 6 || partie.pseudoJoueurs().size() != partie.nbJoueurs()
-        || !partie.pseudoJoueurs().contains(joueurLocal)) throw new IllegalArgumentException("Salle incomplète ou invalide");
+                || !partie.pseudoJoueurs().contains(joueurLocal))
+            throw new IllegalArgumentException("Salle incomplète ou invalide");
         id = partie.id();
         this.joueurLocal = joueurLocal;
         joueurs.add(new Player(joueurLocal));
         partie.pseudoJoueurs().stream().filter(nom -> !nom.equals(joueurLocal)).sorted().forEach(nom -> joueurs.add(new Player(nom)));
         nouvelleManche();
     }
+
     private Player joueurActuel() {
         return joueurs.get(tour);
     }
+
     private int total() {
         return joueurs.stream().mapToInt(joueur -> joueur.pile.size()).sum();
     }
+
     private long actifs() {
         return joueurs.stream().filter(joueur -> !joueur.tuilesPossedees.isEmpty()).count();
     }
+
     // Les tuiles perdues restent absentes du deck lors des manches suivantes.
     private void nouvelleManche() {
         manche++;
@@ -62,6 +77,7 @@ public final class MockGamePlayService implements GamePlayService {
         phase = GamePhase.PREMIERE_TUILE;
         message = "Première pose obligatoire";
     }
+
     // Ignore les joueurs éliminés et, pendant les enchères, ceux qui se sont retirés.
     private void suivant() {
         do {
@@ -69,27 +85,32 @@ public final class MockGamePlayService implements GamePlayService {
         }
         while (joueurActuel().tuilesPossedees.isEmpty() || (phase == GamePhase.ENCHERES && joueurActuel().retire));
     }
+
     private void verifier(boolean valide) {
         if (!valide) throw new IllegalStateException("Action non autorisée");
     }
+
     // Construit un instantané sans exposer les piles secrètes adverses.
     @Override
     public GameState etat() {
         Player moi = joueurs.getFirst();
         return new GameState(id, manche, phase, joueurActuel().nom, encherisseur < 0 ? null : joueurs.get(encherisseur).nom, enchere,
-        joueurs.stream().map(joueur -> new GameState.Player(joueur.nom,joueur.tuilesPossedees.size(),joueur.defisReussis,joueur.pile.size(),joueur.retire)).toList(),
-        List.copyOf(moi.main), List.copyOf(tuilesRetournees), phase == GamePhase.DEFI ? cibles() : List.of(), message,gagnant,tuilePerdue);
+                joueurs.stream().map(joueur -> new GameState.Player(joueur.nom, joueur.tuilesPossedees.size(), joueur.defisReussis, joueur.pile.size(), joueur.retire)).toList(),
+                List.copyOf(moi.main), List.copyOf(tuilesRetournees), phase == GamePhase.DEFI ? cibles() : List.of(), message, gagnant, tuilePerdue);
     }
+
     // Le challenger doit épuiser sa propre pile avant de retourner les autres.
     private List<String> cibles() {
         if (!joueurActuel().pile.isEmpty()) return List.of(joueurActuel().nom);
         return joueurs.stream().filter(joueur -> !joueur.pile.isEmpty()).map(joueur -> joueur.nom).toList();
     }
+
     @Override
     public void poser(Tile tuile) {
         verifier(joueurActuel().nom.equals(joueurLocal));
         poserInterne(tuile);
     }
+
     // La première phase se termine lorsque tous les joueurs actifs ont posé.
     private void poserInterne(Tile tuile) {
         verifier((phase == GamePhase.PREMIERE_TUILE || phase == GamePhase.POSE) && joueurActuel().main.contains(tuile));
@@ -101,11 +122,13 @@ public final class MockGamePlayService implements GamePlayService {
             message = "Pose ou première enchère";
         }
     }
+
     @Override
     public void enchere(int valeur) {
         verifier(joueurActuel().nom.equals(joueurLocal));
         encherirInterne(valeur);
     }
+
     // Une enchère maximale déclenche immédiatement le défi.
     private void encherirInterne(int valeur) {
         verifier((phase == GamePhase.POSE || phase == GamePhase.ENCHERES) && valeur > enchere && valeur <= total());
@@ -116,28 +139,34 @@ public final class MockGamePlayService implements GamePlayService {
         if (enchere == total()) commencerDefi();
         else suivant();
     }
+
     @Override
     public void passer() {
         verifier(joueurActuel().nom.equals(joueurLocal));
         passerInterne();
     }
+
     // Le dernier enchérisseur encore en lice réalise le défi.
     private void passerInterne() {
         verifier(phase == GamePhase.ENCHERES && tour != encherisseur);
         joueurActuel().retire = true;
-        if (joueurs.stream().filter(joueur -> !joueur.tuilesPossedees.isEmpty() && !joueur.retire).count() == 1) commencerDefi();
+        if (joueurs.stream().filter(joueur -> !joueur.tuilesPossedees.isEmpty() && !joueur.retire).count() == 1)
+            commencerDefi();
         else suivant();
     }
+
     private void commencerDefi() {
         tour = encherisseur;
         phase = GamePhase.DEFI;
         message = "Retournez les tuiles";
     }
+
     @Override
     public void retourner(String proprietaire) {
         verifier(joueurActuel().nom.equals(joueurLocal));
         retournerInterne(proprietaire);
     }
+
     // Retourne la dernière tuile posée ; seul le joueur local voit sa propre perte.
     private void retournerInterne(String proprietaire) {
         verifier(phase == GamePhase.DEFI && cibles().contains(proprietaire));
@@ -155,19 +184,25 @@ public final class MockGamePlayService implements GamePlayService {
             terminerManche();
         }
     }
+
     // Vérifie les deux conditions de victoire avant de présenter le résultat.
     private void terminerManche() {
         if (joueurActuel().defisReussis == 2) gagnant = joueurActuel().nom;
-        else if (actifs() == 1) gagnant = joueurs.stream().filter(joueur -> !joueur.tuilesPossedees.isEmpty()).findFirst().orElseThrow().nom;
+        else if (actifs() == 1)
+            gagnant = joueurs.stream().filter(joueur -> !joueur.tuilesPossedees.isEmpty()).findFirst().orElseThrow().nom;
         phase = GamePhase.RESULTAT_MANCHE;
     }
+
     @Override
     public void continuer() {
         verifier(phase == GamePhase.RESULTAT_MANCHE);
         if (gagnant != null) phase = GamePhase.TERMINE;
         else nouvelleManche();
     }
-    /** Les autres participants utilisent les probabilités proposées dans le sujet. */
+
+    /**
+     * Les autres participants utilisent les probabilités proposées dans le sujet.
+     */
     @Override
     public void simulerAdversaire() {
         verifier(!joueurActuel().nom.equals(joueurLocal));
@@ -189,6 +224,7 @@ public final class MockGamePlayService implements GamePlayService {
             default -> throw new IllegalStateException("Aucune action adverse attendue");
         }
     }
+
     private Tile tuileAleatoire() {
         return joueurActuel().main.get(hasard.nextInt(joueurActuel().main.size()));
     }

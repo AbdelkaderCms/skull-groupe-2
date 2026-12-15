@@ -3,12 +3,17 @@ package fr.miage.skull.services.mock;
 import fr.miage.skull.models.AvailableGame;
 import fr.miage.skull.models.CreatedGame;
 import fr.miage.skull.services.GameService;
+
 import java.util.*;
 
-/** Parties conservées en mémoire dans cette instance du client uniquement. */
+/**
+ * Parties conservées en mémoire dans cette instance du client uniquement.
+ */
 public final class MockGameService implements GameService {
     // Les participants sont modifiables, les identités des IA restent fixes.
-    private record Room(String hote, int capacite, int ia, Set<String> participants, Set<String> pseudosIA) {}
+    private record Room(String hote, int capacite, int ia, Set<String> participants, Set<String> pseudosIA) {
+    }
+
     private final Map<Long, Room> salles = new LinkedHashMap<>();
     private long prochainId;
 
@@ -56,7 +61,8 @@ public final class MockGameService implements GameService {
     public synchronized CreatedGame rejoindre(long id, String pseudo) {
         Room salle = salles.get(id);
         if (salle == null || pseudo.isBlank()) throw new IllegalArgumentException("Partie indisponible.");
-        if (salle.participants().contains(pseudo)) throw new IllegalStateException("Ce pseudo est déjà présent dans la salle.");
+        if (salle.participants().contains(pseudo))
+            throw new IllegalStateException("Ce pseudo est déjà présent dans la salle.");
         if (salle.participants().size() >= salle.capacite()) throw new IllegalStateException("La partie est complète.");
         salle.participants().add(pseudo);
         return instantane(id, salle);
@@ -71,7 +77,9 @@ public final class MockGameService implements GameService {
         else salle.participants().remove(pseudo);
     }
 
-    /** Identités des IA créées dans cette salle, indépendamment du pseudo des humains. */
+    /**
+     * Identités des IA créées dans cette salle, indépendamment du pseudo des humains.
+     */
     public synchronized Set<String> pseudosIA(long id) {
         Room salle = salles.get(id);
         return salle == null ? Set.of() : salle.pseudosIA();

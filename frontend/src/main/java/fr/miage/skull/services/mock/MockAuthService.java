@@ -1,20 +1,20 @@
 package fr.miage.skull.services.mock;
 
 import fr.miage.skull.models.User;
+import fr.miage.skull.services.AccountBannedException;
 import fr.miage.skull.services.AuthService;
 import fr.miage.skull.services.ReportService;
-import fr.miage.skull.services.AccountBannedException;
 
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 // Simulation locale uniquement : comptes en mémoire, jamais de vrais mots de passe.
-/** Gère les comptes de démonstration en mémoire, sans authentification réelle. */
+
+/**
+ * Gère les comptes de démonstration en mémoire, sans authentification réelle.
+ */
 public class MockAuthService implements AuthService {
-    private record Account(User utilisateur, String motDePasse) {}
+    private record Account(User utilisateur, String motDePasse) {
+    }
 
     private final Map<String, Account> comptes = new HashMap<>();
     private final Set<String> pseudosReserves = Set.of("luna", "victor", "nora", "hugo", "aliceia", "bobia", "charlyia", "davidia", "emmaia");

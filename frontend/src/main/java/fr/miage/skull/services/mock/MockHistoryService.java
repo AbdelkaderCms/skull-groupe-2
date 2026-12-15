@@ -8,10 +8,15 @@ import fr.miage.skull.services.HistoryService;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Fournit un historique fictif et transmet les signalements au service partagé. */
+/**
+ * Fournit un historique fictif et transmet les signalements au service partagé.
+ */
 public class MockHistoryService implements HistoryService {
     private final fr.miage.skull.services.ReportService signalements;
-    public MockHistoryService(fr.miage.skull.services.ReportService signalements) { this.signalements = signalements; }
+
+    public MockHistoryService(fr.miage.skull.services.ReportService signalements) {
+        this.signalements = signalements;
+    }
 
     public List<GameHistory> recentes(User utilisateur) {
         var resultat = new ArrayList<GameHistory>();

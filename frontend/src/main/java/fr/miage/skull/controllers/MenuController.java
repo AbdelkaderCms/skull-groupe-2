@@ -6,7 +6,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 
-/** Affiche le set équipé et les accès aux fonctionnalités du jeu. */
+/**
+ * Affiche le set équipé et les accès aux fonctionnalités du jeu.
+ */
 public class MenuController {
     @FXML
     private Label retourUtilisateur;

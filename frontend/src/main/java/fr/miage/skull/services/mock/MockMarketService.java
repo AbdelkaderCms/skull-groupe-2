@@ -5,7 +5,9 @@ import fr.miage.skull.services.MarketService;
 
 import java.util.*;
 
-/** Simule le catalogue, les achats et le set équipé indépendamment pour chaque joueur. */
+/**
+ * Simule le catalogue, les achats et le set équipé indépendamment pour chaque joueur.
+ */
 public final class MockMarketService implements MarketService {
     private static final Map<Integer, Integer> PRIX = Map.of(1, 0, 2, 0, 3, 350, 4, 350);
 

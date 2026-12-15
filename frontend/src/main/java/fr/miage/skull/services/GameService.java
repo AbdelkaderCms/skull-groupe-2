@@ -1,10 +1,13 @@
 package fr.miage.skull.services;
 
-import fr.miage.skull.models.CreatedGame;
 import fr.miage.skull.models.AvailableGame;
+import fr.miage.skull.models.CreatedGame;
+
 import java.util.List;
 
-/** Contrat de création de partie, indépendant du mode mock ou API. */
+/**
+ * Contrat de création de partie, indépendant du mode mock ou API.
+ */
 public interface GameService {
     // Ces opérations restent indisponibles en API tant que le contrat serveur est inconnu.
     default List<AvailableGame> disponibles() throws Exception {
