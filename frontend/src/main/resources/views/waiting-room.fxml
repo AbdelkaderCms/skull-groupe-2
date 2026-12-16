@@ -27,6 +27,7 @@
                         <ProgressBar fx:id="progression" maxWidth="Infinity" styleClass="lobby-progress"/>
                         <TilePane fx:id="emplacements" alignment="CENTER" prefColumns="3" hgap="12" vgap="12" prefTileWidth="165" prefTileHeight="82"/>
                         <Label fx:id="statut" wrapText="true"/>
+                        <Button fx:id="actualiser" text="Actualiser les participants" onAction="#actualiser" styleClass="link" visible="false" managed="false"/>
                         <Button fx:id="simuler" text="Simuler l’arrivée d’un joueur" onAction="#simulerArrivee" styleClass="link"/>
                         <HBox alignment="CENTER" spacing="12">
                             <Button fx:id="quitter" text="Quitter la salle" onAction="#quitter" styleClass="admin-reject"/>

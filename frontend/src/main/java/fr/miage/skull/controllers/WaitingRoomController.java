@@ -3,6 +3,7 @@ package fr.miage.skull.controllers;
 import fr.miage.skull.config.AppConfig;
 import fr.miage.skull.models.CreatedGame;
 import fr.miage.skull.utils.NavigationManager;
+import fr.miage.skull.utils.Background;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -35,7 +36,7 @@ public class WaitingRoomController {
     @FXML
     private TilePane emplacements;
     @FXML
-    private Button simuler, demarrer, quitter;
+    private Button simuler, demarrer, quitter, actualiser;
     private final List<String> participants = new ArrayList<>();
     private CreatedGame partie;
     private boolean lancementProgramme;
@@ -48,6 +49,7 @@ public class WaitingRoomController {
         if (partie == null) {
             statut.setText("Aucune partie sélectionnée.");
             simuler.setDisable(true);
+            actualiser.setDisable(true);
             quitter.setDisable(true);
             return;
         }
@@ -58,7 +60,9 @@ public class WaitingRoomController {
         // En API, seul l’état initial est connu : aucun faux participant ni départ local.
         simuler.setVisible(!AppConfig.MODE_API);
         simuler.setManaged(!AppConfig.MODE_API);
-        quitter.setDisable(AppConfig.MODE_API);
+        actualiser.setVisible(AppConfig.MODE_API);
+        actualiser.setManaged(AppConfig.MODE_API);
+        quitter.setDisable(false);
         afficher();
     }
 
@@ -84,7 +88,7 @@ public class WaitingRoomController {
         // En mock, le remplissage complet déclenche le jeu sans bouton de lancement.
         demarrer.setVisible(false);
         demarrer.setManaged(false);
-        statut.setText(AppConfig.MODE_API ? "État initial reçu du serveur. Actualisation et départ non disponibles." : complet ? "Salle complète : lancement automatique…" : "En attente des joueurs — simulation locale.");
+        statut.setText(AppConfig.MODE_API ? "État reçu du serveur. Le lancement API reste à intégrer." : complet ? "Salle complète : lancement automatique…" : "En attente des joueurs — simulation locale.");
         if (complet && !AppConfig.MODE_API && !lancementProgramme) {
             lancementProgramme = true;
             quitter.setDisable(true);
@@ -140,8 +144,41 @@ public class WaitingRoomController {
     }
 
     @FXML
+    private void actualiser() {
+        if (!AppConfig.MODE_API || partie == null) return;
+        actualiser.setDisable(true);
+        quitter.setDisable(true);
+        Background.executer(() -> AppConfig.PARTIE.consulter(partie.id()), resultat -> {
+            partie = resultat;
+            participants.clear();
+            participants.addAll(resultat.pseudoJoueurs());
+            participants.sort(Comparator.comparing((String joueur) -> !joueur.equals(AppConfig.pseudo())).thenComparing(Comparator.naturalOrder()));
+            afficher();
+            actualiser.setDisable(false);
+            quitter.setDisable(false);
+        }, erreur -> {
+            statut.setText("Actualisation impossible : " + erreur.getMessage());
+            actualiser.setDisable(false);
+            quitter.setDisable(false);
+        });
+    }
+
+    @FXML
     private void quitter() {
-        if (AppConfig.MODE_API || partie == null) return;
+        if (partie == null) return;
+        if (AppConfig.MODE_API) {
+            quitter.setDisable(true);
+            actualiser.setDisable(true);
+            Background.executer(() -> {
+                AppConfig.PARTIE.quitter(partie.id(), AppConfig.pseudo());
+                return null;
+            }, resultat -> NavigationManager.aller("menu"), erreur -> {
+                statut.setText("Départ impossible : " + erreur.getMessage());
+                quitter.setDisable(false);
+                actualiser.setDisable(false);
+            });
+            return;
+        }
         try {
             AppConfig.PARTIE.quitter(partie.id(), AppConfig.pseudo());
             NavigationManager.aller("menu");

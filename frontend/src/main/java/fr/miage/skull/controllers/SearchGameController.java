@@ -54,11 +54,6 @@ public class SearchGameController {
     @FXML
     private void recharger() {
         if (occupe) return;
-        if (AppConfig.MODE_API) {
-            actualiser.setDisable(true);
-            statut.setText("Recherche en attente du contrat backend.");
-            return;
-        }
         occupe = true;
         actualiser.setDisable(true);
         statut.setText("Chargement…");
@@ -78,7 +73,7 @@ public class SearchGameController {
     }
 
     private void afficher() {
-        if (occupe || AppConfig.MODE_API) return;
+        if (occupe) return;
         resultats.getChildren().clear();
         String id = idPartie.getText().trim();
         String nom = hote.getText().trim().toLowerCase(Locale.ROOT);
@@ -141,7 +136,7 @@ public class SearchGameController {
         Background.executer(() -> AppConfig.PARTIE.rejoindre(partie.id(), pseudo), rejoints -> {
             if (statut.getScene() == null || !pseudo.equals(AppConfig.pseudo())) {
                 try {
-                    AppConfig.PARTIE.quitter(rejoints.id(), pseudo);
+                    if (!AppConfig.MODE_API) AppConfig.PARTIE.quitter(rejoints.id(), pseudo);
                 } catch (Exception ignore) { /* Mock uniquement. */ }
                 return;
             }
