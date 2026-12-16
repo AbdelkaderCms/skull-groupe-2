@@ -7,8 +7,10 @@ import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.WebSocket;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Client HTTP commun aux services REST, avec sérialisation JSON et délais d’attente.
@@ -26,6 +28,28 @@ public final class ApiClient {
 
     public ApiClient(String base) {
         this.base = base.replaceAll("/+$", "");
+    }
+
+    // La poignée de main WebSocket utilise le même JWT que les requêtes REST.
+    CompletableFuture<WebSocket> ouvrirWebSocket(WebSocket.Listener ecouteur) {
+        URI adresse = URI.create(base);
+        String protocole = switch (adresse.getScheme()) {
+            case "http" -> "ws";
+            case "https" -> "wss";
+            default -> throw new IllegalArgumentException("Adresse API invalide.");
+        };
+        String jeton = autorisation;
+        if (jeton == null) throw new IllegalStateException("Aucune session authentifiée.");
+        URI endpoint = URI.create(protocole + base.substring(adresse.getScheme().length()) + "/ws");
+        return http.newWebSocketBuilder()
+                .connectTimeout(Duration.ofSeconds(5))
+                .header("Authorization", jeton)
+                .subprotocols("v12.stomp")
+                .buildAsync(endpoint, ecouteur);
+    }
+
+    String hoteServeur() {
+        return URI.create(base).getHost();
     }
 
     static final class ErreurHttp extends IllegalStateException {

@@ -87,6 +87,6 @@ public final class MockGameService implements GameService {
 
     // Copie les participants pour ne pas exposer la collection interne.
     private CreatedGame instantane(long id, Room salle) {
-        return new CreatedGame(id, Set.copyOf(salle.participants()), salle.capacite(), salle.ia());
+        return new CreatedGame(id, Set.copyOf(salle.participants()), salle.capacite(), salle.ia(), salle.hote(), salle.pseudosIA());
     }
 }

@@ -13,7 +13,7 @@ import java.util.Collections;
 public final class ApiGameService implements GameService {
     private final ApiClient client;
     private record JoueurDTO(Long id, String pseudo, Boolean estMembre) {}
-    private record PartieDTO(Long id, List<JoueurDTO> pseudoJoueurs, Integer nbJoueurs, Integer nbIA) {}
+    private record PartieDTO(Long id, List<JoueurDTO> pseudoJoueurs, Integer nbJoueurs, Integer nbIA, Long idHote) {}
 
     public ApiGameService(ApiClient client) {
         this.client = client;
@@ -36,12 +36,9 @@ public final class ApiGameService implements GameService {
         var parties = client.json.readValue(client.requete("/api/game/parties", null, 200), PartieDTO[].class);
         return java.util.Arrays.stream(parties).map(dto -> {
             var partie = convertir(dto);
-            // Convention serveur : le premier joueur est l'hôte.
-            // En attendant la correction de l'ordre, une IA ne peut pas être hôte.
-            String hote = dto.pseudoJoueurs().stream().filter(j -> Boolean.TRUE.equals(j.estMembre()))
-                    .map(JoueurDTO::pseudo).findFirst().orElse("");
-            return new AvailableGame(partie.id(), hote, partie.pseudoJoueurs().size(), partie.nbJoueurs(), partie.nbIA());
-        }).filter(partie -> !partie.hote().isBlank() && partie.rejoints() < partie.capacite()).toList();
+            return new AvailableGame(partie.id(), partie.hote(), partie.pseudoJoueurs().size(),
+                    partie.nbJoueurs(), partie.nbIA());
+        }).filter(partie -> partie.rejoints() < partie.capacite()).toList();
     }
 
     @Override
@@ -72,11 +69,19 @@ public final class ApiGameService implements GameService {
                 || dto.pseudoJoueurs() == null || dto.pseudoJoueurs().size() > dto.nbJoueurs())
             throw new IllegalStateException("Réponse de partie incohérente (vérifier nbJoueurs et nbIA côté serveur).");
         var pseudos = new LinkedHashSet<String>();
+        var pseudosIA = new LinkedHashSet<String>();
         for (var joueur : dto.pseudoJoueurs()) {
             if (joueur == null || joueur.id() == null || joueur.pseudo() == null || joueur.pseudo().isBlank()
                     || joueur.estMembre() == null || !pseudos.add(joueur.pseudo()))
                 throw new IllegalStateException("Participant invalide dans la réponse serveur.");
+            if (!joueur.estMembre()) pseudosIA.add(joueur.pseudo());
         }
-        return new CreatedGame(dto.id(), Collections.unmodifiableSet(pseudos), dto.nbJoueurs(), dto.nbIA());
+        // Le serveur identifie l’hôte ; aucune déduction à partir de l’ordre des joueurs.
+        // Si le champ n’est pas encore fourni (ou que l’hôte est parti), on l’indique à l’écran.
+        String hote = dto.pseudoJoueurs().stream()
+                .filter(joueur -> Boolean.TRUE.equals(joueur.estMembre()) && joueur.id().equals(dto.idHote()))
+                .map(JoueurDTO::pseudo)
+                .findFirst().orElse("");
+        return new CreatedGame(dto.id(), Collections.unmodifiableSet(pseudos), dto.nbJoueurs(), dto.nbIA(), hote, Collections.unmodifiableSet(pseudosIA));
     }
 }

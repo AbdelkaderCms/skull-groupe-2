@@ -2,6 +2,8 @@ package fr.miage.skull.controllers;
 
 import fr.miage.skull.config.AppConfig;
 import fr.miage.skull.models.AvailableGame;
+import fr.miage.skull.services.api.ApiPartieSocket;
+import javafx.application.Platform;
 import fr.miage.skull.utils.Background;
 import fr.miage.skull.utils.NavigationManager;
 import javafx.fxml.FXML;
@@ -97,7 +99,7 @@ public class SearchGameController {
     private VBox carte(AvailableGame partie) {
         Label titre = new Label("Partie " + partie.id());
         titre.getStyleClass().add("history-id");
-        Label proprietaire = new Label("Hôte : " + partie.hote());
+        Label proprietaire = new Label("Hôte : " + (partie.hote().isBlank() ? "Inconnu" : partie.hote()));
         proprietaire.setWrapText(true);
         Region espace = new Region();
         HBox.setHgrow(espace, Priority.ALWAYS);
@@ -133,16 +135,41 @@ public class SearchGameController {
         actualiser.setDisable(true);
         resultats.setDisable(true);
         statut.setText("Connexion à la partie…");
+        if (AppConfig.MODE_API) {
+            // Le dernier joueur doit déjà écouter les notifications avant d'envoyer sa demande.
+            ApiPartieSocket connexion = new ApiPartieSocket(AppConfig.HTTP, partie.id());
+            connexion.connecter().whenComplete((resultat, erreur) -> Platform.runLater(() -> {
+                if (statut.getScene() == null || !pseudo.equals(AppConfig.pseudo())) {
+                    connexion.close();
+                    return;
+                }
+                // Si le WebSocket échoue, l'accès REST à la salle reste possible.
+                rejoindreServeur(partie, pseudo, erreur == null ? connexion : null);
+                if (erreur != null) connexion.close();
+            }));
+        } else rejoindreServeur(partie, pseudo, null);
+    }
+
+    private void rejoindreServeur(AvailableGame partie, String pseudo, ApiPartieSocket connexion) {
         Background.executer(() -> AppConfig.PARTIE.rejoindre(partie.id(), pseudo), rejoints -> {
             if (statut.getScene() == null || !pseudo.equals(AppConfig.pseudo())) {
+                if (connexion != null) connexion.close();
                 try {
                     if (!AppConfig.MODE_API) AppConfig.PARTIE.quitter(rejoints.id(), pseudo);
                 } catch (Exception ignore) { /* Mock uniquement. */ }
                 return;
             }
-            WaitingRoomController.selectionner(rejoints);
-            NavigationManager.aller("waiting-room");
+            WaitingRoomController.selectionner(rejoints, connexion);
+            try {
+                NavigationManager.aller("waiting-room");
+            } catch (RuntimeException erreur) {
+                if (connexion != null) connexion.close();
+                terminer();
+                resultats.setDisable(false);
+                statut.setText("Salle inaccessible : " + erreur.getMessage());
+            }
         }, erreur -> {
+            if (connexion != null) connexion.close();
             terminer();
             resultats.setDisable(false);
             statut.setText("Connexion impossible : " + erreur.getMessage());
