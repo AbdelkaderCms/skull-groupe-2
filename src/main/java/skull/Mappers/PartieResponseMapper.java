@@ -21,7 +21,7 @@ public class PartieResponseMapper {
         for (JoueurEntity joueur : joueurListe) {
             joueurListeResponse.add(new JoueurResponseDTO(joueur.getPseudo(), joueur instanceof MembreEntity, joueur.getId()));
         }
-        return new PartieResponseDTO(entity.getId(), joueurListeResponse, entity.getNbIA(), entity.getNbJoueurs());
+        return new PartieResponseDTO(entity.getId(),joueurListeResponse,entity.getNbJoueurs(), entity.getNbIA());
     }
 
     public List<PartieResponseDTO> toDto(List<PartieEntity> entities){
