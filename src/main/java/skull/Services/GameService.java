@@ -27,10 +27,14 @@ public class GameService {
     private final SetRepository setRepository;
     private final RevelationRepository revelationRepository;
     private final NotificationService notificationService;
+    private final PoseTuileRepository poseTuileRepository;
+    private final PasseRepository passeRepository;
+
     private final Random random = new Random();
     public GameService(JoueurRepository joueurRepository, PartieRepository partieRepository, MembreRepository membreRepository, MancheRepository mancheRepository,
                        EnchereRepository enchereRepository, EvenementRepository evenementRepository, SetRepository setRepository,
-                       RevelationRepository revelationRepository, TuileRepository tuileRepository, NotificationService notificationService) {
+                       RevelationRepository revelationRepository, TuileRepository tuileRepository, NotificationService notificationService, PoseTuileRepository poseTuileRepository,
+                       PasseRepository passeRepository) {
         this.joueurRepository = joueurRepository;
         this.partieRepository = partieRepository;
         this.membreRepository = membreRepository;
@@ -41,6 +45,8 @@ public class GameService {
         this.setRepository = setRepository;
         this.revelationRepository = revelationRepository;
         this.notificationService = notificationService;
+        this.poseTuileRepository = poseTuileRepository;
+        this.passeRepository = passeRepository;
     }
 
 
@@ -316,20 +322,22 @@ public class GameService {
         }
 
         boolean estPerdue=partie.getMancheEntities().stream()
-                .anyMatch(manche->manche.getJoueurEntity().getPseudo().equals(pseudo)&&
+                .anyMatch(manche->manche.getJoueurEntity() != null && manche.getJoueurEntity().getPseudo().equals(pseudo)&&
                         manche.getTuileEntity().getId().equals(tuileId));
         if(estPerdue){
             throw new ConflictException("Tuile déjà perdue");
         }
 
-        boolean enchereEnCours=mancheCourante.getCoupEntities().getLast() instanceof EnchereEntity;
+        boolean enchereEnCours=(!(mancheCourante.getCoupEntities().isEmpty()) && (mancheCourante.getCoupEntities().getLast() instanceof EnchereEntity ||
+                    mancheCourante.getCoupEntities().getLast() instanceof PasseEntity));
         if(enchereEnCours){
             throw new ConflictException("Enchere en cours");
         }
         JoueurEntity joueur=this.joueurRepository.getJoueurEntitiesByPseudo(pseudo);
         TuileEntity tuile=this.tuileRepository.getTuileEntitiesById(tuileId);
-
-        mancheCourante.getCoupEntities().add(new PoseTuileEntity(joueur,tuile));
+        PoseTuileEntity poseTuile = new PoseTuileEntity(joueur,tuile);
+        this.poseTuileRepository.save(poseTuile);
+        mancheCourante.getCoupEntities().add(poseTuile);
 
         mancheRepository.save(mancheCourante);
         //notifier de la pose de la tuile
@@ -348,7 +356,9 @@ public class GameService {
             throw new ConflictException("Aucune enchere en cours");
         }
         JoueurEntity joueur=this.joueurRepository.getJoueurEntitiesByPseudo(pseudo);
-        mancheCourante.getCoupEntities().add(new PasseEntity(joueur));
+        PasseEntity passe = new PasseEntity(joueur);
+        mancheCourante.getCoupEntities().add(passe);
+        this.passeRepository.save(passe);
         mancheRepository.save(mancheCourante);
 
     }
