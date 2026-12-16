@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="fr.miage.skull.controllers.CreateGameController"
+            styleClass="page">
+
+    <top>
+        <fx:include source="nav.fxml"/>
+    </top>
+
+    <center>
+        <StackPane styleClass="content-area">
+
+            <VBox spacing="18"
+                  alignment="CENTER"
+                  maxWidth="600"
+                  maxHeight="-Infinity"
+                  styleClass="panel">
+
+                <Label text="Mode de test : connexion et profil simulés"
+                       styleClass="label"/>
+
+                <Label text="Créer une partie"
+                       styleClass="heading"/>
+
+                <Label text="Nombre de joueurs"/>
+                <ComboBox fx:id="joueurs" prefWidth="180"/>
+
+                <Label text="Nombre d’IA"/>
+                <ComboBox fx:id="ia" prefWidth="180"/>
+
+                <Button fx:id="creer"
+                        text="Créer la partie"
+                        onAction="#creer"
+                        styleClass="gold"/>
+
+                <Label fx:id="statut"
+                       wrapText="true"
+                       maxWidth="600"/>
+
+            </VBox>
+
+        </StackPane>
+    </center>
+
+</BorderPane>

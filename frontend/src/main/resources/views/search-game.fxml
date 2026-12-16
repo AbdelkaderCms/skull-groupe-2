@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="fr.miage.skull.controllers.SearchGameController" styleClass="page">
+    <top><fx:include source="nav.fxml"/></top>
+    <center>
+        <VBox spacing="18" styleClass="content-area">
+            <VBox spacing="14" styleClass="panel" style="-fx-padding: 20;">
+                <Label text="Rejoindre une partie" styleClass="heading"/>
+                <FlowPane hgap="18" vgap="12" alignment="CENTER_LEFT">
+                    <VBox spacing="6"><Label text="Id du salon"/><TextField fx:id="idPartie" prefWidth="120"/></VBox>
+                    <VBox spacing="6"><Label text="Nom du joueur hôte"/><TextField fx:id="hote" prefWidth="150"/></VBox>
+                    <VBox spacing="6"><Label text="Nombre de joueurs"/><ComboBox fx:id="joueurs" prefWidth="120"/></VBox>
+                    <VBox spacing="6"><Label text="Nombre d’IA"/><ComboBox fx:id="ia" prefWidth="100"/></VBox>
+                    <Button text="Réinitialiser" onAction="#reinitialiser" styleClass="link"/>
+                </FlowPane>
+            </VBox>
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label fx:id="statut" styleClass="dark" wrapText="true"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="actualiser" text="Actualiser" onAction="#recharger" styleClass="gold"/>
+            </HBox>
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="history-scroll">
+                <content>
+                    <GridPane fx:id="resultats" hgap="12" vgap="12">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                        </columnConstraints>
+                    </GridPane>
+                </content>
+            </ScrollPane>
+        </VBox>
+    </center>
+</BorderPane>

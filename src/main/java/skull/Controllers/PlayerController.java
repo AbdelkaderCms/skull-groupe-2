@@ -1,7 +1,11 @@
 package skull.Controllers;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import skull.DTOs.*;
+import skull.Entities.MembreEntity;
 import skull.Entities.SignalementEntity;
 import skull.Mappers.MembreMapper;
 import skull.Mappers.SignalementMapper;
@@ -18,7 +22,7 @@ import java.util.List;
 // Controller des joueurs : signalements et bannissement
 @RestController
 @RequestMapping("api")
-@Tag(name = "Player", description = "Api de gestion des joueurs : signalements, bannissement et inscription")
+@Tag(name = "Player", description = "Gestion des joueurs : signalements, bannissement et inscription")
 public class PlayerController {
 
     private final PlayerService service;
@@ -30,7 +34,7 @@ public class PlayerController {
         this.mapper = mapper;
         this.membreMapper = membreMapper;
     }
-    @Operation(summary = "Inscrire un joueur")
+    @Operation(summary = "S'inscrire")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Joueur inscrit"),
             @ApiResponse(responseCode = "409", description = "Email ou pseudo déjà utilisé")
@@ -39,6 +43,17 @@ public class PlayerController {
     public ResponseEntity<Void> inscription(@RequestBody InscriptionDTO inscriptionDTO){
         service.inscription(membreMapper.toEntity(inscriptionDTO));
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @Operation(summary = "Récupérer les informations du joueur")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "donnée récupéré"),
+            @ApiResponse(responseCode = "404", description = "Le joueur n'existe pas")
+    })
+    @GetMapping("membres/me")
+    public ResponseEntity<MembreDetailResponseDTO> consulterJoueur(@AuthenticationPrincipal UserDetails user){
+        MembreEntity membre = service.consulterJoueur(user.getUsername());
+        return ResponseEntity.ok().body(membreMapper.toDto(membre));
     }
     // Signaler un joueur
     @Operation(summary = "Signaler un joueur")
@@ -59,6 +74,7 @@ public class PlayerController {
         @ApiResponse(responseCode = "200", description = "Liste des signalements")
     })
     @GetMapping("/signalements")
+    @PreAuthorize(("hasRole('ADMIN')"))
     public ResponseEntity<List<SignalementDTO>> consulterSignalements() {
         List<SignalementDTO> signalements = service.consulterSignalements()
                 .stream()
@@ -75,6 +91,7 @@ public class PlayerController {
         @ApiResponse(responseCode = "404", description = "Membre inexistant")
     })
     @PatchMapping("/membres/{id}/banni")
+    @PreAuthorize(("hasRole('ADMIN')"))
     public ResponseEntity<Void> bannirMembre(@PathVariable Long id, @RequestBody(required = false) BannirMembreDTO dto) {
         service.bannirMembre(id, dto);
         return ResponseEntity.noContent().build();
