@@ -351,7 +351,7 @@ public class GameService {
             throw new ForbiddenException("Ce n'est pas le tour du joueur");
         }
         MancheEntity mancheCourante=partie.getMancheEntities().getLast();
-        boolean enchereEnCours=mancheCourante.getCoupEntities().getLast() instanceof EnchereEntity;
+        boolean enchereEnCours=(mancheCourante.getCoupEntities().getLast() instanceof EnchereEntity || mancheCourante.getCoupEntities().getLast() instanceof PasseEntity);
         if(!enchereEnCours){
             throw new ConflictException("Aucune enchere en cours");
         }
@@ -360,6 +360,9 @@ public class GameService {
         mancheCourante.getCoupEntities().add(passe);
         this.passeRepository.save(passe);
         mancheRepository.save(mancheCourante);
+        //notifier de la pose de la tuile
+        notifierJoueurs(partie, TypeAction.JOUEUR_PASSE_TOUR, new JoueurNotificationDTO(joueur.getPseudo()));
+        prochainJoueur(partie);
 
     }
 
