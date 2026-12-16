@@ -215,7 +215,7 @@ public class GameService {
         notifierJoueurs(partie, TypeAction.REVELATION, new RevelationNotificationDTO(challenger.getPseudo(), revelerJoueurPseudo, pose.getTuileEntity().getId()));
         if (!manche.getEstEnCours()) {
             //notifier la fin de manche + gain ou perte de la manche + perte de la tuile
-            notifierJoueurs(partie, TypeAction.MANCHE_TERMINEE, new MancheNotificationDTO(challenger.getPseudo(), manche.getEstGagnee(), manche.getTuileEntity().getId()));
+            notifierJoueurs(partie, TypeAction.MANCHE_TERMINEE, new MancheNotificationDTO(challenger.getPseudo(), manche.getEstGagnee(), manche.getEstGagnee() ? null : manche.getTuileEntity().getId()));
             finManche(partie);
         }
         return new RevelationData(revelation, objectif, fleurs, statut);
