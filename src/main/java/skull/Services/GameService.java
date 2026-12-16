@@ -322,7 +322,7 @@ public class GameService {
         }
 
         boolean estPerdue=partie.getMancheEntities().stream()
-                .anyMatch(manche->manche.getJoueurEntity() != null && manche.getJoueurEntity().getPseudo().equals(pseudo)&&
+                .anyMatch(manche->manche.getJoueurEntity() != null && manche.getTuileEntity() != null && manche.getJoueurEntity().getPseudo().equals(pseudo)&&
                         manche.getTuileEntity().getId().equals(tuileId));
         if(estPerdue){
             throw new ConflictException("Tuile déjà perdue");
