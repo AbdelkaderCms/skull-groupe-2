@@ -301,7 +301,7 @@ public class GameService {
             throw new InvalidPayloadException("Identifiant tuile invalide");
         }
         PartieEntity partie=this.partieRepository.findById(partieId).orElseThrow(()-> new NotFoundException("Partie inexistante"));
-        if(!joueurCourant(partie).getPseudo().equals(pseudo)){
+        if(!partie.getJoueurCourant().getPseudo().equals(pseudo)){
             throw new ForbiddenException("Ce n'est pas le tour du joueur");
         }
         MancheEntity mancheCourante=partie.getMancheEntities().getLast();
@@ -339,7 +339,7 @@ public class GameService {
 
     public void passerSonTour(String pseudo, Long partieId){
         PartieEntity partie=this.partieRepository.findById(partieId).orElseThrow(()-> new NotFoundException("Partie inexistante"));
-        if(!joueurCourant(partie).getPseudo().equals(pseudo)){
+        if(!partie.getJoueurCourant().getPseudo().equals(pseudo)){
             throw new ForbiddenException("Ce n'est pas le tour du joueur");
         }
         MancheEntity mancheCourante=partie.getMancheEntities().getLast();
