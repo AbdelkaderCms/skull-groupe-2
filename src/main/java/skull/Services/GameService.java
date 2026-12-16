@@ -212,7 +212,7 @@ public class GameService {
         }
         this.mancheRepository.save(manche);
         //notifier aux joueurs la révélation
-        notifierJoueurs(partie, TypeAction.REVELATION, new RevelationNotificationDTO(challenger.getPseudo(), pose.getTuileEntity().getId()));
+        notifierJoueurs(partie, TypeAction.REVELATION, new RevelationNotificationDTO(challenger.getPseudo(), revelerJoueurPseudo, pose.getTuileEntity().getId()));
         if (!manche.getEstEnCours()) {
             //notifier la fin de manche + gain ou perte de la manche + perte de la tuile
             notifierJoueurs(partie, TypeAction.MANCHE_TERMINEE, new MancheNotificationDTO(challenger.getPseudo(), manche.getEstGagnee(), manche.getTuileEntity().getId()));
@@ -392,7 +392,7 @@ public class GameService {
         for (CoupEntity coup : manche.getCoupEntities()) {
             if (coup instanceof RevelationEntity revelation
                     && revelation.getTuileEntity().getId().equals(pose.getTuileEntity().getId())
-                    && revelation.getJoueurEntity().getId().equals(pose.getJoueurEntity().getId())) {
+                    && revelation.getJoueurEntityReveler().getId().equals(pose.getJoueurEntity().getId())) {
                 return true;
             }
         }
