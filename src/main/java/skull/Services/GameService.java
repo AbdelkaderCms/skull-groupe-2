@@ -362,7 +362,17 @@ public class GameService {
         mancheRepository.save(mancheCourante);
         //notifier de la pose de la tuile
         notifierJoueurs(partie, TypeAction.JOUEUR_PASSE_TOUR, new JoueurNotificationDTO(joueur.getPseudo()));
-        prochainJoueur(partie);
+        if ( mancheCourante.getCoupEntities().stream().filter(coup -> coup instanceof PasseEntity).count() == partie.getNbJoueurs() - 1){
+            JoueurEntity challenger = joueurCourant(partie);
+            mancheCourante.setJoueurEntity(challenger);
+            partie.setJoueurCourant(challenger);
+            this.mancheRepository.save(mancheCourante);
+            this.partieRepository.save(partie);
+            notifierJoueurs(partie, TypeAction.FIN_ENCHERE, new JoueurNotificationDTO(challenger.getPseudo()));
+        }
+        else {
+            prochainJoueur(partie);
+        }
 
     }
 
