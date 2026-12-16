@@ -8,4 +8,12 @@ public class RevelationNotificationDTO {
         this.pseudo=pseudo;
         this.tuileId=tuile;
     }
+
+    public String getPseudo() {
+        return pseudo;
+    }
+
+    public Integer getTuileId() {
+        return tuileId;
+    }
 }

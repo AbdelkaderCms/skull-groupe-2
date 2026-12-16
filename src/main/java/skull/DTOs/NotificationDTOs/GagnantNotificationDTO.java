@@ -8,4 +8,12 @@ public class GagnantNotificationDTO {
         this.pseudo=pseudo;
         this.pointGagne = pointGagne;
     }
+
+    public String getPseudo() {
+        return pseudo;
+    }
+
+    public Integer getPointGagne() {
+        return pointGagne;
+    }
 }

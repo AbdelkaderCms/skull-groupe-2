@@ -10,4 +10,16 @@ public class MancheNotificationDTO {
         this.aGagne = aGagne;
         this.tuilePerduId = tuileId;
     }
+
+    public Boolean getaGagne() {
+        return aGagne;
+    }
+
+    public Integer getTuilePerduId() {
+        return tuilePerduId;
+    }
+
+    public String getPseudoChallenger() {
+        return pseudoChallenger;
+    }
 }
