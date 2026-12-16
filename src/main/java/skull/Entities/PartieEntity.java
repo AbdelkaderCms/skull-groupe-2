@@ -3,6 +3,7 @@ package skull.Entities;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -38,6 +39,7 @@ public class PartieEntity {
         this.nbJoueurs=nbJoueurs;
         this.nbIA=nbIA;
         this.date= LocalDateTime.now();
+        this.joueurs=new ArrayList<>();
     }
 
     public Long getId(){
