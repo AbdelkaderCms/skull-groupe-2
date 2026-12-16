@@ -236,6 +236,12 @@ public class GameService {
         //Partie pas encore commencée
         if (partie.getMancheEntities().isEmpty()) {
             partie.getJoueurs().removeIf(j -> j.getId().equals(membre.getId()));
+            if (partie.getJoueurs().size() == partie.getNbIA()){
+                this.partieRepository.delete(partie);
+            }
+            else {
+                this.partieRepository.save(partie);
+            }
             return;
         }
 
@@ -248,7 +254,10 @@ public class GameService {
                 }
             }
         }
-        this.evenementRepository.save(new EvenementEntity(membre, dernier));
+        EvenementEntity evenementEntity = new EvenementEntity(membre, dernier);
+        partie.ajoutEvenementEntity(evenementEntity);
+        this.evenementRepository.save(evenementEntity);
+        this.partieRepository.save(partie);
         //notifier que le joueur a quitter la partie
         notifierJoueurs(partie, TypeAction.JOUEUR_QUITTE, new JoueurNotificationDTO(membre.getPseudo()));
     }
@@ -488,7 +497,7 @@ public class GameService {
         partieRepository.save(partie);
         // Notifier le nouveau joueur courant
         notifierJoueurs(partie, TypeAction.PROCHAIN_JOUEUR, new JoueurNotificationDTO(prochainJoueur.getPseudo()));
-        if (prochainJoueur instanceof IAEntity || (prochainJoueur instanceof MembreEntity && evenementRepository.findByMembreEntity((MembreEntity) prochainJoueur).isPresent())){
+        if (prochainJoueur instanceof IAEntity || (prochainJoueur instanceof MembreEntity && partie.getEvenementEntities().stream().anyMatch(evenement -> evenement.getMembreEntity().getId().equals(prochainJoueur.getId())))){
             // A remplacer par la fonction pour faire jouer une IA
             tourIA();
         }
