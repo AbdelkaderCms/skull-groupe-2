@@ -89,7 +89,7 @@ public final class ApiGamePlayService implements GamePlayService {
             case "ENCHERIR" -> projection.enchere(pseudo(donnees, "pseudo"), obligatoire(donnees, "nbEnchere"));
             case "JOUEUR_PASSE_TOUR" -> projection.passe(pseudo(donnees, "pseudo"));
             case "FIN_ENCHERE" -> projection.finEnchere(pseudo(donnees, "pseudo"));
-            case "REVELATION" -> projection.revelation(donnees.path("pseudoProprietaire").asText(null),
+            case "REVELATION" -> projection.revelation(donnees.path("pseudoReveler").asText(null),
                     obligatoire(donnees, "tuileId"));
             case "MANCHE_TERMINEE" -> {
                 if (!donnees.path("aGagne").isBoolean()) throw new IllegalStateException("Résultat de manche absent.");
