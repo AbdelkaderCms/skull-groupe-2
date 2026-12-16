@@ -420,6 +420,7 @@ public class GameService {
     private void nouvelleManche(PartieEntity partie){
         MancheEntity nouvelleManche = new MancheEntity();
         partie.ajoutManche(nouvelleManche);
+        mancheRepository.save(nouvelleManche);
         partieRepository.save(partie);
         // Notifier le joueur qui doit jouer
         notifierJoueurs(partie, TypeAction.DEBUT_MANCHE, new JoueurNotificationDTO(partie.getJoueurCourant().getPseudo()));
