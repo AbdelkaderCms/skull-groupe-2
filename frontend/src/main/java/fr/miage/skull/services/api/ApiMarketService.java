@@ -6,7 +6,7 @@ import fr.miage.skull.services.MarketService;
 import java.util.List;
 
 /**
- * Lecture du catalogue via le backend ; les achats ne sont pas encore intégrés.
+ * Catalogue, achat et équipement via le backend.
  */
 public final class ApiMarketService implements MarketService {
     private final ApiClient client;
@@ -17,5 +17,19 @@ public final class ApiMarketService implements MarketService {
 
     public List<MarketSet> lister(String pseudo) throws Exception {
         return List.of(client.json.readValue(client.requete("/api/market", null, 200), MarketSet[].class));
+    }
+    @Override
+    public boolean autoriseModifications() {
+        return true;
+    }
+
+    @Override
+    public void acheter(String pseudo, int id) throws Exception {
+        client.requete("PATCH", "/api/market?aspectID=" + id, null, 200);
+    }
+
+    @Override
+    public void equiper(String pseudo, int id) throws Exception {
+        client.requete("PATCH", "/api/market/courant?aspectID=" + id, null, 200);
     }
 }

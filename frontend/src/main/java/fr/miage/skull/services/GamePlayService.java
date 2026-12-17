@@ -4,7 +4,7 @@ import fr.miage.skull.models.GameState;
 import fr.miage.skull.models.Tile;
 
 /**
- * Contrat local du jeu ; une future implémentation API devra faire autorité sur les actions.
+ * Contrat commun du plateau : simulation locale ou actions validées par le serveur.
  */
 public interface GamePlayService {
     // Instantané destiné à l’affichage.

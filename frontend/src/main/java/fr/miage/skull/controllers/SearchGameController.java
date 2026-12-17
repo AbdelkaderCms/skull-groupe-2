@@ -2,6 +2,8 @@ package fr.miage.skull.controllers;
 
 import fr.miage.skull.config.AppConfig;
 import fr.miage.skull.models.AvailableGame;
+import fr.miage.skull.services.api.ApiPartieSocket;
+import javafx.application.Platform;
 import fr.miage.skull.utils.Background;
 import fr.miage.skull.utils.NavigationManager;
 import javafx.fxml.FXML;
@@ -17,7 +19,7 @@ import java.util.Locale;
  */
 public class SearchGameController {
     @FXML
-    private TextField idPartie, hote;
+    private TextField idPartie, nomJoueur;
     @FXML
     private ComboBox<String> joueurs, ia;
     @FXML
@@ -36,7 +38,7 @@ public class SearchGameController {
         joueurs.setValue("Tous");
         ia.setValue("Tous");
         idPartie.textProperty().addListener((observable, ancien, valeur) -> afficher());
-        hote.textProperty().addListener((observable, ancien, valeur) -> afficher());
+        nomJoueur.textProperty().addListener((observable, ancien, valeur) -> afficher());
         joueurs.valueProperty().addListener((observable, ancien, valeur) -> afficher());
         ia.valueProperty().addListener((observable, ancien, valeur) -> afficher());
         recharger();
@@ -45,7 +47,7 @@ public class SearchGameController {
     @FXML
     private void reinitialiser() {
         idPartie.clear();
-        hote.clear();
+        nomJoueur.clear();
         joueurs.setValue("Tous");
         ia.setValue("Tous");
     }
@@ -54,11 +56,6 @@ public class SearchGameController {
     @FXML
     private void recharger() {
         if (occupe) return;
-        if (AppConfig.MODE_API) {
-            actualiser.setDisable(true);
-            statut.setText("Recherche en attente du contrat backend.");
-            return;
-        }
         occupe = true;
         actualiser.setDisable(true);
         statut.setText("Chargement…");
@@ -78,15 +75,16 @@ public class SearchGameController {
     }
 
     private void afficher() {
-        if (occupe || AppConfig.MODE_API) return;
+        if (occupe) return;
         resultats.getChildren().clear();
         String id = idPartie.getText().trim();
-        String nom = hote.getText().trim().toLowerCase(Locale.ROOT);
+        String nom = nomJoueur.getText().trim().toLowerCase(Locale.ROOT);
         int indice = 0;
         // Tous les filtres sont cumulables ; le nombre de joueurs désigne la capacité totale.
         for (AvailableGame partie : parties) {
             if (!Long.toString(partie.id()).contains(id)
-                    || !partie.hote().toLowerCase(Locale.ROOT).contains(nom)
+                    || (!nom.isEmpty() && partie.pseudosJoueurs().stream()
+                            .noneMatch(pseudo -> pseudo.toLowerCase(Locale.ROOT).contains(nom)))
                     || !correspond(joueurs.getValue(), partie.capacite())
                     || !correspond(ia.getValue(), partie.ia())) continue;
             resultats.add(carte(partie), indice % 2, indice / 2);
@@ -102,19 +100,15 @@ public class SearchGameController {
     private VBox carte(AvailableGame partie) {
         Label titre = new Label("Partie " + partie.id());
         titre.getStyleClass().add("history-id");
-        Label proprietaire = new Label("Hôte : " + partie.hote());
-        proprietaire.setWrapText(true);
-        Region espace = new Region();
-        HBox.setHgrow(espace, Priority.ALWAYS);
-        HBox entete = new HBox(8, titre, espace, proprietaire);
-        entete.setAlignment(Pos.CENTER_LEFT);
+        Label participants = new Label("Joueurs : " + String.join(", ", partie.pseudosJoueurs().stream().sorted().toList()));
+        participants.setWrapText(true);
         Button rejoindre = new Button("Rejoindre");
         rejoindre.getStyleClass().add("history-detail");
         rejoindre.setOnAction(evenement -> rejoindre(partie));
         HBox details = new HBox(14, information("JOUEURS", partie.rejoints() + " / " + partie.capacite()),
                 information("IA", Integer.toString(partie.ia())), rejoindre);
         details.setAlignment(Pos.CENTER_LEFT);
-        VBox carte = new VBox(12, entete, new Separator(), details);
+        VBox carte = new VBox(12, titre, participants, new Separator(), details);
         carte.getStyleClass().addAll("data-row", "history-card");
         carte.setMaxWidth(Double.MAX_VALUE);
         return carte;
@@ -138,16 +132,41 @@ public class SearchGameController {
         actualiser.setDisable(true);
         resultats.setDisable(true);
         statut.setText("Connexion à la partie…");
+        if (AppConfig.MODE_API) {
+            // Le dernier joueur doit déjà écouter les notifications avant d'envoyer sa demande.
+            ApiPartieSocket connexion = new ApiPartieSocket(AppConfig.HTTP, partie.id());
+            connexion.connecter().whenComplete((resultat, erreur) -> Platform.runLater(() -> {
+                if (statut.getScene() == null || !pseudo.equals(AppConfig.pseudo())) {
+                    connexion.close();
+                    return;
+                }
+                // Si le WebSocket échoue, l'accès REST à la salle reste possible.
+                rejoindreServeur(partie, pseudo, erreur == null ? connexion : null);
+                if (erreur != null) connexion.close();
+            }));
+        } else rejoindreServeur(partie, pseudo, null);
+    }
+
+    private void rejoindreServeur(AvailableGame partie, String pseudo, ApiPartieSocket connexion) {
         Background.executer(() -> AppConfig.PARTIE.rejoindre(partie.id(), pseudo), rejoints -> {
             if (statut.getScene() == null || !pseudo.equals(AppConfig.pseudo())) {
+                if (connexion != null) connexion.close();
                 try {
-                    AppConfig.PARTIE.quitter(rejoints.id(), pseudo);
+                    if (!AppConfig.MODE_API) AppConfig.PARTIE.quitter(rejoints.id(), pseudo);
                 } catch (Exception ignore) { /* Mock uniquement. */ }
                 return;
             }
-            WaitingRoomController.selectionner(rejoints);
-            NavigationManager.aller("waiting-room");
+            WaitingRoomController.selectionner(rejoints, connexion);
+            try {
+                NavigationManager.aller("waiting-room");
+            } catch (RuntimeException erreur) {
+                if (connexion != null) connexion.close();
+                terminer();
+                resultats.setDisable(false);
+                statut.setText("Salle inaccessible : " + erreur.getMessage());
+            }
         }, erreur -> {
+            if (connexion != null) connexion.close();
             terminer();
             resultats.setDisable(false);
             statut.setText("Connexion impossible : " + erreur.getMessage());
