@@ -11,15 +11,17 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
 
-import Controllers.MarketController;
-import Exceptions.ConflictException;
-import Exceptions.NotFoundException;
-import Exceptions.UnauthorizedException;
-import Mappers.SetMarketPlaceMapper;
-import Services.MarketService;
+import skull.Controllers.MarketController;
+import skull.Exceptions.ConflictException;
+import skull.Exceptions.NotFoundException;
+import skull.Exceptions.UnauthorizedException;
+import skull.Mappers.SetMarketPlaceMapper;
+import skull.Services.MarketService;
 
-// Pas de MockMvc : 2 @PatchMapping identiques dans MarketController → Ambiguous mapping
+// Test unitaire : achat d'aspect via MarketController (appel direct)
 @ExtendWith(MockitoExtension.class)
 class AcheterAspectTest {
 
@@ -33,44 +35,48 @@ class AcheterAspectTest {
         controller = new MarketController(service, new SetMarketPlaceMapper());
     }
 
-    //  achat réussi → 200
+    // Cas OK → 200
     @Test
     void acheterAspect_niveau1_renvoie200() {
+        UserDetails moussa = User.withUsername("moussa").password("x").roles("MEMBRE").build();
         doNothing().when(service).acheterAspect(3, "moussa");
 
-        ResponseEntity<Void> reponse = controller.acheterAspect(3, "moussa");
+        ResponseEntity<Void> reponse = controller.acheterAspect(moussa, 3);
 
         assertEquals(HttpStatus.OK, reponse.getStatusCode());
         verify(service).acheterAspect(3, "moussa");
     }
 
-    // Pseudo inconnu → UnauthorizedException (401 côté API)
+    // Joueur inexistant → UnauthorizedException (401 côté API)
     @Test
     void acheterAspect_joueurInconnu_leveUnauthorized() {
+        UserDetails inconnu = User.withUsername("inconnu").password("x").roles("MEMBRE").build();
         doThrow(new UnauthorizedException("Joueur inexistant"))
                 .when(service).acheterAspect(3, "inconnu");
 
         assertThrows(UnauthorizedException.class,
-                () -> controller.acheterAspect(3, "inconnu"));
+                () -> controller.acheterAspect(inconnu, 3));
     }
 
     // Aspect inexistant → NotFoundException (404)
     @Test
     void acheterAspect_aspectInexistant_leveNotFound() {
+        UserDetails moussa = User.withUsername("moussa").password("x").roles("MEMBRE").build();
         doThrow(new NotFoundException("Set inexistant"))
                 .when(service).acheterAspect(99, "moussa");
 
         assertThrows(NotFoundException.class,
-                () -> controller.acheterAspect(99, "moussa"));
+                () -> controller.acheterAspect(moussa, 99));
     }
 
-    // Déjà possédé ou solde insuffisant → ConflictException (409)
+    // Déjà possédé → ConflictException (409)
     @Test
     void acheterAspect_dejaPossede_leveConflict() {
+        UserDetails moussa = User.withUsername("moussa").password("x").roles("MEMBRE").build();
         doThrow(new ConflictException("Achat impossible:set déjà possédé"))
                 .when(service).acheterAspect(3, "moussa");
 
         assertThrows(ConflictException.class,
-                () -> controller.acheterAspect(3, "moussa"));
+                () -> controller.acheterAspect(moussa, 3));
     }
 }
