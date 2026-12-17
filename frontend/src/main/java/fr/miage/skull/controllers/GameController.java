@@ -234,12 +234,13 @@ public class GameController {
                     face.getStyleClass().add("game-result-tile");
                     actions.getChildren().add(face);
                 }
-                actions.getChildren().add(bouton("Retour au menu", this::sortir));
+                actions.getChildren().add(bouton("Retour au menu", this::quitter));
             }
         }
         actions.setVisible(!actions.getChildren().isEmpty());
         actions.setManaged(actions.isVisible());
-        actions.setDisable(commandeBloquee() && etat.phase() != GamePhase.TERMINE);
+        // Attendre la réponse REST du dernier coup avant de relire le profil au menu.
+        actions.setDisable(etat.phase() == GamePhase.TERMINE ? requeteEnCours : commandeBloquee());
         if (serviceApi == null && !monTour && etat.phase() != GamePhase.RESULTAT_MANCHE && etat.phase() != GamePhase.TERMINE)
             temporisation.playFromStart();
     }
@@ -314,7 +315,8 @@ public class GameController {
                     serviceApi != null && pseudosIA.contains(joueur.pseudo()) ? " (IA)" : ""));
             nom.setMaxWidth(145);
             nom.setWrapText(true);
-            Label statistiques = new Label(joueur.tuilesRestantes() + " tuiles · " + joueur.defisReussis() + "/2 défis");
+            String tuiles = joueur.tuilesRestantes() == 0 ? "Éliminé" : joueur.tuilesRestantes() + " tuiles";
+            Label statistiques = new Label(tuiles + " · " + joueur.defisReussis() + "/2 défis");
             VBox placeJoueur = new VBox(3, nom, statistiques);
             placeJoueur.setAlignment(Pos.CENTER);
             placeJoueur.getStyleClass().add("game-seat");

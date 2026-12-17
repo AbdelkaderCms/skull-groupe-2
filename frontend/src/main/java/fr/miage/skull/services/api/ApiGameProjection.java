@@ -57,13 +57,18 @@ public final class ApiGameProjection {
         if (!condition) throw new IllegalStateException(erreur);
     }
 
+    // Seul le serveur choisit le joueur suivant. Un tour attribué à un éliminé est incohérent.
+    private void verifierJoueurActif(String pseudo) {
+        verifier(joueur(pseudo).restantes > 0, "Tour attribué à un joueur éliminé : " + pseudo);
+    }
+
     public static Tile type(int idTuile) {
         if (idTuile < 0 || idTuile > 3) throw new IllegalArgumentException("Identifiant de tuile invalide.");
         return idTuile == 0 ? Tile.CRANE : Tile.FLEUR;
     }
 
     public synchronized void debutManche(String pseudo) {
-        joueur(pseudo);
+        verifierJoueurActif(pseudo);
         verifier(manche == 0 || phase == GamePhase.RESULTAT_MANCHE, "Début de manche inattendu.");
         manche++;
         tour = pseudo;
@@ -83,7 +88,7 @@ public final class ApiGameProjection {
     }
 
     public synchronized void prochainJoueur(String pseudo) {
-        joueur(pseudo);
+        verifierJoueurActif(pseudo);
         verifier(manche > 0 && phase != GamePhase.TERMINE && phase != GamePhase.RESULTAT_MANCHE,
                 "Changement de joueur hors manche.");
         tour = pseudo;
@@ -99,6 +104,8 @@ public final class ApiGameProjection {
         // Pour un adversaire, l'identifiant reçu n'est ni enregistré ni affiché.
         participant.posees++;
         tour = "";
+        // Le résultat de la manche précédente reste visible jusqu'à la première pose seulement.
+        if (phase == GamePhase.PREMIERE_TUILE) message = "Première pose obligatoire";
         if (joueurs.values().stream().allMatch(j -> j.restantes == 0 || j.posees > 0)) {
             phase = GamePhase.POSE;
             message = "Pose ou première enchère";
