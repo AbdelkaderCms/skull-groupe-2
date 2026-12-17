@@ -1,12 +1,8 @@
-import Exceptions.ConflictException;
-import Exceptions.ForbiddenException;
-import Exceptions.InvalidPayloadException;
-import Exceptions.NotFoundException;
-import Exceptions.UnauthorizedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import skull.Exceptions.*;
 
 import java.time.Instant;
 
