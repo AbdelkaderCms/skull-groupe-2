@@ -5,6 +5,8 @@ import skull.DTOs.NotificationDTOs.*;
 import skull.DTOs.TypeAction;
 import skull.Entities.*;
 import skull.Exceptions.*;
+import skull.Models.DecisionIA;
+import skull.Models.EtatIA;
 import skull.Models.EtatMancheData;
 import skull.Models.RevelationData;
 import skull.Repositories.*;
@@ -12,6 +14,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 @Service
 public class GameService {
@@ -27,10 +30,11 @@ public class GameService {
     private final SetRepository setRepository;
     private final RevelationRepository revelationRepository;
     private final NotificationService notificationService;
+    private final IAService iaService;
     private final Random random = new Random();
     public GameService(JoueurRepository joueurRepository, PartieRepository partieRepository, MembreRepository membreRepository, MancheRepository mancheRepository,
                        EnchereRepository enchereRepository, EvenementRepository evenementRepository, SetRepository setRepository,
-                       RevelationRepository revelationRepository, TuileRepository tuileRepository, NotificationService notificationService) {
+                       RevelationRepository revelationRepository, TuileRepository tuileRepository, NotificationService notificationService, IAService iaService) {
         this.joueurRepository = joueurRepository;
         this.partieRepository = partieRepository;
         this.membreRepository = membreRepository;
@@ -41,6 +45,7 @@ public class GameService {
         this.setRepository = setRepository;
         this.revelationRepository = revelationRepository;
         this.notificationService = notificationService;
+        this.iaService = iaService;
     }
 
 
@@ -58,6 +63,13 @@ public class GameService {
         }
         partieEntity.ajoutJoueur(this.joueurRepository.getJoueurEntitiesByPseudo(pseudo));
         this.partieRepository.save(partieEntity);
+        if (partieEntity.getJoueurs().size() == partieEntity.getNbJoueurs()) {
+            //notifier aux joueurs debut de partie
+            partieEntity.setJoueurCourant(partieEntity.getJoueurs().getFirst());
+            this.partieRepository.save(partieEntity);
+            notifierJoueurs(partieEntity, TypeAction.DEBUT_PARTIE, new JoueurNotificationDTO(partieEntity.getJoueurCourant().getPseudo()));
+            nouvelleManche(partieEntity);
+        }
         return partieEntity;
     }
 
@@ -112,7 +124,7 @@ public class GameService {
         if (enchere.getValeur() == null || enchere.getJoueurEntity().getId() == null) {
             throw new InvalidPayloadException("Champs invalides ou manquants");
         }
-        JoueurEntity membre = trouverMembre(pseudo);
+        JoueurEntity membre = trouverJoueur(pseudo);
         PartieEntity partie = this.partieRepository.findById(partieId)
                 .orElseThrow(() -> new NotFoundException("Partie ou manche introuvable"));
         MancheEntity manche = getLastManche(partie);
@@ -242,6 +254,13 @@ public class GameService {
             throw new UnauthorizedException("Joueur inexistant");
         }
         return this.membreRepository.findByPseudo(pseudo).get();
+    }
+
+    private JoueurEntity trouverJoueur(String pseudo) throws UnauthorizedException {
+        if (!this.joueurRepository.existsByPseudo(pseudo)) {
+            throw new UnauthorizedException("Joueur inexistant");
+        }
+        return this.joueurRepository.findByPseudo(pseudo).get();
     }
 
     private EnchereEntity derniereEnchere(MancheEntity manche) {
@@ -398,7 +417,8 @@ public class GameService {
                 .count();
     }
 
-    private void finManche(PartieEntity partie){
+    @Transactional
+    void finManche(PartieEntity partie){
         JoueurEntity gagnant = getGagnant(partie);
         if (gagnant == null) {
             nouvelleManche(partie);
@@ -407,12 +427,19 @@ public class GameService {
         }
     }
 
-    private void nouvelleManche(PartieEntity partie){
+    @Transactional
+    void nouvelleManche(PartieEntity partie){
         MancheEntity nouvelleManche = new MancheEntity();
         partie.ajoutManche(nouvelleManche);
         partieRepository.save(partie);
         // Notifier le joueur qui doit jouer
         notifierJoueurs(partie, TypeAction.DEBUT_MANCHE, new JoueurNotificationDTO(partie.getJoueurCourant().getPseudo()));
+
+        if (partie.getJoueurCourant() instanceof IAEntity || (partie.getJoueurCourant() instanceof MembreEntity && evenementRepository.findByMembreEntity((MembreEntity) partie.getJoueurCourant()).isPresent())){
+            // A remplacer par la fonction pour faire jouer une IA
+            tourIA(partie);
+        }
+
     }
 
     public JoueurEntity getGagnant(PartieEntity partie) {
@@ -448,6 +475,7 @@ public class GameService {
         notifierJoueurs(partie, TypeAction.PARTIE_TERMINEE, new JoueurNotificationDTO(joueur.getPseudo()));
     }
 
+    @Transactional
     public void prochainJoueur(PartieEntity partie){
         JoueurEntity prochainJoueur = joueurCourant(partie);
         partie.setJoueurCourant(prochainJoueur);
@@ -456,10 +484,46 @@ public class GameService {
         notifierJoueurs(partie, TypeAction.PROCHAIN_JOUEUR, new JoueurNotificationDTO(prochainJoueur.getPseudo()));
         if (prochainJoueur instanceof IAEntity || (prochainJoueur instanceof MembreEntity && evenementRepository.findByMembreEntity((MembreEntity) prochainJoueur).isPresent())){
             // A remplacer par la fonction pour faire jouer une IA
-            tourIA();
+            tourIA(partie);
         }
     }
-    public void tourIA(){}
+
+    @Transactional
+    public void tourIA(PartieEntity partie){
+        MancheEntity manche = partie.getMancheEntities().getLast();
+        List<Integer> tuiles = Stream.of(0,1,2,3).filter(tuileId ->
+                manche.getCoupEntities().stream().noneMatch(coup -> coup instanceof PoseTuileEntity
+                        && ((PoseTuileEntity) coup).getTuileEntity().getId().equals(tuileId)
+                        && coup.getJoueurEntity().getPseudo().equals(partie.getJoueurCourant().getPseudo()))
+                && partie.getMancheEntities().stream()
+                        .noneMatch(m -> !m.getEstGagnee()
+                        && m.getJoueurEntity().getPseudo().equals(partie.getJoueurCourant().getPseudo())
+                        && m.getTuileEntity().getId().equals(tuileId))).toList();
+        long nbTuiles = manche.getCoupEntities().stream().filter(coup -> coup instanceof PoseTuileEntity).count();
+        EnchereEntity enchere = derniereEnchere(manche);
+        boolean aPoserCrane = manche.getCoupEntities().stream().anyMatch(coup -> coup instanceof PoseTuileEntity && ((PoseTuileEntity) coup).getTuileEntity().getId() == 0 && coup.getJoueurEntity().getPseudo().equals(partie.getJoueurCourant().getPseudo()));
+        EtatIA etat = new EtatIA(partie.getJoueurCourant().getPseudo(), derniereEnchere(manche) != null, tuiles, (int) nbTuiles, enchere.getValeur(), !aPoserCrane, manche.getJoueurEntity() != null, partie.getJoueurs().stream().filter(j -> tuileDuDessus(manche, j) != null).map(JoueurEntity::getPseudo).toList());
+        DecisionIA decisionIA = this.iaService.decider(etat);
+        switch (decisionIA.getAction()){
+            case POSER_TUILE -> {
+                poserUneTuile(decisionIA.getValeur(), partie.getJoueurCourant().getPseudo(), partie.getId());
+                break;
+            }
+            case ENCHERIR, SURENCHERIR -> {
+                encherir(partie.getId(), partie.getJoueurCourant().getPseudo(), new EnchereEntity(decisionIA.getValeur()));
+                break;
+            }
+            case SE_RETIRER -> {
+                passerSonTour(partie.getJoueurCourant().getPseudo(), partie.getId());
+                break;
+            }
+            case REVELATION -> {
+                revelerTuile(partie.getId(), partie.getJoueurCourant().getPseudo(), decisionIA.getPseudoAReveler());
+                break;
+            }
+        }
+
+    }
 
     // A remplacer par la notification par websocket
     public <T> void notifierJoueurs(PartieEntity partie, TypeAction typeAction, T donnees){
