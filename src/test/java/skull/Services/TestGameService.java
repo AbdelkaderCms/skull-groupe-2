@@ -1,14 +1,5 @@
-package Services;
+package skull.Services;
 
-import Entities.*;
-import Exceptions.ConflictException;
-import Exceptions.ForbiddenException;
-import Exceptions.InvalidPayloadException;
-import Exceptions.NotFoundException;
-import Exceptions.UnauthorizedException;
-import Models.EtatMancheData;
-import Models.RevelationData;
-import Repositories.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,11 +8,16 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import skull.Entities.*;
+import skull.Exceptions.*;
+import skull.Models.EtatMancheData;
+import skull.Models.RevelationData;
+import skull.Repositories.*;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -45,6 +41,10 @@ public class TestGameService {
     private SetRepository setRepository;
     @Mock
     private RevelationRepository revelationRepository;
+    @Mock
+    private TuileRepository tuileRepository;
+    @Mock
+    private NotificationService notificationService;
     @InjectMocks
     private GameService gameService;
 
@@ -65,23 +65,23 @@ public class TestGameService {
         MembreEntity membre = new MembreEntity();
         membre.setId(id);
         membre.setPseudo(pseudo);
+        membre.setSetEntity(set(id.intValue(), tuile(id.intValue() * 10, TypeTuile.FLEUR)));
         return membre;
     }
 
     private PartieEntity partie(Long id, int nbJoueurs, JoueurEntity... joueurs) {
         PartieEntity partie = new PartieEntity(nbJoueurs, 0);
         ReflectionTestUtils.setField(partie, "id", id);
-        ReflectionTestUtils.setField(partie, "joueurs", new HashSet<>(List.of(joueurs)));
-        ReflectionTestUtils.setField(partie, "mancheEntities", new HashSet<MancheEntity>());
+        ReflectionTestUtils.setField(partie, "joueurs", new ArrayList<>(List.of(joueurs)));
+        ReflectionTestUtils.setField(partie, "mancheEntities", new ArrayList<MancheEntity>());
         return partie;
     }
 
-    private MancheEntity manche(Integer id, PartieEntity partie) {
+    private MancheEntity manche(PartieEntity partie) {
         MancheEntity manche = new MancheEntity();
-        manche.setId(id);
-        manche.setEstEnCours(true);
-        ReflectionTestUtils.setField(manche, "coupEntities", new HashSet<CoupEntity>());
-        partie.getMancheEntities().add(manche);
+        manche.setId(5);
+        ReflectionTestUtils.setField(manche, "coupEntities", new ArrayList<CoupEntity>());
+        partie.ajoutManche(manche);
         return manche;
     }
 
@@ -99,47 +99,44 @@ public class TestGameService {
         return set;
     }
 
-    private PoseTuileEntity pose(MancheEntity manche, MembreEntity membre, TuileEntity tuile) {
-        PoseTuileEntity pose = new PoseTuileEntity();
+    private PoseTuileEntity pose(MancheEntity manche, JoueurEntity joueur, TuileEntity tuile) {
+        PoseTuileEntity pose = new PoseTuileEntity(joueur, tuile);
         pose.setId(idCoup++);
-        pose.setMembreEntity(membre);
-        pose.setTuileEntity(tuile);
         manche.getCoupEntities().add(pose);
         return pose;
     }
 
-    private void passe(MancheEntity manche, MembreEntity membre) {
-        PasseEntity passe = new PasseEntity();
+    private void passe(MancheEntity manche, JoueurEntity joueur) {
+        PasseEntity passe = new PasseEntity(joueur);
         passe.setId(idCoup++);
-        passe.setMembreEntity(membre);
         manche.getCoupEntities().add(passe);
     }
 
-    private void revele(MancheEntity manche, MembreEntity challenger, PoseTuileEntity pose) {
-        RevelationEntity revelation = new RevelationEntity(challenger, pose.getTuileEntity(), pose.getMembreEntity());
-        revelation.setId(idCoup++);
-        manche.getCoupEntities().add(revelation);
-    }
-
-    private EnchereEntity enchere(MancheEntity manche, MembreEntity membre, int valeur) {
+    private EnchereEntity enchere(MancheEntity manche, JoueurEntity joueur, int valeur) {
         EnchereEntity enchere = new EnchereEntity(valeur);
         enchere.setId(idCoup++);
-        enchere.setMembreEntity(membre);
+        enchere.setJoueurEntity(joueur);
         manche.getCoupEntities().add(enchere);
         return enchere;
+    }
+
+    private void revele(MancheEntity manche, JoueurEntity challenger, PoseTuileEntity pose) {
+        RevelationEntity revelation = new RevelationEntity(challenger, pose.getTuileEntity(), pose.getJoueurEntity());
+        revelation.setId(idCoup++);
+        manche.getCoupEntities().add(revelation);
     }
 
     private EnchereEntity nouvelleEnchere(Long joueurId, Integer valeur) {
         EnchereEntity enchere = new EnchereEntity(valeur);
         MembreEntity membre = new MembreEntity();
         membre.setId(joueurId);
-        enchere.setMembreEntity(membre);
+        enchere.setJoueurEntity(membre);
         return enchere;
     }
 
     private void connecte(MembreEntity membre) {
         when(membreRepository.existsByPseudo(membre.getPseudo())).thenReturn(true);
-        when(membreRepository.findByPseudo(membre.getPseudo())).thenReturn(membre);
+        when(membreRepository.findByPseudo(membre.getPseudo())).thenReturn(Optional.of(membre));
     }
 
     private void existe(PartieEntity partie) {
@@ -147,18 +144,25 @@ public class TestGameService {
     }
 
     private MancheEntity mancheAvecTroisTuilesPosees(PartieEntity partie) {
-        MancheEntity manche = manche(5, partie);
+        MancheEntity manche = manche(partie);
         pose(manche, jean, tuile(10, TypeTuile.FLEUR));
         pose(manche, bob, tuile(20, TypeTuile.FLEUR));
         pose(manche, lea, tuile(30, TypeTuile.FLEUR));
-        manche.setJoueurCourant(jean);
+        partie.setJoueurCourant(jean);
+        return manche;
+    }
+
+    private MancheEntity mancheEnResolution(PartieEntity partie) {
+        MancheEntity manche = manche(partie);
+        partie.setJoueurCourant(jean);
+        manche.setJoueurEntity(jean);
         return manche;
     }
 
     @Test
     public void testRejoindrePartieOK() {
         PartieEntity partie = partie(1L, 3, jean);
-        SetEntity setCourant = set(2);
+        SetEntity setCourant = set(9);
         bob.setSetCourant(setCourant);
         connecte(bob);
         existe(partie);
@@ -167,19 +171,22 @@ public class TestGameService {
 
         assertTrue(partie.getJoueurs().contains(bob));
         assertEquals(setCourant, bob.getSetEntity());
+        assertTrue(partie.getMancheEntities().isEmpty());
         verify(partieRepository).save(partie);
     }
 
     @Test
-    public void testRejoindrePartieDernierePlaceLibre() {
+    public void testRejoindrePartieDernierePlaceLanceLaPartie() {
         PartieEntity partie = partie(1L, 3, jean, bob);
-        lea.setSetCourant(set(2));
+        lea.setSetCourant(set(9));
         connecte(lea);
         existe(partie);
 
         gameService.rejoindrePartie(1L, "lea");
 
         assertEquals(3, partie.getJoueurs().size());
+        assertEquals(jean, partie.getJoueurCourant());
+        assertEquals(1, partie.getMancheEntities().size());
     }
 
     @Test
@@ -222,7 +229,7 @@ public class TestGameService {
     @Test
     public void testRejoindrePartieEnCours() {
         PartieEntity partie = partie(1L, 3, jean);
-        manche(5, partie);
+        manche(partie);
         connecte(bob);
         existe(partie);
 
@@ -252,7 +259,7 @@ public class TestGameService {
         mancheAvecTroisTuilesPosees(partie);
         existe(partie);
 
-        assertNull(gameService.consulterEnchereCourante(1L, 5));
+        assertNull(gameService.consulterEnchereCourante(1L));
     }
 
     @Test
@@ -263,17 +270,24 @@ public class TestGameService {
         EnchereEntity derniere = enchere(manche, bob, 2);
         existe(partie);
 
-        assertSame(derniere, gameService.consulterEnchereCourante(1L, 5));
+        assertSame(derniere, gameService.consulterEnchereCourante(1L));
     }
 
     @Test
-    public void testConsulterEnchereCouranteMancheIntrouvable() {
+    public void testConsulterEnchereCourantePartieNonCommencee() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
         existe(partie);
 
         NotFoundException exception = assertThrows(NotFoundException.class,
-                () -> gameService.consulterEnchereCourante(1L, 99));
+                () -> gameService.consulterEnchereCourante(1L));
         assertEquals("Manche introuvable", exception.getMessage());
+    }
+
+    @Test
+    public void testConsulterEnchereCourantePartieInexistante() {
+        when(partieRepository.findById(9L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> gameService.consulterEnchereCourante(9L));
     }
 
     @Test
@@ -284,10 +298,10 @@ public class TestGameService {
         existe(partie);
         EnchereEntity enchere = nouvelleEnchere(1L, 1);
 
-        EtatMancheData etat = gameService.encherir(1L, 5, "jean", enchere);
+        EtatMancheData etat = gameService.encherir(1L, "jean", enchere);
 
-        assertSame(jean, etat.getEnchere().getMembreEntity());
-        assertEquals(bob, manche.getJoueurCourant());
+        assertSame(jean, etat.getEnchere().getJoueurEntity());
+        assertEquals(bob, partie.getJoueurCourant());
         assertNull(manche.getJoueurEntity());
         assertTrue(manche.getCoupEntities().contains(enchere));
         verify(enchereRepository).save(enchere);
@@ -301,10 +315,10 @@ public class TestGameService {
         connecte(jean);
         existe(partie);
 
-        gameService.encherir(1L, 5, "jean", nouvelleEnchere(1L, 3));
+        gameService.encherir(1L, "jean", nouvelleEnchere(1L, 3));
 
         assertEquals(jean, manche.getJoueurEntity());
-        assertEquals(jean, manche.getJoueurCourant());
+        assertEquals(jean, partie.getJoueurCourant());
     }
 
     @Test
@@ -315,7 +329,7 @@ public class TestGameService {
         existe(partie);
 
         ConflictException exception = assertThrows(ConflictException.class,
-                () -> gameService.encherir(1L, 5, "jean", nouvelleEnchere(1L, 4)));
+                () -> gameService.encherir(1L, "jean", nouvelleEnchere(1L, 4)));
         assertEquals("Enchère impossible", exception.getMessage());
     }
 
@@ -327,7 +341,7 @@ public class TestGameService {
         connecte(jean);
         existe(partie);
 
-        assertThrows(ConflictException.class, () -> gameService.encherir(1L, 5, "jean", nouvelleEnchere(1L, 2)));
+        assertThrows(ConflictException.class, () -> gameService.encherir(1L, "jean", nouvelleEnchere(1L, 2)));
     }
 
     @Test
@@ -338,7 +352,7 @@ public class TestGameService {
         connecte(jean);
         existe(partie);
 
-        EtatMancheData etat = gameService.encherir(1L, 5, "jean", nouvelleEnchere(1L, 2));
+        EtatMancheData etat = gameService.encherir(1L, "jean", nouvelleEnchere(1L, 2));
 
         assertEquals(2, etat.getEnchere().getValeur());
     }
@@ -351,9 +365,9 @@ public class TestGameService {
         connecte(jean);
         existe(partie);
 
-        gameService.encherir(1L, 5, "jean", nouvelleEnchere(1L, 1));
+        gameService.encherir(1L, "jean", nouvelleEnchere(1L, 1));
 
-        assertEquals(lea, manche.getJoueurCourant());
+        assertEquals(lea, partie.getJoueurCourant());
     }
 
     @Test
@@ -363,7 +377,7 @@ public class TestGameService {
         connecte(bob);
         existe(partie);
 
-        assertThrows(ConflictException.class, () -> gameService.encherir(1L, 5, "bob", nouvelleEnchere(2L, 1)));
+        assertThrows(ConflictException.class, () -> gameService.encherir(1L, "bob", nouvelleEnchere(2L, 1)));
         verify(enchereRepository, never()).save(any(EnchereEntity.class));
     }
 
@@ -374,29 +388,28 @@ public class TestGameService {
         connecte(jean);
         existe(partie);
 
-        assertThrows(ConflictException.class, () -> gameService.encherir(1L, 5, "jean", nouvelleEnchere(2L, 1)));
+        assertThrows(ConflictException.class, () -> gameService.encherir(1L, "jean", nouvelleEnchere(2L, 1)));
     }
 
     @Test
-    public void testEncherirJoueurRetire() {
+    public void testEncherirJoueurQuiAPasse() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
         MancheEntity manche = mancheAvecTroisTuilesPosees(partie);
         passe(manche, jean);
         connecte(jean);
         existe(partie);
 
-        assertThrows(ConflictException.class, () -> gameService.encherir(1L, 5, "jean", nouvelleEnchere(1L, 1)));
+        assertThrows(ConflictException.class, () -> gameService.encherir(1L, "jean", nouvelleEnchere(1L, 1)));
     }
 
     @Test
     public void testEncherirJoueurHorsPartie() {
         PartieEntity partie = partie(1L, 3, bob, lea);
-        MancheEntity manche = mancheAvecTroisTuilesPosees(partie);
-        manche.setJoueurCourant(jean);
+        mancheAvecTroisTuilesPosees(partie);
         connecte(jean);
         existe(partie);
 
-        assertThrows(ConflictException.class, () -> gameService.encherir(1L, 5, "jean", nouvelleEnchere(1L, 1)));
+        assertThrows(ConflictException.class, () -> gameService.encherir(1L, "jean", nouvelleEnchere(1L, 1)));
     }
 
     @Test
@@ -407,85 +420,106 @@ public class TestGameService {
         connecte(jean);
         existe(partie);
 
-        assertThrows(ConflictException.class, () -> gameService.encherir(1L, 5, "jean", nouvelleEnchere(1L, 1)));
+        assertThrows(ConflictException.class, () -> gameService.encherir(1L, "jean", nouvelleEnchere(1L, 1)));
     }
 
     @Test
     public void testEncherirValeurManquante() {
-        assertThrows(InvalidPayloadException.class, () -> gameService.encherir(1L, 5, "jean", nouvelleEnchere(1L, null)));
+        assertThrows(InvalidPayloadException.class, () -> gameService.encherir(1L, "jean", nouvelleEnchere(1L, null)));
     }
 
     @Test
-    public void testEncherirMancheIntrouvable() {
+    public void testEncherirPartieNonCommencee() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
         connecte(jean);
         existe(partie);
 
-        NotFoundException exception = assertThrows(NotFoundException.class,
-                () -> gameService.encherir(1L, 99, "jean", nouvelleEnchere(1L, 1)));
-        assertEquals("Partie ou manche introuvable", exception.getMessage());
+        assertThrows(NotFoundException.class, () -> gameService.encherir(1L, "jean", nouvelleEnchere(1L, 1)));
     }
 
     @Test
     public void testEncherirJoueurInconnu() {
         when(membreRepository.existsByPseudo("inconnu")).thenReturn(false);
 
-        assertThrows(UnauthorizedException.class, () -> gameService.encherir(1L, 5, "inconnu", nouvelleEnchere(1L, 1)));
+        assertThrows(UnauthorizedException.class, () -> gameService.encherir(1L, "inconnu", nouvelleEnchere(1L, 1)));
     }
 
     @Test
     public void testRevelerTuileCommenceParLaPileDuChallenger() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
-        MancheEntity manche = manche(5, partie);
+        MancheEntity manche = mancheEnResolution(partie);
         pose(manche, bob, tuile(20, TypeTuile.FLEUR));
         PoseTuileEntity poseJean = pose(manche, jean, tuile(10, TypeTuile.FLEUR));
         enchere(manche, jean, 2);
-        manche.setJoueurEntity(jean);
-        connecte(jean);
         existe(partie);
 
-        RevelationData revelation = gameService.revelerTuile(1L, 5, "jean", 1L);
+        RevelationData revelation = gameService.revelerTuile(1L, "jean", "jean");
 
         assertSame(poseJean.getTuileEntity(), revelation.getRevelation().getTuileEntity());
         assertEquals(jean, revelation.getRevelation().getJoueurEntity());
-        assertEquals(jean, revelation.getRevelation().getMembreEntity());
-        assertTrue(manche.getCoupEntities().contains(revelation.getRevelation()));
-        verify(revelationRepository).save(revelation.getRevelation());
+        assertEquals(jean, revelation.getRevelation().getJoueurEntityReveler());
         assertEquals("EN_COURS", revelation.getStatut());
         assertEquals(1, revelation.getFleursRevelees());
         assertEquals(2, revelation.getObjectif());
+        assertTrue(manche.getCoupEntities().contains(revelation.getRevelation()));
+        verify(revelationRepository).save(revelation.getRevelation());
     }
 
     @Test
-    public void testRevelerTuilePasseAuxAutresApresSaPile() {
+    public void testRevelerTuileRetourneLaTuileDuDessus() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
-        MancheEntity manche = manche(5, partie);
-        PoseTuileEntity poseJean = pose(manche, jean, tuile(10, TypeTuile.FLEUR));
-        revele(manche, jean, poseJean);
-        PoseTuileEntity poseBob = pose(manche, bob, tuile(20, TypeTuile.FLEUR));
+        MancheEntity manche = mancheEnResolution(partie);
+        pose(manche, jean, tuile(10, TypeTuile.FLEUR));
+        PoseTuileEntity dessus = pose(manche, jean, tuile(11, TypeTuile.FLEUR));
         enchere(manche, jean, 3);
-        manche.setJoueurEntity(jean);
-        connecte(jean);
         existe(partie);
 
-        RevelationData revelation = gameService.revelerTuile(1L, 5, "jean", 1L);
+        RevelationData revelation = gameService.revelerTuile(1L, "jean", "jean");
+
+        assertSame(dessus.getTuileEntity(), revelation.getRevelation().getTuileEntity());
+    }
+
+    @Test
+    public void testRevelerTuileChezUnAutreAvantDAvoirViderSaPile() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        MancheEntity manche = mancheEnResolution(partie);
+        pose(manche, bob, tuile(20, TypeTuile.FLEUR));
+        pose(manche, jean, tuile(10, TypeTuile.FLEUR));
+        enchere(manche, jean, 2);
+        existe(partie);
+
+        ConflictException exception = assertThrows(ConflictException.class,
+                () -> gameService.revelerTuile(1L, "jean", "bob"));
+        assertEquals("Le challenger doit révéler toutes ces tuiles en premier", exception.getMessage());
+    }
+
+    @Test
+    public void testRevelerTuileChezUnAutreApresSaPile() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        MancheEntity manche = mancheEnResolution(partie);
+        PoseTuileEntity poseJean = pose(manche, jean, tuile(10, TypeTuile.FLEUR));
+        PoseTuileEntity poseBob = pose(manche, bob, tuile(20, TypeTuile.FLEUR));
+        enchere(manche, jean, 3);
+        revele(manche, jean, poseJean);
+        existe(partie);
+
+        RevelationData revelation = gameService.revelerTuile(1L, "jean", "bob");
 
         assertSame(poseBob.getTuileEntity(), revelation.getRevelation().getTuileEntity());
-        assertEquals(bob, revelation.getRevelation().getJoueurEntity());
+        assertEquals(bob, revelation.getRevelation().getJoueurEntityReveler());
         assertEquals(2, revelation.getFleursRevelees());
+        assertEquals("EN_COURS", revelation.getStatut());
     }
 
     @Test
     public void testRevelerTuileDefiReussi() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
-        MancheEntity manche = manche(5, partie);
+        MancheEntity manche = mancheEnResolution(partie);
         pose(manche, jean, tuile(10, TypeTuile.FLEUR));
         enchere(manche, jean, 1);
-        manche.setJoueurEntity(jean);
-        connecte(jean);
         existe(partie);
 
-        RevelationData revelation = gameService.revelerTuile(1L, 5, "jean", 1L);
+        RevelationData revelation = gameService.revelerTuile(1L, "jean", "jean");
 
         assertEquals("REUSSI", revelation.getStatut());
         assertFalse(manche.getEstEnCours());
@@ -496,83 +530,80 @@ public class TestGameService {
     @Test
     public void testRevelerTuileCraneDefiEchoue() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
-        TuileEntity tuilePerdue = tuile(11, TypeTuile.FLEUR);
-        jean.setSetEntity(set(1, tuilePerdue));
-        MancheEntity manche = manche(5, partie);
+        SetEntity setJean = set(1, tuile(11, TypeTuile.FLEUR), tuile(12, TypeTuile.FLEUR));
+        jean.setSetEntity(setJean);
+        MancheEntity manche = mancheEnResolution(partie);
         pose(manche, bob, tuile(30, TypeTuile.CRANE));
         enchere(manche, jean, 2);
-        manche.setJoueurEntity(jean);
-        connecte(jean);
         existe(partie);
 
-        RevelationData revelation = gameService.revelerTuile(1L, 5, "jean", 1L);
+        RevelationData revelation = gameService.revelerTuile(1L, "jean", "bob");
 
         assertEquals("ECHOUE", revelation.getStatut());
         assertFalse(manche.getEstEnCours());
         assertFalse(manche.getEstGagnee());
-        assertEquals(tuilePerdue, manche.getTuileEntity());
+        assertTrue(setJean.getTuileEntities().contains(manche.getTuileEntity()));
     }
 
     @Test
-    public void testRevelerTuilePlusDeTuile() {
+    public void testRevelerTuilePlusDeTuileChezCeJoueur() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
-        MancheEntity manche = manche(5, partie);
+        MancheEntity manche = mancheEnResolution(partie);
         enchere(manche, jean, 1);
-        manche.setJoueurEntity(jean);
-        connecte(jean);
         existe(partie);
 
         ConflictException exception = assertThrows(ConflictException.class,
-                () -> gameService.revelerTuile(1L, 5, "jean", 1L));
+                () -> gameService.revelerTuile(1L, "jean", "bob"));
         assertEquals("Le joueur n'a plus de tuile à révéler", exception.getMessage());
     }
 
     @Test
     public void testRevelerTuilePasChallenger() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
-        MancheEntity manche = manche(5, partie);
+        MancheEntity manche = mancheEnResolution(partie);
         pose(manche, bob, tuile(20, TypeTuile.FLEUR));
-        manche.setJoueurEntity(jean);
-        connecte(bob);
         existe(partie);
 
         ConflictException exception = assertThrows(ConflictException.class,
-                () -> gameService.revelerTuile(1L, 5, "bob", 2L));
+                () -> gameService.revelerTuile(1L, "bob", "bob"));
         assertEquals("Révélation impossible", exception.getMessage());
     }
 
     @Test
     public void testRevelerTuileSansDefi() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
-        MancheEntity manche = manche(5, partie);
+        MancheEntity manche = manche(partie);
         pose(manche, jean, tuile(10, TypeTuile.FLEUR));
-        connecte(jean);
         existe(partie);
 
-        assertThrows(ConflictException.class, () -> gameService.revelerTuile(1L, 5, "jean", 1L));
+        assertThrows(ConflictException.class, () -> gameService.revelerTuile(1L, "jean", "jean"));
     }
 
     @Test
-    public void testRevelerTuileJoueurIdDifferent() {
+    public void testRevelerTuileMancheTerminee() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
-        MancheEntity manche = manche(5, partie);
-        pose(manche, jean, tuile(10, TypeTuile.FLEUR));
-        manche.setJoueurEntity(jean);
-        connecte(jean);
+        MancheEntity manche = mancheEnResolution(partie);
+        manche.setEstEnCours(false);
         existe(partie);
 
-        assertThrows(ConflictException.class, () -> gameService.revelerTuile(1L, 5, "jean", 2L));
+        assertThrows(ConflictException.class, () -> gameService.revelerTuile(1L, "jean", "jean"));
     }
 
     @Test
-    public void testRevelerTuileMancheIntrouvable() {
+    public void testRevelerTuileJoueurViseHorsPartie() {
         PartieEntity partie = partie(1L, 3, jean, bob, lea);
-        connecte(jean);
+        mancheEnResolution(partie);
         existe(partie);
 
-        NotFoundException exception = assertThrows(NotFoundException.class,
-                () -> gameService.revelerTuile(1L, 99, "jean", 1L));
-        assertEquals("Partie ou manche introuvable", exception.getMessage());
+        assertThrows(NotFoundException.class, () -> gameService.revelerTuile(1L, "jean", "zoe"));
+    }
+
+    @Test
+    public void testRevelerTuilePartieNonCommencee() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        existe(partie);
+
+        assertThrows(NotFoundException.class, () -> gameService.revelerTuile(1L, "jean", "jean"));
     }
 
     @Test
@@ -583,7 +614,7 @@ public class TestGameService {
         connecte(lea);
         existe(partie);
 
-        gameService.quitterPartie(1L, 3L, "lea");
+        gameService.quitterPartie(1L, "lea");
 
         ArgumentCaptor<EvenementEntity> evenement = ArgumentCaptor.forClass(EvenementEntity.class);
         verify(evenementRepository).save(evenement.capture());
@@ -598,7 +629,7 @@ public class TestGameService {
         connecte(bob);
         existe(partie);
 
-        gameService.quitterPartie(1L, 2L, "bob");
+        gameService.quitterPartie(1L, "bob");
 
         assertFalse(partie.getJoueurs().contains(bob));
         verify(evenementRepository, never()).save(any(EvenementEntity.class));
@@ -612,20 +643,10 @@ public class TestGameService {
         connecte(bob);
         existe(partie);
 
-        gameService.quitterPartie(1L, 2L, "bob");
+        gameService.quitterPartie(1L, "bob");
 
+        assertTrue(partie.getJoueurs().contains(bob));
         verify(evenementRepository, never()).save(any(EvenementEntity.class));
-    }
-
-    @Test
-    public void testQuitterPartiePourUnAutreJoueur() {
-        PartieEntity partie = partie(1L, 3, jean, bob);
-        connecte(jean);
-        existe(partie);
-
-        ForbiddenException exception = assertThrows(ForbiddenException.class,
-                () -> gameService.quitterPartie(1L, 2L, "jean"));
-        assertEquals("Accès Interdit", exception.getMessage());
     }
 
     @Test
@@ -635,7 +656,7 @@ public class TestGameService {
         existe(partie);
 
         NotFoundException exception = assertThrows(NotFoundException.class,
-                () -> gameService.quitterPartie(1L, 3L, "lea"));
+                () -> gameService.quitterPartie(1L, "lea"));
         assertEquals("Joueur inexistant", exception.getMessage());
     }
 
@@ -644,13 +665,13 @@ public class TestGameService {
         connecte(jean);
         when(partieRepository.findById(9L)).thenReturn(Optional.empty());
 
-        assertThrows(NotFoundException.class, () -> gameService.quitterPartie(9L, 1L, "jean"));
+        assertThrows(NotFoundException.class, () -> gameService.quitterPartie(9L, "jean"));
     }
 
     @Test
     public void testQuitterPartieJoueurInconnu() {
         when(membreRepository.existsByPseudo("inconnu")).thenReturn(false);
 
-        assertThrows(UnauthorizedException.class, () -> gameService.quitterPartie(1L, 1L, "inconnu"));
+        assertThrows(UnauthorizedException.class, () -> gameService.quitterPartie(1L, "inconnu"));
     }
 }

@@ -1,4 +1,4 @@
-POST http://localhost:8080/membres
+POST http://localhost:8080/api/membres
 Content-Type: application/json
 
 {
@@ -6,6 +6,7 @@ Content-Type: application/json
   "mail": "joueur1@skull.fr",
   "mdp": "Motdepasse!1"
 }
+
 
 > {%
 client.test("Request executed successfully", function() {
@@ -15,17 +16,17 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/login
+POST http://localhost:8080/api/login
 Content-Type: application/json
 
 {
-  "mail": "joueur1@skull.fr",
+  "pseudo": "joueur1",
   "mdp": "Motdepasse!1"
 }
 
+
 > {%
-client.global.set("token1", response.body.token);
-client.global.set("id1", response.body.id);
+client.global.set("token1", response.body);
 client.test("Request executed successfully", function() {
   client.assert(response.status === 200, "Le joueur1 aurait dû pouvoir se connecter");
 });
@@ -33,7 +34,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/membres
+POST http://localhost:8080/api/membres
 Content-Type: application/json
 
 {
@@ -41,6 +42,7 @@ Content-Type: application/json
   "mail": "joueur2@skull.fr",
   "mdp": "Motdepasse!2"
 }
+
 
 > {%
 client.test("Request executed successfully", function() {
@@ -50,17 +52,17 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/login
+POST http://localhost:8080/api/login
 Content-Type: application/json
 
 {
-  "mail": "joueur2@skull.fr",
+  "pseudo": "joueur2",
   "mdp": "Motdepasse!2"
 }
 
+
 > {%
-client.global.set("token2", response.body.token);
-client.global.set("id2", response.body.id);
+client.global.set("token2", response.body);
 client.test("Request executed successfully", function() {
   client.assert(response.status === 200, "Le joueur2 aurait dû pouvoir se connecter");
 });
@@ -68,7 +70,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/membres
+POST http://localhost:8080/api/membres
 Content-Type: application/json
 
 {
@@ -76,6 +78,7 @@ Content-Type: application/json
   "mail": "joueur3@skull.fr",
   "mdp": "Motdepasse!3"
 }
+
 
 > {%
 client.test("Request executed successfully", function() {
@@ -85,17 +88,17 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/login
+POST http://localhost:8080/api/login
 Content-Type: application/json
 
 {
-  "mail": "joueur3@skull.fr",
+  "pseudo": "joueur3",
   "mdp": "Motdepasse!3"
 }
 
+
 > {%
-client.global.set("token3", response.body.token);
-client.global.set("id3", response.body.id);
+client.global.set("token3", response.body);
 client.test("Request executed successfully", function() {
   client.assert(response.status === 200, "Le joueur3 aurait dû pouvoir se connecter");
 });
@@ -103,7 +106,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/membres
+POST http://localhost:8080/api/membres
 Content-Type: application/json
 
 {
@@ -111,6 +114,7 @@ Content-Type: application/json
   "mail": "joueur4@skull.fr",
   "mdp": "Motdepasse!4"
 }
+
 
 > {%
 client.test("Request executed successfully", function() {
@@ -120,17 +124,17 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/login
+POST http://localhost:8080/api/login
 Content-Type: application/json
 
 {
-  "mail": "joueur4@skull.fr",
+  "pseudo": "joueur4",
   "mdp": "Motdepasse!4"
 }
 
+
 > {%
-client.global.set("token4", response.body.token);
-client.global.set("id4", response.body.id);
+client.global.set("token4", response.body);
 client.test("Request executed successfully", function() {
   client.assert(response.status === 200, "Le joueur4 aurait dû pouvoir se connecter");
 });
@@ -138,8 +142,8 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/game?pseudo=joueur1
-Authorization: Bearer {{token1}}
+POST http://localhost:8080/api/game
+Authorization: {{token1}}
 Content-Type: application/json
 
 {
@@ -157,8 +161,18 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/{{idPartie}}/joueur?pseudo=joueur2
-Authorization: Bearer {{token2}}
+PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 401 || response.status === 403, "Un joueur non connecté ne peut pas rejoindre une partie");
+});
+%}
+
+###
+
+PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+Authorization: {{token2}}
 
 > {%
 client.test("Request executed successfully", function() {
@@ -168,8 +182,8 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/{{idPartie}}/joueur?pseudo=joueur2
-Authorization: Bearer {{token2}}
+PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+Authorization: {{token2}}
 
 > {%
 client.test("Request executed successfully", function() {
@@ -179,84 +193,30 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/{{idPartie}}/joueur?pseudo=joueur3
-Authorization: Bearer {{token3}}
+GET http://localhost:8080/api/game/parties/{{idPartie}}/encheres/courante
+Authorization: {{token1}}
 
 > {%
 client.test("Request executed successfully", function() {
-  client.assert(response.status === 204, "Le joueur aurait dû pouvoir prendre la dernière place");
+  client.assert(response.status === 404, "La partie n'a pas encore commencé, il n'y a pas de manche");
 });
 %}
 
 ###
 
-PATCH http://localhost:8080/api/game/{{idPartie}}/joueur?pseudo=joueur4
-Authorization: Bearer {{token4}}
+PATCH http://localhost:8080/api/game/{{idPartie}}/quitter
+Authorization: {{token2}}
 
 > {%
 client.test("Request executed successfully", function() {
-  client.assert(response.status === 409, "La partie est complète");
+  client.assert(response.status === 204, "Le joueur aurait dû pouvoir quitter une partie non commencée");
 });
 %}
 
 ###
 
-PATCH http://localhost:8080/api/game/{{idPartie}}/joueur?pseudo=pseudoInexistant
-Authorization: Bearer {{token4}}
-
-> {%
-client.test("Request executed successfully", function() {
-  client.assert(response.status === 401, "Un joueur inexistant ne peut pas rejoindre une partie");
-});
-%}
-
-###
-
-PATCH http://localhost:8080/api/game/999999/joueur?pseudo=joueur4
-Authorization: Bearer {{token4}}
-
-> {%
-client.test("Request executed successfully", function() {
-  client.assert(response.status === 404, "La partie n'existe pas");
-});
-%}
-
-###
-
-PATCH http://localhost:8080/api/game/{{idPartie}}/joueur?pseudo=joueur4
-
-> {%
-client.test("Request executed successfully", function() {
-  client.assert(response.status === 403, "Un joueur sans token ne peut pas rejoindre une partie");
-});
-%}
-
-###
-
-PATCH http://localhost:8080/api/game/{{idPartie}}/joueurs/{{id2}}?pseudo=joueur1
-Authorization: Bearer {{token1}}
-
-> {%
-client.test("Request executed successfully", function() {
-  client.assert(response.status === 403, "Un joueur ne peut pas faire quitter la partie à un autre joueur");
-});
-%}
-
-###
-
-PATCH http://localhost:8080/api/game/{{idPartie}}/joueurs/{{id3}}?pseudo=joueur3
-Authorization: Bearer {{token3}}
-
-> {%
-client.test("Request executed successfully", function() {
-  client.assert(response.status === 204, "Le joueur aurait dû pouvoir quitter la partie non commencée");
-});
-%}
-
-###
-
-PATCH http://localhost:8080/api/game/{{idPartie}}/joueur?pseudo=joueur4
-Authorization: Bearer {{token4}}
+PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+Authorization: {{token2}}
 
 > {%
 client.test("Request executed successfully", function() {
@@ -266,19 +226,30 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/{{idPartie}}/joueurs/999999?pseudo=joueur1
-Authorization: Bearer {{token1}}
+PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+Authorization: {{token3}}
 
 > {%
 client.test("Request executed successfully", function() {
-  client.assert(response.status === 404, "Le joueur ne fait pas partie de la partie");
+  client.assert(response.status === 204, "Le joueur aurait dû pouvoir prendre la dernière place");
 });
 %}
 
 ###
 
-PATCH http://localhost:8080/api/game/999999/joueurs/{{id1}}?pseudo=joueur1
-Authorization: Bearer {{token1}}
+PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+Authorization: {{token4}}
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 409, "La partie a commencé, on ne peut plus la rejoindre");
+});
+%}
+
+###
+
+PATCH http://localhost:8080/api/game/parties/999999/joueur
+Authorization: {{token4}}
 
 > {%
 client.test("Request executed successfully", function() {
@@ -288,53 +259,41 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/{{idPartie}}/joueurs/{{id1}}?pseudo=pseudoInexistant
-Authorization: Bearer {{token1}}
+GET http://localhost:8080/api/game/parties/{{idPartie}}/encheres/courante
+Authorization: {{token1}}
 
 > {%
 client.test("Request executed successfully", function() {
-  client.assert(response.status === 401, "Un joueur inexistant ne peut pas quitter une partie");
+  client.assert(response.status === 200 && response.body.enchereCourante === null && response.body.enchereMinimale === 1, "Aucune enchère : l'enchère minimale doit être 1");
 });
 %}
 
 ###
 
-GET http://localhost:8080/api/game/{{idPartie}}/manches/999999/encheres/courante
-Accept: application/json
-Authorization: Bearer {{token1}}
-
-> {%
-client.test("Request executed successfully", function() {
-  client.assert(response.status === 404, "La manche n'existe pas");
-});
-%}
-
-###
-
-POST http://localhost:8080/api/game/{{idPartie}}/manches/999999/encheres?pseudo=joueur1
-Authorization: Bearer {{token1}}
+POST http://localhost:8080/api/game/parties/{{idPartie}}/encheres
+Authorization: {{token1}}
 Content-Type: application/json
 
 {
-  "joueurId": {{id1}},
+  "joueurId": 1,
   "valeur": 1
 }
 
 
 > {%
 client.test("Request executed successfully", function() {
-  client.assert(response.status === 404, "On ne peut pas enchérir dans une manche inexistante");
+  client.assert(response.status === 409, "Aucune tuile n'est posée, l'enchère est impossible");
 });
 %}
 
 ###
 
-POST http://localhost:8080/api/game/{{idPartie}}/manches/999999/encheres?pseudo=joueur1
-Authorization: Bearer {{token1}}
+POST http://localhost:8080/api/game/parties/{{idPartie}}/encheres
+Authorization: {{token1}}
 Content-Type: application/json
 
 {
-  "joueurId": {{id1}}
+  "joueurId": 1
 }
 
 
@@ -346,17 +305,84 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/game/{{idPartie}}/manches/999999/revelations?pseudo=joueur1
-Authorization: Bearer {{token1}}
+POST http://localhost:8080/api/game/parties/999999/encheres
+Authorization: {{token1}}
 Content-Type: application/json
 
 {
-  "joueurId": {{id1}}
+  "joueurId": 1,
+  "valeur": 1
 }
 
 
 > {%
 client.test("Request executed successfully", function() {
-  client.assert(response.status === 404, "On ne peut pas révéler dans une manche inexistante");
+  client.assert(response.status === 404, "On ne peut pas enchérir dans une partie inexistante");
+});
+%}
+
+###
+
+POST http://localhost:8080/api/game/parties/{{idPartie}}/revelations?revelerJoueur=joueur1
+Authorization: {{token1}}
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 409, "Il n'y a pas de challenger, on ne peut pas révéler");
+});
+%}
+
+###
+
+POST http://localhost:8080/api/game/parties/{{idPartie}}/revelations
+Authorization: {{token1}}
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 400, "Il faut indiquer chez quel joueur révéler");
+});
+%}
+
+###
+
+POST http://localhost:8080/api/game/parties/999999/revelations?revelerJoueur=joueur1
+Authorization: {{token1}}
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 404, "On ne peut pas révéler dans une partie inexistante");
+});
+%}
+
+###
+
+PATCH http://localhost:8080/api/game/{{idPartie}}/quitter
+Authorization: {{token4}}
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 404, "Le joueur ne fait pas partie de la partie");
+});
+%}
+
+###
+
+PATCH http://localhost:8080/api/game/999999/quitter
+Authorization: {{token1}}
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 404, "La partie n'existe pas");
+});
+%}
+
+###
+
+PATCH http://localhost:8080/api/game/{{idPartie}}/quitter
+Authorization: {{token3}}
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 204, "Le joueur aurait dû pouvoir quitter la partie en cours");
 });
 %}
