@@ -1,3 +1,5 @@
+import skull.GlobalExceptionHandler;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -26,6 +28,7 @@ import org.springframework.security.web.method.annotation.AuthenticationPrincipa
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import skull.GlobalExceptionHandler;
 import skull.Controllers.PlayerController;
 import skull.DTOs.BannirMembreDTO;
 import skull.DTOs.SignalerJoueurDTO;
