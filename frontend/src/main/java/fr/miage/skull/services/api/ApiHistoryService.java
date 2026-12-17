@@ -2,6 +2,7 @@ package fr.miage.skull.services.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import fr.miage.skull.models.GameHistory;
+import fr.miage.skull.models.RoundResult;
 import fr.miage.skull.models.User;
 import fr.miage.skull.services.HistoryService;
 
@@ -11,12 +12,14 @@ import java.util.Map;
 
 /** Fournit l'historique réel et transmet les signalements au serveur. */
 public final class ApiHistoryService implements HistoryService {
-    private static final int PIECES_VICTOIRE = 100;
     private final ApiClient client;
 
     private record JoueurDTO(Long id, String pseudo, Boolean estMembre) {}
+    private record MancheDTO(Integer mancheId, Integer numeroManche, String pseudoChallenger,
+                             Integer enchere, Boolean estGagnee, String typeTuilePerdue) {}
     private record PartieDTO(Long id, JsonNode date, Integer nbJoueurs, Integer nbIA,
-                             List<JoueurDTO> joueurs, String pseudoGagnant, Integer nbDefisGagnes) {}
+                             List<JoueurDTO> joueurs, String pseudoGagnant, Integer nbDefisGagnes,
+                             Integer pointsGagne, Integer monnaiesGagne, List<MancheDTO> manches) {}
     private record HistoriqueDTO(List<PartieDTO> parties) {}
 
     public ApiHistoryService(ApiClient client) {
@@ -52,13 +55,22 @@ public final class ApiHistoryService implements HistoryService {
         boolean resultatConnu = gagnant != null && !gagnant.isBlank();
         boolean gagne = resultatConnu && gagnant.equals(utilisateur.pseudo());
 
-        // Règle actuelle du backend : seul le gagnant reçoit 100 pièces.
-        // On ne déduit rien si le résultat n'est pas renseigné.
-        Integer pieces = resultatConnu ? (gagne ? PIECES_VICTOIRE : 0) : null;
+        // Les récompenses fournies correspondent au gagnant, pas forcément au joueur connecté.
+        // D'anciennes parties peuvent ne pas encore contenir leurs gains.
+        Integer points = null;
+        Integer pieces = null;
+        if (resultatConnu) {
+            points = gagne ? partie.pointsGagne() : Integer.valueOf(0);
+            pieces = gagne ? partie.monnaiesGagne() : Integer.valueOf(0);
+        }
 
-        // Les gains de points et le détail des manches ne figurent pas encore dans le DTO.
+        // Les manches sont déjà ordonnées chronologiquement par le mapper du backend.
+        List<RoundResult> manches = partie.manches() == null ? null : partie.manches().stream()
+                .map(this::convertirManche)
+                .toList();
+
         return new GameHistory(String.valueOf(partie.id()), lireDate(partie.date()), partie.nbDefisGagnes(),
-                joueurs, gagnant, gagne, null, pieces, null);
+                joueurs, gagnant, gagne, points, pieces, manches);
     }
 
     private GameHistory.Participant convertirJoueur(JoueurDTO joueur) {
@@ -67,6 +79,21 @@ public final class ApiHistoryService implements HistoryService {
             throw new IllegalStateException("Participant incomplet dans l'historique.");
         }
         return new GameHistory.Participant(joueur.id(), joueur.pseudo(), joueur.estMembre());
+    }
+
+    private RoundResult convertirManche(MancheDTO manche) {
+        if (manche == null || manche.pseudoChallenger() == null || manche.pseudoChallenger().isBlank()
+                || manche.enchere() == null || manche.estGagnee() == null) {
+            throw new IllegalStateException("Résultat de manche incomplet dans l'historique.");
+        }
+
+        String tuilePerdue = switch (manche.typeTuilePerdue()) {
+            case null -> manche.estGagnee() ? "—" : "Non renseignée";
+            case "CRANE" -> "Crâne";
+            case "FLEUR" -> "Fleur";
+            default -> manche.typeTuilePerdue();
+        };
+        return new RoundResult(manche.pseudoChallenger(), manche.enchere(), manche.estGagnee(), tuilePerdue);
     }
 
     // LocalDateTime peut être sérialisé en texte ISO ou en tableau de composantes.
