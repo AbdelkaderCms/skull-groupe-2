@@ -2,11 +2,9 @@ package skull.Mappers;
 
 import skull.DTOs.HistoriquePartieDTO;
 import skull.DTOs.JoueurResponseDTO;
+import skull.DTOs.ResultatMancheDTO;
 import skull.DTOs.ScoreDTO;
-import skull.Entities.JoueurEntity;
-import skull.Entities.MancheEntity;
-import skull.Entities.MembreEntity;
-import skull.Entities.PartieEntity;
+import skull.Entities.*;
 import skull.Models.JoueurData;
 import skull.Models.ScoreData;
 import org.springframework.stereotype.Component;
@@ -37,6 +35,7 @@ public class LadderMapper {
 
         // Défis gagnés par le joueur courant : manches où il est le challenger et où le défi est gagné
         int nbDefisGagnes = 0;
+        List<ResultatMancheDTO> manches = new ArrayList<>();
         if (partie.getMancheEntities() != null) {
             for (MancheEntity manche : partie.getMancheEntities()) {
                 JoueurEntity challenger = manche.getJoueurEntity();
@@ -45,9 +44,24 @@ public class LadderMapper {
                     nbDefisGagnes++;
                 }
             }
+            for (int i = 0; i < partie.getMancheEntities().size(); i++){
+                MancheEntity manche = partie.getMancheEntities().get(i);
+                EnchereEntity enchere = (EnchereEntity) manche.getCoupEntities().stream().filter(coup -> coup instanceof EnchereEntity)
+                        .max((coup1, coup2) -> {
+                            EnchereEntity enchereEntity1 = (EnchereEntity) coup1;
+                            EnchereEntity enchereEntity2 = (EnchereEntity) coup2;
+                            return Integer.compare(enchereEntity1.getValeur(), enchereEntity2.getValeur());
+                        }).orElse(null);
+                ResultatMancheDTO mancheResultat = new ResultatMancheDTO(manche.getId(), i, manche.getJoueurEntity().getPseudo(),
+                        enchere.getValeur(), manche.getEstGagnee(), manche.getEstGagnee() ? null : manche.getTuileEntity().getType().name());
+                manches.add(mancheResultat);
+            }
         }
+
+
+
         return new HistoriquePartieDTO(partie.getId(), partie.getDate(), partie.getNbJoueurs(), partie.getNbIA(),
-                pseudoGagnant, joueurs, nbDefisGagnes);
+                pseudoGagnant, joueurs, nbDefisGagnes, partie.getPointGagne(), partie.getMonnaieGagne(),manches);
     }
 
     // Convertit une ligne de données du tableau des scores en DTO

@@ -495,10 +495,15 @@ public class GameService {
         if (!(joueur instanceof IAEntity)) {
             MembreEntity membre = (MembreEntity) joueur;
             membre.setMonnaie(membre.getMonnaie() + 100);
+            membre.setPoints(membre.getPoints() + 100);
             membreRepository.save(membre);
         }
+        partie.setGagnantEntity(joueur);
+        partie.setMonnaieGagne(100);
+        partie.setPointGagne(100);
+        partieRepository.save(partie);
         //Notifier le gagnant
-        notifierJoueurs(partie, TypeAction.PARTIE_TERMINEE, new GagnantNotificationDTO(joueur.getPseudo(), 100));
+        notifierJoueurs(partie, TypeAction.PARTIE_TERMINEE, new GagnantNotificationDTO(joueur.getPseudo(), 100, 100));
     }
 
     public void prochainJoueur(PartieEntity partie){

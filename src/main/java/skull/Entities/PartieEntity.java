@@ -14,6 +14,8 @@ public class PartieEntity {
     private Integer nbJoueurs;
     private Integer nbIA;
     private LocalDateTime date;
+    private Integer pointGagne;
+    private Integer monnaieGagne;
 
     @ManyToOne
     private JoueurEntity joueurCourant;
@@ -96,8 +98,31 @@ public class PartieEntity {
         this.mancheEntities.add(manche);
     }
 
+    public void setGagnantEntity(JoueurEntity gagnantEntity) {
+        this.gagnantEntity = gagnantEntity;
+    }
+
     public void ajoutEvenementEntity(EvenementEntity evenementEntity){
         this.evenementEntities.add(evenementEntity);
     }
 
+    public void setMonnaieGagne(Integer monnaieGagne) {
+        this.monnaieGagne = monnaieGagne;
+    }
+
+    public void setPointGagne(Integer pointGagne) {
+        this.pointGagne = pointGagne;
+    }
+
+    public Integer getPointGagne() {
+        return pointGagne;
+    }
+
+    public Integer getMonnaieGagne() {
+        return monnaieGagne;
+    }
+
+    public JoueurEntity getGagnantEntity() {
+        return gagnantEntity;
+    }
 }

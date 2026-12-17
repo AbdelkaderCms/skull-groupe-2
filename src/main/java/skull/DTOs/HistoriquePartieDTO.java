@@ -21,9 +21,16 @@ public class HistoriquePartieDTO {
     private String pseudoGagnant;
     @Schema(description = "Nombre de défis gagnés par le joueur courant dans cette partie", example = "2", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer nbDefisGagnes;
+    @Schema(description = "Nombre de point gagné par le gagnant dans cette partie", example = "100", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer pointsGagne;
+    @Schema(description = "Nombre de monnaie gagné par le gagnant dans cette partie", example = "100", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer monnaiesGagne;
+    @Schema(description = "Pseudos des joueurs et IA de la partie", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ResultatMancheDTO> manches;
 
     public HistoriquePartieDTO(Long id, LocalDateTime date, Integer nbJoueurs, Integer nbIA,
-                               String pseudoGagnant, List<JoueurResponseDTO> joueurs, Integer nbDefisGagnes) {
+                               String pseudoGagnant, List<JoueurResponseDTO> joueurs, Integer nbDefisGagnes, Integer pointsGagne,
+                               Integer monnaiesGagne, List<ResultatMancheDTO> manches) {
         this.id = id;
         this.date = date;
         this.nbJoueurs = nbJoueurs;
@@ -31,6 +38,9 @@ public class HistoriquePartieDTO {
         this.pseudoGagnant = pseudoGagnant;
         this.joueurs = joueurs;
         this.nbDefisGagnes = nbDefisGagnes;
+        this.pointsGagne = pointsGagne;
+        this.monnaiesGagne = monnaiesGagne;
+        this.manches = manches;
     }
 
     public Long getId() { return id; }
@@ -40,4 +50,16 @@ public class HistoriquePartieDTO {
     public String getPseudoGagnant() { return pseudoGagnant; }
     public List<JoueurResponseDTO> getJoueurs() { return joueurs; }
     public Integer getNbDefisGagnes() { return nbDefisGagnes; }
+
+    public Integer getMonnaiesGagne() {
+        return monnaiesGagne;
+    }
+
+    public Integer getPointsGagne() {
+        return pointsGagne;
+    }
+
+    public List<ResultatMancheDTO> getManches() {
+        return manches;
+    }
 }
