@@ -5,9 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -55,11 +53,11 @@ class LadderMapperTest {
         JoueurEntity ia = joueur("AliceIA"); // une IA : c'est un joueur, mais pas un membre
         ia.setId(2L);
         PartieEntity partie = new PartieEntity(1, 1);
-        // LinkedHashSet : garde l'ordre d'insertion, pour pouvoir vérifier la liste sans dépendre du hasard
-        ReflectionTestUtils.setField(partie, "joueurs", new LinkedHashSet<JoueurEntity>(List.of(alice, ia)));
+        // Les champs joueurs et mancheEntities de PartieEntity sont des listes : on leur donne donc des List
+        ReflectionTestUtils.setField(partie, "joueurs", List.of(alice, ia));
         ReflectionTestUtils.setField(partie, "gagnantEntity", alice);
         ReflectionTestUtils.setField(partie, "mancheEntities",
-                Set.of(manche(alice, true), manche(alice, true), manche(ia, true), manche(alice, false)));
+                List.of(manche(alice, true), manche(alice, true), manche(ia, true), manche(alice, false)));
 
         HistoriquePartieDTO dto = mapper.toHistoriqueDto(partie, "alice");
 
@@ -82,8 +80,8 @@ class LadderMapperTest {
         JoueurEntity alice = joueur("alice");
         JoueurEntity bob = joueur("bob");
         PartieEntity partie = new PartieEntity(2, 0);
-        ReflectionTestUtils.setField(partie, "joueurs", Set.of(alice, bob));
-        ReflectionTestUtils.setField(partie, "mancheEntities", Set.of(manche(alice, true), manche(bob, true)));
+        ReflectionTestUtils.setField(partie, "joueurs", List.of(alice, bob));
+        ReflectionTestUtils.setField(partie, "mancheEntities", List.of(manche(alice, true), manche(bob, true)));
 
         assertEquals(1, mapper.toHistoriqueDto(partie, "bob").getNbDefisGagnes());
     }
