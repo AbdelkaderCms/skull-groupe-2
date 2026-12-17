@@ -8,4 +8,12 @@ public class NotificationDTO<T> {
         this.type = type; //Type de l'action
         this.donnees = donnes; //données liées à l'action
     }
+
+    public TypeAction getType() {
+        return type;
+    }
+
+    public T getDonnees() {
+        return donnees;
+    }
 }

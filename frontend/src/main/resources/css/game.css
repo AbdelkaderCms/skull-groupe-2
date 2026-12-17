@@ -1,0 +1,131 @@
+
+.game-table {
+    -fx-fill: #722d38;
+    -fx-stroke: #c69b50;
+    -fx-stroke-width: 4;
+}
+.game-seat {
+    -fx-background-color: #292322;
+    -fx-background-radius: 6;
+    -fx-border-color: #c69b50;
+    -fx-border-radius: 6;
+    -fx-padding: 4;
+    -fx-font-size: 12px;
+}
+.game-active {
+    -fx-border-width: 3;
+}
+.game-message {
+    -fx-text-fill: #eadcc5;
+    -fx-font-size: 17px;
+    -fx-text-alignment: center;
+}
+.game-actions {
+    -fx-background-color: #722d38;
+    -fx-padding: 14;
+    -fx-border-color: #c69b50;
+}
+.game-action {
+    -fx-background-color: #c69b50;
+    -fx-text-fill: #291b15;
+    -fx-padding: 8 14;
+}
+.game-tile {
+    -fx-background-color: #eadcc5;
+    -fx-background-radius: 100;
+    -fx-border-color: #c69b50;
+    -fx-border-radius: 100;
+    -fx-font-size: 28px;
+    -fx-min-width: 52;
+    -fx-min-height: 52;
+}
+.game-pile {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+.game-pile:disabled {
+    -fx-opacity: 1;
+}
+.game-bid {
+    -fx-background-color: #f0ca69;
+    -fx-text-fill: #291b15;
+    -fx-background-radius: 100;
+    -fx-alignment: center;
+}
+.game-report {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e1bd79;
+    -fx-padding: 0 4;
+    -fx-font-size: 10px;
+}
+
+
+.game-table-inner {
+    -fx-fill: transparent;
+    -fx-stroke: #c69b50;
+    -fx-stroke-width: 1;
+}
+.game-disc {
+    -fx-fill: #292322;
+    -fx-stroke: #c69b50;
+    -fx-stroke-width: 2;
+}
+.game-disc-ring {
+    -fx-fill: transparent;
+    -fx-stroke: #c69b50;
+    -fx-stroke-width: 0.7;
+}
+.game-pile-selectable .game-disc {
+    -fx-stroke: #ffe5a0;
+    -fx-stroke-width: 3;
+}
+.game-pile-selectable:hover .game-disc {
+    -fx-fill: #514035;
+}
+
+.game-result {
+    -fx-background-color: #722d38;
+    -fx-border-color: #c69b50;
+    -fx-border-width: 2;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 12;
+}
+.game-result .game-result-title {
+    -fx-text-fill: #e1bd79;
+    -fx-font-size: 28px;
+}
+.game-result .game-result-points {
+    -fx-text-fill: #8dc5ff;
+    -fx-font-size: 19px;
+}
+.game-result .game-result-coins {
+    -fx-text-fill: #e1bd79;
+    -fx-font-size: 19px;
+}
+.game-result .game-result-note {
+    -fx-font-size: 11px;
+}
+.game-actions .game-result-tile {
+    -fx-background-color: #eadcc5;
+    -fx-background-radius: 100;
+    -fx-border-color: #c69b50;
+    -fx-border-radius: 100;
+    -fx-text-fill: #292322;
+    -fx-font-size: 26px;
+    -fx-min-width: 48;
+    -fx-min-height: 48;
+    -fx-alignment: center;
+}
+
+
+.game-actions .game-lost-tile {
+    -fx-border-color: #df7777;
+    -fx-border-width: 3;
+    -fx-min-width: 62;
+    -fx-min-height: 62;
+    -fx-pref-width: 62;
+    -fx-pref-height: 62;
+    -fx-font-size: 34px;
+}

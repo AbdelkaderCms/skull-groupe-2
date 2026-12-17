@@ -160,4 +160,22 @@ class PlayerServiceTest {
         assertThrows(NotFoundException.class, () -> service.bannirMembre(9L, bannissement(true)));
         verify(membreRepo, never()).save(any(MembreEntity.class));
     }
+
+    // Teste que consulterJoueur retourne le membre trouvé par son pseudo
+    @Test
+    void consulterJoueur_membreExistant_retourneLeMembre() {
+        MembreEntity membre = new MembreEntity();
+        membre.setPseudo("jean123");
+        when(membreRepo.findByPseudo("jean123")).thenReturn(Optional.of(membre));
+
+        assertSame(membre, service.consulterJoueur("jean123"));
+    }
+
+    // Teste que consulterJoueur lance NotFoundException si le pseudo n'existe pas
+    @Test
+    void consulterJoueur_membreInconnu_lanceNotFound() {
+        when(membreRepo.findByPseudo("inconnu")).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> service.consulterJoueur("inconnu"));
+    }
 }

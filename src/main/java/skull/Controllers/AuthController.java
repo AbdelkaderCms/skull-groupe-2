@@ -1,5 +1,10 @@
 package skull.Controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import skull.DTOs.AuthRequestDTO;
 import skull.Models.AuthRequestData;
 import skull.Models.AuthResponseData;
@@ -11,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("api")
+@Tag(name = "Authentification", description = "Gestion de la connexion d'un joueur")
+
 public class AuthController {
 
     private final AuthService authService;
@@ -20,6 +27,8 @@ public class AuthController {
         this.authService = authService;
     }
 
+    @Operation(summary= "Se connecter à l'application")
+    @ApiResponse(responseCode="401", description="Identifiants invalides", content= @Content)
     @PostMapping("/login")
     public ResponseEntity<String> connexion(
             @RequestBody AuthRequestDTO authRequestDTO

@@ -3,6 +3,7 @@ package skull.Entities;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -25,6 +26,10 @@ public class PartieEntity {
     @JoinColumn(name="partie_id", referencedColumnName = "id")
     private List<MancheEntity> mancheEntities;
 
+    @OneToMany
+    @JoinColumn(name="partie_id", referencedColumnName = "id")
+    private List<EvenementEntity> evenementEntities;
+
     @ManyToMany
     @JoinTable(
             name="parties_joueurs",
@@ -38,6 +43,8 @@ public class PartieEntity {
         this.nbJoueurs=nbJoueurs;
         this.nbIA=nbIA;
         this.date= LocalDateTime.now();
+        this.joueurs=new ArrayList<>();
+        this.evenementEntities=new ArrayList<>();
     }
 
     public Long getId(){
@@ -58,6 +65,10 @@ public class PartieEntity {
 
     public LocalDateTime getDate() {
         return date;
+    }
+
+    public List<EvenementEntity> getEvenementEntities() {
+        return evenementEntities;
     }
 
     public List<JoueurEntity> getJoueurs() {
@@ -83,4 +94,9 @@ public class PartieEntity {
     public void ajoutManche(MancheEntity manche) {
         this.mancheEntities.add(manche);
     }
+
+    public void ajoutEvenementEntity(EvenementEntity evenementEntity){
+        this.evenementEntities.add(evenementEntity);
+    }
+
 }

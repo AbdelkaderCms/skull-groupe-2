@@ -6,4 +6,8 @@ public class JoueurNotificationDTO {
     public JoueurNotificationDTO(String pseudo){
         this.pseudo=pseudo;
     }
+
+    public String getPseudo() {
+        return pseudo;
+    }
 }

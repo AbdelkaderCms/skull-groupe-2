@@ -18,7 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("api/market")
-@Tag(name="Market",description="Api de gestion du marketplace pour l'achat d'aspects")
+@Tag(name="Market",description="Boutique d'achat des aspects")
 public class MarketController {
     private final MarketService service;
     private final SetMarketPlaceMapper mapper;
@@ -45,7 +45,7 @@ public class MarketController {
     }
 
     //Acheter un aspect
-    @Operation(summary="acheter un aspect")
+    @Operation(summary="Acheter un aspect")
     @ApiResponses({
         @ApiResponse(responseCode = "401", description = "Utilisateur non connecté"),
         @ApiResponse(responseCode = "409", description = "Aspect déjà possédé ou solde insuffisant"),
@@ -60,7 +60,7 @@ public class MarketController {
     }
 
     //Définir l'aspect courant
-    @Operation(summary="définir l'aspect courant")
+    @Operation(summary="Définir l'aspect courant")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Aspect défini"),
             @ApiResponse(responseCode = "401", description = "Utilisateur non connecté"),
