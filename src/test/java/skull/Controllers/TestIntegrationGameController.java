@@ -1,3 +1,5 @@
+package skull.Controllers;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,13 +15,13 @@ import org.springframework.security.web.method.annotation.AuthenticationPrincipa
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import skull.Controllers.GameController;
+import skull.GlobalExceptionHandler;
 import skull.Entities.*;
 import skull.Exceptions.ConflictException;
 import skull.Exceptions.InvalidPayloadException;
 import skull.Exceptions.NotFoundException;
 import skull.Exceptions.UnauthorizedException;
-import skull.Mappers.CreerPartieResponseMapper;
+import skull.Mappers.PartieResponseMapper;
 import skull.Mappers.EnchereMapper;
 import skull.Mappers.RevelationMapper;
 import skull.Models.EtatMancheData;
@@ -49,7 +51,7 @@ public class TestIntegrationGameController {
 
     @BeforeEach
     public void initialisation() {
-        GameController controller = new GameController(gameService, new CreerPartieResponseMapper(), new EnchereMapper(), new RevelationMapper());
+        GameController controller = new GameController(gameService, new PartieResponseMapper(), new EnchereMapper(), new RevelationMapper());
         mvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())

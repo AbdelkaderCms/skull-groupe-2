@@ -45,6 +45,10 @@ public class TestGameService {
     private TuileRepository tuileRepository;
     @Mock
     private NotificationService notificationService;
+    @Mock
+    private PoseTuileRepository poseTuileRepository;
+    @Mock
+    private PasseRepository passeRepository;
     @InjectMocks
     private GameService gameService;
 
@@ -163,7 +167,7 @@ public class TestGameService {
     public void testRejoindrePartieOK() {
         PartieEntity partie = partie(1L, 3, jean);
         SetEntity setCourant = set(9);
-        bob.setSetCourant(setCourant);
+        bob.setSetEntity(setCourant);
         connecte(bob);
         existe(partie);
 
@@ -178,7 +182,6 @@ public class TestGameService {
     @Test
     public void testRejoindrePartieDernierePlaceLanceLaPartie() {
         PartieEntity partie = partie(1L, 3, jean, bob);
-        lea.setSetCourant(set(9));
         connecte(lea);
         existe(partie);
 
@@ -193,6 +196,7 @@ public class TestGameService {
     public void testRejoindrePartieSansSetCourantSetAuHasard() {
         PartieEntity partie = partie(1L, 3, jean);
         SetEntity seulSet = set(7);
+        bob.setSetEntity(null);
         connecte(bob);
         existe(partie);
         when(setRepository.findAll()).thenReturn(List.of(seulSet));
@@ -620,6 +624,7 @@ public class TestGameService {
         verify(evenementRepository).save(evenement.capture());
         assertEquals(lea, evenement.getValue().getMembreEntity());
         assertEquals(dernierCoup, evenement.getValue().getCoupsEntity());
+        assertTrue(partie.getEvenementEntities().contains(evenement.getValue()));
         assertTrue(partie.getJoueurs().contains(lea));
     }
 
@@ -632,7 +637,21 @@ public class TestGameService {
         gameService.quitterPartie(1L, "bob");
 
         assertFalse(partie.getJoueurs().contains(bob));
+        verify(partieRepository).save(partie);
         verify(evenementRepository, never()).save(any(EvenementEntity.class));
+    }
+
+    @Test
+    public void testQuitterPartieNonCommenceeDernierJoueurSupprimeLaPartie() {
+        PartieEntity partie = partie(1L, 3, jean);
+        connecte(jean);
+        existe(partie);
+
+        gameService.quitterPartie(1L, "jean");
+
+        assertTrue(partie.getJoueurs().isEmpty());
+        verify(partieRepository).delete(partie);
+        verify(partieRepository, never()).save(any(PartieEntity.class));
     }
 
     @Test
