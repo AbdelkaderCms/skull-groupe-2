@@ -11,7 +11,7 @@ public class MancheNotificationDTO {
         this.tuilePerduId = tuileId;
     }
 
-    public Boolean getaGagne() {
+    public Boolean getAGagne() {
         return aGagne;
     }
 
