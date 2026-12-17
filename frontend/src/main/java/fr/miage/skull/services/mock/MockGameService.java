@@ -11,7 +11,7 @@ import java.util.*;
  */
 public final class MockGameService implements GameService {
     // Les participants sont modifiables, les identités des IA restent fixes.
-    private record Room(String hote, int capacite, int ia, Set<String> participants, Set<String> pseudosIA) {
+    private record Room(int capacite, int ia, Set<String> participants, Set<String> pseudosIA) {
     }
 
     private final Map<Long, Room> salles = new LinkedHashMap<>();
@@ -42,7 +42,7 @@ public final class MockGameService implements GameService {
             pseudosIA.add(nom);
         }
         long id = ++prochainId;
-        Room salle = new Room(pseudo, nombreJoueurs, nombreIA, noms, Set.copyOf(pseudosIA));
+        Room salle = new Room(nombreJoueurs, nombreIA, noms, Set.copyOf(pseudosIA));
         salles.put(id, salle);
         return instantane(id, salle);
     }
@@ -53,7 +53,7 @@ public final class MockGameService implements GameService {
                 .filter(entree -> entree.getValue().participants().size() < entree.getValue().capacite())
                 .map(entree -> {
                     Room salle = entree.getValue();
-                    return new AvailableGame(entree.getKey(), salle.hote(), salle.participants().size(), salle.capacite(), salle.ia());
+                    return new AvailableGame(entree.getKey(), Set.copyOf(salle.participants()), salle.participants().size(), salle.capacite(), salle.ia());
                 }).toList();
     }
 
@@ -72,9 +72,10 @@ public final class MockGameService implements GameService {
     public synchronized void quitter(long id, String pseudo) {
         Room salle = salles.get(id);
         if (salle == null) return;
-        // Convention provisoire : le départ de l’hôte ferme la salle.
-        if (salle.hote().equals(pseudo)) salles.remove(id);
-        else salle.participants().remove(pseudo);
+        // Même règle que sur le serveur : une salle sans joueur humain est supprimée.
+        if (salle.pseudosIA().contains(pseudo)) return;
+        salle.participants().remove(pseudo);
+        if (salle.participants().size() == salle.pseudosIA().size()) salles.remove(id);
     }
 
     /**
@@ -87,6 +88,6 @@ public final class MockGameService implements GameService {
 
     // Copie les participants pour ne pas exposer la collection interne.
     private CreatedGame instantane(long id, Room salle) {
-        return new CreatedGame(id, Set.copyOf(salle.participants()), salle.capacite(), salle.ia(), salle.hote(), salle.pseudosIA());
+        return new CreatedGame(id, Set.copyOf(salle.participants()), salle.capacite(), salle.ia(), salle.pseudosIA());
     }
 }

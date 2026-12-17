@@ -13,6 +13,7 @@ import fr.miage.skull.services.mock.MockGamePlayService;
 import fr.miage.skull.services.mock.MockPlayerService;
 import fr.miage.skull.utils.NavigationManager;
 import javafx.animation.PauseTransition;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -58,7 +59,6 @@ public class GameController {
     private GamePlayService service;
     // Temporisation non bloquante des actions adverses, arrêtée en quittant la vue.
     private final PauseTransition temporisation = new PauseTransition(Duration.millis(1800));
-    private int enchereProposee;
     private Set<String> pseudosIA = Set.of();
     private ApiGamePlayService serviceApi;
     private ApiPartieSocket connexion;
@@ -121,6 +121,13 @@ public class GameController {
 
     private void recevoir(ApiPartieSocket.Notification notification) {
         if (!vueActive || apiBloquee) return;
+        GameState avant = service.etat();
+        // Ces transitions peuvent arriver presque simultanément en fin de manche.
+        // On trace leur ordre sans afficher les tuiles cachées ni les informations de connexion.
+        if (Set.of("REVELATION", "MANCHE_TERMINEE", "DEBUT_MANCHE", "PARTIE_TERMINEE").contains(notification.type())) {
+            System.out.printf("[Partie %d, manche %d, phase %s] %s : %s%n",
+                    avant.id(), avant.manche(), avant.phase(), notification.type(), notification.donnees());
+        }
         try {
             serviceApi.recevoir(notification);
             if (notification.type().equals(notificationAttendue)
@@ -130,7 +137,10 @@ public class GameController {
             }
             afficher();
         } catch (RuntimeException erreur) {
-            bloquerApi("État du jeu incomplet : " + erreur.getMessage());
+            String message = notification.type() + " (manche " + avant.manche() + ", phase "
+                    + avant.phase() + ") : " + erreur.getMessage();
+            System.err.println("Notification non appliquée : " + message);
+            bloquerApi("État du jeu incomplet : " + message);
         }
     }
 
@@ -238,17 +248,17 @@ public class GameController {
     private void commandesEnchere(GameState etat) {
         int minimum = etat.enchere() + 1, maximum = etat.totalTuilesPosees();
         if (minimum > maximum) return;
-        enchereProposee = minimum;
-        Label valeur = new Label(String.valueOf(minimum));
-        Button moins = bouton("−", () -> {
-            enchereProposee = Math.max(minimum, enchereProposee - 1);
-            valeur.setText("" + enchereProposee);
+        var enchereProposee = new SimpleIntegerProperty(minimum);
+        Label valeur = new Label();
+        valeur.textProperty().bind(enchereProposee.asString());
+        Button moins = bouton("−", () -> enchereProposee.set(Math.max(minimum, enchereProposee.get() - 1)));
+        Button plus = bouton("+", () -> enchereProposee.set(Math.min(maximum, enchereProposee.get() + 1)));
+        Button valider = bouton(etat.enchere() == 0 ? "Enchérir" : "Surenchérir", () -> {
+            // Mémoriser le choix avant qu'agir() ne reconstruise le bandeau.
+            int valeurChoisie = enchereProposee.get();
+            agir("ENCHERIR", () -> service.enchere(valeurChoisie));
         });
-        Button plus = bouton("+", () -> {
-            enchereProposee = Math.min(maximum, enchereProposee + 1);
-            valeur.setText("" + enchereProposee);
-        });
-        actions.getChildren().addAll(moins, valeur, plus, bouton(etat.enchere() == 0 ? "Enchérir" : "Surenchérir", () -> agir("ENCHERIR", () -> service.enchere(enchereProposee))));
+        actions.getChildren().addAll(moins, valeur, plus, valider);
     }
 
     private String symbole(Tile tuile) {

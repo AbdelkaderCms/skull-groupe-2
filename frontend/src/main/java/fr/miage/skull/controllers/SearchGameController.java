@@ -19,7 +19,7 @@ import java.util.Locale;
  */
 public class SearchGameController {
     @FXML
-    private TextField idPartie, hote;
+    private TextField idPartie, nomJoueur;
     @FXML
     private ComboBox<String> joueurs, ia;
     @FXML
@@ -38,7 +38,7 @@ public class SearchGameController {
         joueurs.setValue("Tous");
         ia.setValue("Tous");
         idPartie.textProperty().addListener((observable, ancien, valeur) -> afficher());
-        hote.textProperty().addListener((observable, ancien, valeur) -> afficher());
+        nomJoueur.textProperty().addListener((observable, ancien, valeur) -> afficher());
         joueurs.valueProperty().addListener((observable, ancien, valeur) -> afficher());
         ia.valueProperty().addListener((observable, ancien, valeur) -> afficher());
         recharger();
@@ -47,7 +47,7 @@ public class SearchGameController {
     @FXML
     private void reinitialiser() {
         idPartie.clear();
-        hote.clear();
+        nomJoueur.clear();
         joueurs.setValue("Tous");
         ia.setValue("Tous");
     }
@@ -78,12 +78,13 @@ public class SearchGameController {
         if (occupe) return;
         resultats.getChildren().clear();
         String id = idPartie.getText().trim();
-        String nom = hote.getText().trim().toLowerCase(Locale.ROOT);
+        String nom = nomJoueur.getText().trim().toLowerCase(Locale.ROOT);
         int indice = 0;
         // Tous les filtres sont cumulables ; le nombre de joueurs désigne la capacité totale.
         for (AvailableGame partie : parties) {
             if (!Long.toString(partie.id()).contains(id)
-                    || !partie.hote().toLowerCase(Locale.ROOT).contains(nom)
+                    || (!nom.isEmpty() && partie.pseudosJoueurs().stream()
+                            .noneMatch(pseudo -> pseudo.toLowerCase(Locale.ROOT).contains(nom)))
                     || !correspond(joueurs.getValue(), partie.capacite())
                     || !correspond(ia.getValue(), partie.ia())) continue;
             resultats.add(carte(partie), indice % 2, indice / 2);
@@ -99,19 +100,15 @@ public class SearchGameController {
     private VBox carte(AvailableGame partie) {
         Label titre = new Label("Partie " + partie.id());
         titre.getStyleClass().add("history-id");
-        Label proprietaire = new Label("Hôte : " + (partie.hote().isBlank() ? "Inconnu" : partie.hote()));
-        proprietaire.setWrapText(true);
-        Region espace = new Region();
-        HBox.setHgrow(espace, Priority.ALWAYS);
-        HBox entete = new HBox(8, titre, espace, proprietaire);
-        entete.setAlignment(Pos.CENTER_LEFT);
+        Label participants = new Label("Joueurs : " + String.join(", ", partie.pseudosJoueurs().stream().sorted().toList()));
+        participants.setWrapText(true);
         Button rejoindre = new Button("Rejoindre");
         rejoindre.getStyleClass().add("history-detail");
         rejoindre.setOnAction(evenement -> rejoindre(partie));
         HBox details = new HBox(14, information("JOUEURS", partie.rejoints() + " / " + partie.capacite()),
                 information("IA", Integer.toString(partie.ia())), rejoindre);
         details.setAlignment(Pos.CENTER_LEFT);
-        VBox carte = new VBox(12, entete, new Separator(), details);
+        VBox carte = new VBox(12, titre, participants, new Separator(), details);
         carte.getStyleClass().addAll("data-row", "history-card");
         carte.setMaxWidth(Double.MAX_VALUE);
         return carte;

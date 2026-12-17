@@ -13,7 +13,7 @@ import java.util.Collections;
 public final class ApiGameService implements GameService {
     private final ApiClient client;
     private record JoueurDTO(Long id, String pseudo, Boolean estMembre) {}
-    private record PartieDTO(Long id, List<JoueurDTO> pseudoJoueurs, Integer nbJoueurs, Integer nbIA, Long idHote) {}
+    private record PartieDTO(Long id, List<JoueurDTO> pseudoJoueurs, Integer nbJoueurs, Integer nbIA) {}
 
     public ApiGameService(ApiClient client) {
         this.client = client;
@@ -36,7 +36,7 @@ public final class ApiGameService implements GameService {
         var parties = client.json.readValue(client.requete("/api/game/parties", null, 200), PartieDTO[].class);
         return java.util.Arrays.stream(parties).map(dto -> {
             var partie = convertir(dto);
-            return new AvailableGame(partie.id(), partie.hote(), partie.pseudoJoueurs().size(),
+            return new AvailableGame(partie.id(), partie.pseudoJoueurs(), partie.pseudoJoueurs().size(),
                     partie.nbJoueurs(), partie.nbIA());
         }).filter(partie -> partie.rejoints() < partie.capacite()).toList();
     }
@@ -76,12 +76,7 @@ public final class ApiGameService implements GameService {
                 throw new IllegalStateException("Participant invalide dans la réponse serveur.");
             if (!joueur.estMembre()) pseudosIA.add(joueur.pseudo());
         }
-        // Le serveur identifie l’hôte ; aucune déduction à partir de l’ordre des joueurs.
-        // Si le champ n’est pas encore fourni (ou que l’hôte est parti), on l’indique à l’écran.
-        String hote = dto.pseudoJoueurs().stream()
-                .filter(joueur -> Boolean.TRUE.equals(joueur.estMembre()) && joueur.id().equals(dto.idHote()))
-                .map(JoueurDTO::pseudo)
-                .findFirst().orElse("");
-        return new CreatedGame(dto.id(), Collections.unmodifiableSet(pseudos), dto.nbJoueurs(), dto.nbIA(), hote, Collections.unmodifiableSet(pseudosIA));
+        return new CreatedGame(dto.id(), Collections.unmodifiableSet(pseudos), dto.nbJoueurs(), dto.nbIA(),
+                Collections.unmodifiableSet(pseudosIA));
     }
 }

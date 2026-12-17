@@ -105,7 +105,6 @@ public class WaitingRoomController {
     }
 
     private void afficher() {
-        // Le joueur courant reste en premier, indépendamment de l’identité de l’hôte.
         participants.sort(Comparator.comparing((String joueur) -> !joueur.equals(AppConfig.pseudo()))
                 .thenComparing(Comparator.naturalOrder()));
         emplacements.getChildren().clear();
@@ -116,7 +115,7 @@ public class WaitingRoomController {
             etiquette.setWrapText(true);
             etiquette.getStyleClass().add("history-player-name");
             String texte = !occupe ? "Place libre" : nom.equals(AppConfig.pseudo()) ? "Vous" : "Participant";
-            if (occupe && nom.equals(partie.hote())) texte = nom.equals(AppConfig.pseudo()) ? "Vous · Hôte" : "Hôte";
+            if (occupe && partie.pseudosIA().contains(nom)) texte = "IA";
             var legende = new Label(texte);
             legende.getStyleClass().add("history-caption");
             var slot = new VBox(8, etiquette, legende);
@@ -230,7 +229,7 @@ public class WaitingRoomController {
             }
             try {
                 CreatedGame instantane = new CreatedGame(partie.id(), Set.copyOf(participants),
-                        partie.nbJoueurs(), partie.nbIA(), partie.hote(), partie.pseudosIA());
+                        partie.nbJoueurs(), partie.nbIA(), partie.pseudosIA());
                 // Même abonnement : aucune déconnexion entre les deux vues.
                 connexionTransmise = true;
                 GameController.selectionnerApi(instantane, connexion, List.copyOf(notificationsJeu));
@@ -308,7 +307,7 @@ public class WaitingRoomController {
             if (!vueActive || emplacements.getScene() == null || !lancementProgramme) return;
             try {
                 GameController.selectionner(new CreatedGame(partie.id(), Set.copyOf(participants),
-                        partie.nbJoueurs(), partie.nbIA(), partie.hote(), partie.pseudosIA()));
+                        partie.nbJoueurs(), partie.nbIA(), partie.pseudosIA()));
                 NavigationManager.aller("game");
             } catch (RuntimeException erreur) {
                 lancementProgramme = false;
