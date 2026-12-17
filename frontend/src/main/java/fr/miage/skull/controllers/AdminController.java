@@ -35,6 +35,11 @@ public class AdminController {
             statut.setText("Accès réservé à l'administration.");
             return;
         }
+        // Ne pas présenter une liste mock comme les véritables signalements du serveur.
+        if (AppConfig.MODE_API) {
+            statut.setText("Consultation et traitement des signalements via l'API non intégrés.");
+            return;
+        }
         var signalements = AppConfig.SIGNALEMENTS.enAttente();
         statut.setText(signalements.isEmpty() ? "Aucun signalement à traiter." : "Signalements à traiter : " + signalements.size());
         for (var signalement : signalements) {

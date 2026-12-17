@@ -10,6 +10,7 @@ import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -65,11 +66,11 @@ public final class ApiClient {
         return URLEncoder.encode(valeur, StandardCharsets.UTF_8);
     }
 
-    String requete(String chemin, String corps, int attendu) throws Exception {
-        return requete(corps == null ? "GET" : "POST", chemin, corps, attendu);
+    String requete(String chemin, String corps, int... attendus) throws Exception {
+        return requete(corps == null ? "GET" : "POST", chemin, corps, attendus);
     }
 
-    String requete(String methode, String chemin, String corps, int attendu) throws Exception {
+    String requete(String methode, String chemin, String corps, int... attendus) throws Exception {
         var constructeurRequete = HttpRequest.newBuilder(URI.create(base + chemin)).timeout(Duration.ofSeconds(8)).header("Accept", "application/json");
         String jeton = autorisation;
         if (jeton != null) constructeurRequete.header("Authorization", jeton);
@@ -78,7 +79,7 @@ public final class ApiClient {
                 : HttpRequest.BodyPublishers.ofString(corps));
         var reponse = http.send(constructeurRequete.build(), HttpResponse.BodyHandlers.ofString());
         // Une réponse inattendue est remontée au contrôleur, sans simuler un succès.
-        if (reponse.statusCode() != attendu)
+        if (Arrays.stream(attendus).noneMatch(statut -> statut == reponse.statusCode()))
             throw new ErreurHttp(reponse.statusCode());
         return reponse.body();
     }

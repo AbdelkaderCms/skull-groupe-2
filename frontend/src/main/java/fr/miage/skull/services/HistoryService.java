@@ -5,11 +5,9 @@ import fr.miage.skull.models.User;
 
 import java.util.List;
 
-/**
- * Contrat de consultation de l’historique et d’envoi de signalements.
- */
+/** Consultation de l'historique et signalement d'un participant humain. */
 public interface HistoryService {
-    List<GameHistory> recentes(User utilisateur);
+    List<GameHistory> recentes(User utilisateur) throws Exception;
 
-    void signaler(User auteur, String idPartie, String joueur, String motif);
+    void signaler(User auteur, GameHistory.Participant joueur, String motif) throws Exception;
 }

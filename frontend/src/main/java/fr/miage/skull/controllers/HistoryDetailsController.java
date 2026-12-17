@@ -39,13 +39,9 @@ public class HistoryDetailsController {
         var id = new Label(selection.id());
         id.getStyleClass().add("history-id");
 
-        var resultat = new Label(
-                selection.gagne() ? "VICTOIRE" : "DÉFAITE"
-        );
-
-        resultat.getStyleClass().add(
-                selection.gagne() ? "history-win" : "history-loss"
-        );
+        var resultat = new Label(HistoryController.libelleResultat(selection));
+        resultat.getStyleClass().add(selection.resultatConnu()
+                ? (selection.gagne() ? "history-win" : "history-loss") : "history-value");
 
         var entete = new HBox(
                 15,
@@ -56,18 +52,11 @@ public class HistoryDetailsController {
 
         entete.setAlignment(Pos.CENTER_LEFT);
 
-        var gagnant = new Label(selection.gagnant());
+        var gagnant = new Label(selection.resultatConnu() ? selection.gagnant() : "—");
         gagnant.getStyleClass().add("history-value");
 
-        var points = new Label("+" + selection.points());
-        points.getStyleClass().addAll(
-                "points", "history-reward"
-        );
-
-        var pieces = new Label("+" + selection.pieces());
-        pieces.getStyleClass().addAll(
-                "coins", "history-reward"
-        );
+        var points = HistoryController.recompense(selection.points(), "points");
+        var pieces = HistoryController.recompense(selection.pieces(), "coins");
 
         var statistiques = new HBox(
                 20,
@@ -92,9 +81,8 @@ public class HistoryDetailsController {
                 "round-section-title"
         );
 
-        var nombre = new Label(
-                selection.manches().size() + " manches"
-        );
+        var nombre = new Label(selection.detailsDisponibles()
+                ? selection.manches().size() + " manches" : "");
         nombre.getStyleClass().add("dark");
 
         var section = new HBox(
@@ -104,6 +92,15 @@ public class HistoryDetailsController {
         section.setAlignment(Pos.CENTER_LEFT);
 
         lignes.getChildren().add(section);
+
+        // Le nombre et les résultats des manches ne sont pas encore transmis en mode API.
+        if (!selection.detailsDisponibles()) {
+            var message = new Label("Le détail des manches n'est pas encore disponible.");
+            message.getStyleClass().add("dark");
+            message.setWrapText(true);
+            lignes.getChildren().add(message);
+            return;
+        }
 
         // Affichage des différentes manches
         int numeroManche = 1;
