@@ -168,6 +168,7 @@ public class GameService {
         return new EtatMancheData(manche, enchere);
     }
 
+    @Transactional
     public RevelationData revelerTuile(Long partieId, String pseudo, String revelerJoueurPseudo) throws UnauthorizedException, NotFoundException, ConflictException {
         PartieEntity partie = this.partieRepository.findById(partieId)
                 .orElseThrow(() -> new NotFoundException("Partie ou manche introuvable"));
@@ -304,13 +305,14 @@ public class GameService {
         int pos=joueurs.indexOf(joueurCourant);
         pos=(pos+1)%joueurs.size();
         JoueurEntity prochainJoueur;
-        while(joueurs.get(pos).getSetEntity().getTuileEntities().isEmpty()||aPasse(partie.getMancheEntities().getLast(),joueurs.get(pos))){
+        while(tuilePerdue(partie, joueurs.get(pos)) == null||aPasse(partie.getMancheEntities().getLast(),joueurs.get(pos))){
             pos=(pos+1)%joueurs.size();
         }
         prochainJoueur=joueurs.get(pos);
         return prochainJoueur;
     }
 
+    @Transactional
     public void poserUneTuile(Integer tuileId, String pseudo, Long partieId) throws ConflictException, ForbiddenException, NotFoundException, InvalidPayloadException {
         if(tuileId<0 || tuileId>3){
             throw new InvalidPayloadException("Identifiant tuile invalide");
@@ -319,7 +321,10 @@ public class GameService {
         if(!partie.getJoueurCourant().getPseudo().equals(pseudo)){
             throw new ForbiddenException("Ce n'est pas le tour du joueur");
         }
+        System.out.println(partie.getMancheEntities().stream().map(e -> e.getId()).toList());
         MancheEntity mancheCourante=partie.getMancheEntities().getLast();
+        System.out.println("mancheID: " + mancheCourante.getId());
+        System.out.println(mancheCourante.getCoupEntities());
         boolean dejaPosee = mancheCourante.getCoupEntities().stream()
                 .filter(coup -> coup instanceof PoseTuileEntity)
                 .map(coup -> (PoseTuileEntity) coup)
@@ -354,6 +359,7 @@ public class GameService {
         prochainJoueur(partie);
     }
 
+    @Transactional
     public void passerSonTour(String pseudo, Long partieId){
         PartieEntity partie=this.partieRepository.findById(partieId).orElseThrow(()-> new NotFoundException("Partie inexistante"));
         if(!partie.getJoueurCourant().getPseudo().equals(pseudo)){
@@ -452,7 +458,11 @@ public class GameService {
     private void nouvelleManche(PartieEntity partie){
         MancheEntity nouvelleManche = new MancheEntity();
         MancheEntity manche=mancheRepository.save(nouvelleManche);
+        System.out.println("nouvelle mancheID: " + manche.getId());
         partie.ajoutManche(manche);
+        if (tuilePerdue(partie, partie.getJoueurCourant()) == null){
+            partie.setJoueurCourant(joueurCourant(partie));
+        }
         partieRepository.save(partie);
         // Notifier le joueur qui doit jouer
         notifierJoueurs(partie, TypeAction.DEBUT_MANCHE, new JoueurNotificationDTO(partie.getJoueurCourant().getPseudo()));
@@ -471,7 +481,7 @@ public class GameService {
 
         List<JoueurEntity> joueursAvecTuiles = partie.getJoueurs()
                 .stream()
-                .filter(j -> tuilePerdue(partie, j) == null)
+                .filter(j -> tuilePerdue(partie, j) != null)
                 .toList();
 
         if (joueursAvecTuiles.size() == 1) {

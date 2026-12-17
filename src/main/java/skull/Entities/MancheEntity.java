@@ -18,6 +18,7 @@ public class MancheEntity {
     @ManyToOne
     private TuileEntity tuileEntity;
 
+    @OrderBy("id ASC")
     @OneToMany
     @JoinColumn(name="manche_id", referencedColumnName = "id")
     private List<CoupEntity> coupEntities;

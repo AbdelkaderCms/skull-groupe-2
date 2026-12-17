@@ -22,6 +22,7 @@ public class PartieEntity {
     //Gagnant
     private JoueurEntity gagnantEntity;
 
+    @OrderBy("id ASC")
     @OneToMany
     @JoinColumn(name="partie_id", referencedColumnName = "id")
     private List<MancheEntity> mancheEntities;
