@@ -15,22 +15,32 @@ public class HistoriquePartieDTO {
     private Integer nbJoueurs;
     @Schema(description = "Nombre d'IA dans la partie", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer nbIA;
+    @Schema(description = "Pseudos des joueurs et IA de la partie", example = "[\"jean123\",\"AliceIA\"]", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<JoueurResponseDTO> joueurs;
     @Schema(description = "Pseudo du gagnant (vide si la partie est en cours)", example = "jean123", accessMode = Schema.AccessMode.READ_ONLY)
     private String pseudoGagnant;
-    @Schema(description = "Pseudos des joueurs et IA de la partie", example = "[\"jean123\",\"AliceIA\"]", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<String> pseudoJoueurs;
     @Schema(description = "Nombre de défis gagnés par le joueur courant dans cette partie", example = "2", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer nbDefisGagnes;
+    @Schema(description = "Nombre de point gagné par le gagnant dans cette partie", example = "100", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer pointsGagne;
+    @Schema(description = "Nombre de monnaie gagné par le gagnant dans cette partie", example = "100", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer monnaiesGagne;
+    @Schema(description = "Pseudos des joueurs et IA de la partie", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ResultatMancheDTO> manches;
 
     public HistoriquePartieDTO(Long id, LocalDateTime date, Integer nbJoueurs, Integer nbIA,
-                               String pseudoGagnant, List<String> pseudoJoueurs, Integer nbDefisGagnes) {
+                               String pseudoGagnant, List<JoueurResponseDTO> joueurs, Integer nbDefisGagnes, Integer pointsGagne,
+                               Integer monnaiesGagne, List<ResultatMancheDTO> manches) {
         this.id = id;
         this.date = date;
         this.nbJoueurs = nbJoueurs;
         this.nbIA = nbIA;
         this.pseudoGagnant = pseudoGagnant;
-        this.pseudoJoueurs = pseudoJoueurs;
+        this.joueurs = joueurs;
         this.nbDefisGagnes = nbDefisGagnes;
+        this.pointsGagne = pointsGagne;
+        this.monnaiesGagne = monnaiesGagne;
+        this.manches = manches;
     }
 
     public Long getId() { return id; }
@@ -38,6 +48,18 @@ public class HistoriquePartieDTO {
     public Integer getNbJoueurs() { return nbJoueurs; }
     public Integer getNbIA() { return nbIA; }
     public String getPseudoGagnant() { return pseudoGagnant; }
-    public List<String> getPseudoJoueurs() { return pseudoJoueurs; }
+    public List<JoueurResponseDTO> getJoueurs() { return joueurs; }
     public Integer getNbDefisGagnes() { return nbDefisGagnes; }
+
+    public Integer getMonnaiesGagne() {
+        return monnaiesGagne;
+    }
+
+    public Integer getPointsGagne() {
+        return pointsGagne;
+    }
+
+    public List<ResultatMancheDTO> getManches() {
+        return manches;
+    }
 }

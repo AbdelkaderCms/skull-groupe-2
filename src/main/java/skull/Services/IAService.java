@@ -1,12 +1,13 @@
-package Services;
+package skull.Services;
 
-import Models.DecisionIA;
-import Models.EtatIA;
+import skull.Models.DecisionIA;
+import skull.Models.EtatIA;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntUnaryOperator;
+import java.util.stream.Stream;
 
 // Service de l'IA : décide de l'action d'une IA selon l'état de la manche 
 @Service
@@ -25,7 +26,6 @@ public class IAService {
     private final IntUnaryOperator tirage;
 
     // Constructeur utilisé par Spring : vrai hasard
-    @Autowired
     public IAService() {
         this(borne -> ThreadLocalRandom.current().nextInt(borne));
     }
@@ -37,6 +37,12 @@ public class IAService {
 
     // Décide de l'action de l'IA selon l'état de la manche
     public DecisionIA decider(EtatIA etat) {
+        if (etat.isPremierTour()){
+            return deciderPose(etat);
+        }
+        if (etat.isModeRevelation()) {
+            return deciderRevelation(etat);
+        }
         if (!etat.isEnchereEnCours()) {
             return deciderSansEnchere(etat);
         }
@@ -59,7 +65,7 @@ public class IAService {
     // Aucune enchère en cours : poser une tuile (80 %) ou lancer une enchère égale au nombre de tuiles posées
     private DecisionIA deciderSansEnchere(EtatIA etat) {
         if (etat.isPeutPoserTuile() && pourcentage() <= SEUIL_POSE_TUILE) {
-            return DecisionIA.poserTuile();
+            return DecisionIA.poserTuile(etat.getTuiles().get(tirage.applyAsInt(etat.getTuiles().size())));
         }
         // sinon, ou si l'IA ne peut plus poser de tuile : enchère égale au nombre de tuiles posées
         return DecisionIA.encherir(etat.getNombreTuilesPosees());
@@ -78,5 +84,15 @@ public class IAService {
             return DecisionIA.surencherir(nouvelleEnchere);
         }
         return DecisionIA.seRetirer();
+    }
+
+    private DecisionIA deciderRevelation(EtatIA etat){
+        if(etat.getJoueursAReveler().contains(etat.getPseudo())) {
+            return DecisionIA.reveler(etat.getPseudo());
+        }
+        return DecisionIA.reveler(etat.getJoueursAReveler().get(tirage.applyAsInt(etat.getJoueursAReveler().size())));
+    }
+    private DecisionIA deciderPose(EtatIA etat){
+        return DecisionIA.poserTuile(etat.getTuiles().get(tirage.applyAsInt(etat.getTuiles().size())));
     }
 }
