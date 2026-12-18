@@ -21,11 +21,11 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import skull.Controllers.GameController;
 import skull.DTOs.CreerPartieDTO;
-import skull.DTOs.PartieResponseDTO;
+import skull.DTOs.CreerPartieResponseDTO;
 import skull.Entities.JoueurEntity;
 import skull.Entities.PartieEntity;
+import skull.Mappers.CreerPartieResponseMapper;
 import skull.Mappers.EnchereMapper;
-import skull.Mappers.PartieResponseMapper;
 import skull.Mappers.RevelationMapper;
 import skull.Services.GameService;
 
@@ -34,7 +34,7 @@ import skull.Services.GameService;
 class CreerPartieTest {
 
     @Mock
-    private GameService service;
+    private GameService service; // mocké : on ne teste pas le service ici
 
     @Mock
     private EnchereMapper enchereMapper; // requis par le constructeur
@@ -46,17 +46,19 @@ class CreerPartieTest {
 
     @BeforeEach
     void preparer() {
+        // Vrai mapper pour vérifier le DTO de réponse
         controller = new GameController(
                 service,
-                new PartieResponseMapper(),
+                new CreerPartieResponseMapper(),
                 enchereMapper,
                 revelationMapper
         );
     }
 
-    // Cas nominal : 4 joueurs / 1 IA → 201
+    // Cas nominal : 4 joueurs / 1 IA → 201 Created
     @Test
     void creerPartie_niveau1_renvoie201() {
+        // Partie fictive renvoyée par le service
         PartieEntity partie = new PartieEntity(4, 1);
         ReflectionTestUtils.setField(partie, "id", 12L);
 
@@ -71,17 +73,20 @@ class CreerPartieTest {
         joueurs.add(ia);
         ReflectionTestUtils.setField(partie, "joueurs", joueurs);
 
+        // Quand creePartie est appelé → on renvoie notre partie
         doReturn(partie)
                 .when(service).creePartie(any(CreerPartieDTO.class), eq("moussa"));
 
+        // Utilisateur connecté (Spring Security)
         UserDetails user = User.withUsername("moussa")
                 .password("x")
                 .roles("MEMBRE")
                 .build();
 
         CreerPartieDTO dto = new CreerPartieDTO(1, 4); // nbIA, nbJoueurs
-        ResponseEntity<PartieResponseDTO> reponse = controller.creerPartie(user, dto);
+        ResponseEntity<CreerPartieResponseDTO> reponse = controller.creerPartie(user, dto);
 
+        // Vérifications HTTP + contenu du DTO
         assertEquals(HttpStatus.CREATED, reponse.getStatusCode());
         assertEquals(12L, reponse.getBody().getId());
         assertTrue(reponse.getBody().getPseudoJoueurs().contains("moussa"));
