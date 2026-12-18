@@ -21,11 +21,11 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import skull.Controllers.GameController;
 import skull.DTOs.CreerPartieDTO;
-import skull.DTOs.CreerPartieResponseDTO;
+import skull.DTOs.PartieResponseDTO;
 import skull.Entities.JoueurEntity;
 import skull.Entities.PartieEntity;
-import skull.Mappers.CreerPartieResponseMapper;
 import skull.Mappers.EnchereMapper;
+import skull.Mappers.PartieResponseMapper;
 import skull.Mappers.RevelationMapper;
 import skull.Services.GameService;
 
@@ -48,7 +48,7 @@ class CreerPartieTest {
     void preparer() {
         controller = new GameController(
                 service,
-                new CreerPartieResponseMapper(),
+                new PartieResponseMapper(),
                 enchereMapper,
                 revelationMapper
         );
@@ -80,7 +80,7 @@ class CreerPartieTest {
                 .build();
 
         CreerPartieDTO dto = new CreerPartieDTO(1, 4); // nbIA, nbJoueurs
-        ResponseEntity<CreerPartieResponseDTO> reponse = controller.creerPartie(user, dto);
+        ResponseEntity<PartieResponseDTO> reponse = controller.creerPartie(user, dto);
 
         assertEquals(HttpStatus.CREATED, reponse.getStatusCode());
         assertEquals(12L, reponse.getBody().getId());
