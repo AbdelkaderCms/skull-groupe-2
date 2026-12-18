@@ -438,7 +438,7 @@ public class GameController {
         TextInputDialog dialogue = new TextInputDialog();
         dialogue.setHeaderText("Signaler " + joueur);
         dialogue.setContentText("Motif :");
-        dialogue.showAndWait().filter(motif -> !motif.isBlank()).ifPresent(motif -> AppConfig.SIGNALEMENTS.soumettre(joueur, motif));
+        dialogue.showAndWait().filter(motif -> !motif.isBlank()).ifPresent(motif -> AppConfig.SIGNALEMENTS_MOCK.soumettre(joueur, motif));
         if (enCours) temporisation.play();
     }
 

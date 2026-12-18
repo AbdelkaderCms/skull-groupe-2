@@ -4,7 +4,6 @@ import fr.miage.skull.models.GameHistory;
 import fr.miage.skull.models.RoundResult;
 import fr.miage.skull.models.User;
 import fr.miage.skull.services.HistoryService;
-import fr.miage.skull.services.ReportService;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -12,9 +11,9 @@ import java.util.List;
 
 /** Fournit un historique fictif et partage les signalements avec l'administration mock. */
 public class MockHistoryService implements HistoryService {
-    private final ReportService signalements;
+    private final MockReportService signalements;
 
-    public MockHistoryService(ReportService signalements) {
+    public MockHistoryService(MockReportService signalements) {
         this.signalements = signalements;
     }
 
