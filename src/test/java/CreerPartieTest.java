@@ -29,7 +29,7 @@ import skull.Mappers.EnchereMapper;
 import skull.Mappers.RevelationMapper;
 import skull.Services.GameService;
 
-// Test unitaire : création de partie via GameController (sans MockMvc)
+// Test unitaire : création de partie via GameController
 @ExtendWith(MockitoExtension.class)
 class CreerPartieTest {
 
