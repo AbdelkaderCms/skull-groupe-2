@@ -37,6 +37,9 @@ public class IAService {
 
     // Décide de l'action de l'IA selon l'état de la manche
     public DecisionIA decider(EtatIA etat) {
+        if (etat.isPremierTour()){
+            return deciderPose(etat);
+        }
         if (etat.isModeRevelation()) {
             return deciderRevelation(etat);
         }
@@ -88,5 +91,8 @@ public class IAService {
             return DecisionIA.reveler(etat.getPseudo());
         }
         return DecisionIA.reveler(etat.getJoueursAReveler().get(tirage.applyAsInt(etat.getJoueursAReveler().size())));
+    }
+    private DecisionIA deciderPose(EtatIA etat){
+        return DecisionIA.poserTuile(etat.getTuiles().get(tirage.applyAsInt(etat.getTuiles().size())));
     }
 }

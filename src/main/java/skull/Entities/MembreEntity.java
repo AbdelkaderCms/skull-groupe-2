@@ -14,9 +14,6 @@ public class MembreEntity extends JoueurEntity{
     private Boolean estBanni;
     private String role;
 
-    @ManyToOne
-    private SetEntity setCourant;
-
     @ManyToMany
     @JoinTable(
             name="membre_sets",
@@ -72,13 +69,6 @@ public class MembreEntity extends JoueurEntity{
 
     public void setEstBanni(Boolean estBanni) {
         this.estBanni = estBanni;
-    }
-
-    public void setSetCourant(SetEntity set){
-            this.setCourant=set;
-    }
-    public SetEntity getSetCourant(){
-        return this.setCourant;
     }
 
     public void addSetPossedes(SetEntity set){

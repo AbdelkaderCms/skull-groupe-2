@@ -4,11 +4,12 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import skull.DTOs.CreerEnchereDTO;
 import skull.DTOs.CreerPartieDTO;
-import skull.DTOs.CreerPartieResponseDTO;
+import skull.DTOs.PartieResponseDTO;
 import skull.DTOs.EnchereCouranteDTO;
 import skull.DTOs.EtatMancheDTO;
 import skull.DTOs.RevelationDTO;
-import skull.Mappers.CreerPartieResponseMapper;
+import skull.Entities.PartieEntity;
+import skull.Mappers.PartieResponseMapper;
 import skull.Mappers.EnchereMapper;
 import skull.Mappers.RevelationMapper;
 import skull.Services.GameService;
@@ -20,15 +21,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("api/game")
-@Tag(name="Game",description="Api de gestion d'une partie de skull")
+@Tag(name="Game",description="Gestion d'une partie de skull")
 public class GameController {
     private final GameService service;
-    private final CreerPartieResponseMapper mapper;
+    private final PartieResponseMapper mapper;
     private final EnchereMapper enchereMapper;
     private final RevelationMapper revelationMapper;
-    public GameController(GameService service,CreerPartieResponseMapper mapper,EnchereMapper enchereMapper,RevelationMapper revelationMapper){
+    public GameController(GameService service, PartieResponseMapper mapper, EnchereMapper enchereMapper, RevelationMapper revelationMapper){
         this.service=service;
         this.mapper=mapper;
         this.enchereMapper=enchereMapper;
@@ -43,8 +46,8 @@ public class GameController {
         @ApiResponse(responseCode = "201", description="Partie crée")
     })
     @PostMapping
-    public ResponseEntity<CreerPartieResponseDTO> creerPartie(@AuthenticationPrincipal UserDetails userDetails, @RequestBody CreerPartieDTO dto){
-        CreerPartieResponseDTO responseDto=mapper.toDto(service.creePartie(dto,userDetails.getUsername()));
+    public ResponseEntity<PartieResponseDTO> creerPartie(@AuthenticationPrincipal UserDetails userDetails, @RequestBody CreerPartieDTO dto){
+        PartieResponseDTO responseDto=mapper.toDto(service.creePartie(dto,userDetails.getUsername()));
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
     //Rejoindre une partie
@@ -57,6 +60,27 @@ public class GameController {
     public ResponseEntity<Void> rejoindrePartie(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long partieId){
         this.service.rejoindrePartie(partieId, userDetails.getUsername());
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary="Consulter toutes les parties en attente")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Partie en attente")
+    })
+    @GetMapping("/parties")
+    public ResponseEntity<List<PartieResponseDTO>> consulterToutesParties(){
+        List<PartieEntity> parties = service.consulterToutesParties();
+        return ResponseEntity.ok().body(mapper.toDto(parties));
+    }
+
+    @Operation(summary="Consulter la partie en attente")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Partie en attente"),
+            @ApiResponse(responseCode = "404", description = "Partie introuvable")
+    })
+    @GetMapping("/parties/{id}")
+    public ResponseEntity<PartieResponseDTO> consulterToutesParties(@PathVariable Long id){
+        PartieEntity partie = service.consulterPartie(id);
+        return ResponseEntity.ok().body(mapper.toDto(partie));
     }
 
     //Consulter l'enchère courante
@@ -84,7 +108,7 @@ public class GameController {
         return ResponseEntity.ok().body(etat);
     }
     //Poser une tuile
-    @Operation(summary="Le joueur pose une tuile")
+    @Operation(summary="Poser une tuile")
     @ApiResponses({
             @ApiResponse(responseCode = "400",description ="Id tuile invalide"),
             @ApiResponse(responseCode = "201", description="Tuile posée"),
@@ -111,7 +135,7 @@ public class GameController {
         return ResponseEntity.ok().body(revelation);
     }
     //Passer son tour
-    @Operation(summary="Le joueur passe son tour")
+    @Operation(summary="Passer son tour")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description="Le joueur a passé son tour"),
             @ApiResponse(responseCode = "404", description = "Manche ou partie introuvable"),

@@ -5,9 +5,7 @@ import jakarta.persistence.*;
 @Entity
 public class TuileEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    private Boolean estCache;
     @Enumerated(EnumType.STRING)
     private TypeTuile type;
 
@@ -17,14 +15,6 @@ public class TuileEntity {
 
     public void setId(Integer id) {
         this.id = id;
-    }
-
-    public Boolean getEstCache() {
-        return estCache;
-    }
-
-    public void setEstCache(Boolean estCache) {
-        this.estCache = estCache;
     }
 
     public TypeTuile getType() {

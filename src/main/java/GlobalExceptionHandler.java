@@ -21,30 +21,65 @@ public class GlobalExceptionHandler {
     //400
     @ExceptionHandler(InvalidPayloadException.class)
     public ProblemDetail handleInvalidPayload(InvalidPayloadException exception) {
-        return construire(HttpStatus.BAD_REQUEST, "Champ manquant ou invalide", exception.getMessage());
+        ProblemDetail problem=ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                exception.getMessage()
+        );
+        problem.setTitle("Payload invalide");
+        problem.setTitle("http:///com/errors/bad_request");
+        problem.setProperty("timestamp",Instant.now());
+        return problem;
     }
 
     //401
     @ExceptionHandler(UnauthorizedException.class)
     public ProblemDetail handleUnauthorized(UnauthorizedException exception) {
-        return construire(HttpStatus.UNAUTHORIZED, "Non authentifié", exception.getMessage());
+        ProblemDetail problem=ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED,
+                exception.getMessage()
+        );
+        problem.setTitle("Accès non autorisé");
+        problem.setTitle("http:///com/errors/unauthorized");
+        problem.setProperty("timestamp",Instant.now());
+        return problem;
     }
 
     //403
     @ExceptionHandler(ForbiddenException.class)
     public ProblemDetail handleForbidden(ForbiddenException exception) {
-        return construire(HttpStatus.FORBIDDEN, "Accès interdit", exception.getMessage());
+        ProblemDetail problem=ProblemDetail.forStatusAndDetail(
+                HttpStatus.FORBIDDEN,
+                exception.getMessage()
+        );
+        problem.setTitle("Action interdite");
+        problem.setTitle("http:///com/errors/forbidden");
+        problem.setProperty("timestamp",Instant.now());
+        return problem;
     }
 
     //404
     @ExceptionHandler(NotFoundException.class)
     public ProblemDetail handleNotFound(NotFoundException exception) {
-        return construire(HttpStatus.NOT_FOUND, "Ressource introuvable", exception.getMessage());
+        ProblemDetail problem=ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                exception.getMessage()
+        );
+        problem.setTitle("Ressource introuvable");
+        problem.setTitle("http:///com/errors/not-found");
+        problem.setProperty("timestamp",Instant.now());
+        return problem;
     }
 
     //409
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail handleConflict(ConflictException exception) {
-        return construire(HttpStatus.CONFLICT, "Conflit", exception.getMessage());
+        ProblemDetail problem=ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                exception.getMessage()
+        );
+        problem.setTitle("Conflit");
+        problem.setTitle("http:///com/errors/conflict");
+        problem.setProperty("timestamp",Instant.now());
+        return problem;
     }
 }

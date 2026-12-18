@@ -8,4 +8,7 @@ public class EnchereNotificationDTO {
         this.pseudo = pseudo;
         this.nbEnchere = nbEnchere;
     }
+    public String getPseudo(){return this.pseudo;}
+    public Integer getNbEnchere(){return this.nbEnchere;}
+
 }

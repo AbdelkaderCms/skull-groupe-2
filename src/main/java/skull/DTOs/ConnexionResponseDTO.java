@@ -2,7 +2,7 @@ package skull.DTOs;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-// Réponse renvoyée après une connexion réussie (sans le mot de passe)
+@Schema(description = "Données envoyées au client après une connexion réussie (sans le mot de passe)")
 public class ConnexionResponseDTO {
     @Schema(description = "Identifiant du membre (null pour l'administrateur)", example = "4", accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
