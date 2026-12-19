@@ -201,4 +201,31 @@ class LadderPlayerWebClientTest {
                 "{\"EstBanni\":true}");
         assertEquals(403, reponse.statut());
     }
+
+
+
+    // ---------- Cas supplémentaires : identifiants inconnus et refus sans connexion ----------
+
+    // POST /api/login avec un pseudo qui n'existe pas : 401
+    @Test
+    void connexion_pseudoInconnu_renvoie401() {
+        Reponse reponse = appeler(HttpMethod.POST, "/api/login", null,
+                "{\"pseudo\":\"" + pseudoUnique() + "\",\"mdp\":\"motdepasse\"}");
+        assertEquals(401, reponse.statut());
+    }
+
+    // GET /api/membres/scores sans jeton : refusé
+    @Test
+    void scores_sansJeton_estRefuse() {
+        int statut = appeler(HttpMethod.GET, "/api/membres/scores", null, null).statut();
+        assertTrue(statut == 401 || statut == 403, "statut reçu : " + statut);
+    }
+
+    // POST /api/signalements sans jeton : refusé
+    @Test
+    void signalement_sansJeton_estRefuse() {
+        int statut = appeler(HttpMethod.POST, "/api/signalements", null,
+                "{\"idJoueurSignale\":1,\"motif\":\"Triche\",\"description\":\"Test WebClient\"}").statut();
+        assertTrue(statut == 401 || statut == 403, "statut reçu : " + statut);
+    }
 }
