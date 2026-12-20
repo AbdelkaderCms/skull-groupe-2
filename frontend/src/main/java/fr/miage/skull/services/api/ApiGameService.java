@@ -26,7 +26,9 @@ public final class ApiGameService implements GameService {
         var corps = client.json.writeValueAsString(Map.of("nbJoueurs", nbJoueurs, "nbIA", nbIA));
         var dto = client.json.readValue(client.requete("/api/game", corps, 201), PartieDTO.class);
         var partie = convertir(dto);
-        if (partie.nbJoueurs() != nbJoueurs || partie.nbIA() != nbIA || !partie.pseudoJoueurs().contains(pseudo))
+        // Le serveur crée uniquement les IA. Le créateur rejoindra après son abonnement STOMP.
+        if (partie.nbJoueurs() != nbJoueurs || partie.nbIA() != nbIA
+                || partie.pseudosIA().size() != nbIA || !partie.pseudoJoueurs().equals(partie.pseudosIA()))
             throw new IllegalStateException("Partie créée, réponse incohérente : vérifier avant de réessayer.");
         return partie;
     }

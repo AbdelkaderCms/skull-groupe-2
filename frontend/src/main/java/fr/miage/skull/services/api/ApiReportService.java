@@ -11,7 +11,7 @@ import java.util.Map;
 public final class ApiReportService implements ReportService {
     private final ApiClient client;
 
-    private record SignalementDTO(Integer id, Long idMembre, String message) {}
+    private record SignalementDTO(Integer id, Long idMembre, String pseudo, String message) {}
 
     public ApiReportService(ApiClient client) {
         this.client = client;
@@ -31,8 +31,8 @@ public final class ApiReportService implements ReportService {
                 || signalement.message() == null || signalement.message().isBlank()) {
             throw new IllegalStateException("Signalement incomplet dans la réponse du serveur.");
         }
-        // Le DTO ne contient plus le pseudo : l'affichage utilise l'identifiant réel.
-        return new Report(signalement.id().longValue(), signalement.idMembre(), null, signalement.message());
+        // Le pseudo sert à l’affichage ; les décisions utilisent les identifiants.
+        return new Report(signalement.id().longValue(), signalement.idMembre(), signalement.pseudo(), signalement.message());
     }
 
     @Override

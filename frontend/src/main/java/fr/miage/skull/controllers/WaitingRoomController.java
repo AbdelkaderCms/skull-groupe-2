@@ -64,7 +64,7 @@ public class WaitingRoomController {
     private boolean premiereMancheRecue;
     private boolean connexionTransmise;
     private boolean demarrageInterrompu;
-    private boolean demandeDemarrageSoloEnvoyee;
+    private boolean inscriptionNecessaire;
     private boolean attenteDemarrageExpiree;
     private final PauseTransition delaiDemarrage = new PauseTransition(Duration.seconds(12));
     private long numeroConnexion;
@@ -86,6 +86,9 @@ public class WaitingRoomController {
 
         vueActive = true;
         participants.addAll(partie.pseudoJoueurs());
+        // Après la création API, seuls les bots sont inscrits. La recherche, elle,
+        // transmet une partie que le joueur a déjà rejointe. Le mock inscrit le créateur.
+        inscriptionNecessaire = AppConfig.MODE_API && !participants.contains(AppConfig.pseudo());
         idPartie.setText(String.valueOf(partie.id()));
         simuler.setVisible(!AppConfig.MODE_API);
         simuler.setManaged(!AppConfig.MODE_API);
@@ -143,6 +146,7 @@ public class WaitingRoomController {
             actualiserDelaiDemarrage(complet);
             if (messageConnexion != null) statut.setText(messageConnexion);
             else if (demarrageInterrompu) statut.setText("Démarrage interrompu — état complet du jeu indisponible.");
+            else if (inscriptionNecessaire) statut.setText("Inscription à la partie…");
             else if (attenteDemarrageExpiree) statut.setText("Première manche non reçue — impossible de démarrer sans l'état du serveur.");
             else if (partieDemarree) statut.setText("Début de partie reçu — attente de la première manche…");
             else if (complet) statut.setText("Salle complète — en attente de la confirmation du serveur.");
@@ -164,19 +168,13 @@ public class WaitingRoomController {
 
     // Une salle complète doit recevoir DEBUT_MANCHE ; ne pas supposer que la partie a commencé.
     private void actualiserDelaiDemarrage(boolean complet) {
-        if (!complet || premiereMancheRecue || !connexionActive || demarrageInterrompu) {
+        if (!complet || inscriptionNecessaire || premiereMancheRecue || !connexionActive || demarrageInterrompu) {
             delaiDemarrage.stop();
             attenteDemarrageExpiree = false;
         } else if (!actualisationEnCours && !attenteDemarrageExpiree
                 && delaiDemarrage.getStatus() != Animation.Status.RUNNING) {
             delaiDemarrage.playFromStart();
         }
-    }
-
-    private boolean salleSoloComplete() {
-        return partie.nbIA() == partie.nbJoueurs() - 1
-                && partie.pseudoJoueurs().size() == partie.nbJoueurs()
-                && partie.pseudosIA().size() == partie.nbIA();
     }
 
     private void connecter() {
@@ -192,14 +190,9 @@ public class WaitingRoomController {
             if (!vueActive || departEnCours || connexion != connexionCourante || connexionCourante.estFermee()) return;
             connexionActive = true;
             messageConnexion = null;
-            // Pour une partie solo, la demande idempotente de rejoindre doit déclencher
-            // le démarrage côté serveur seulement après l'abonnement. Le backend doit
-            // différer le démarrage des salles déjà complètes à leur création.
-            if (salleSoloComplete() && !premiereMancheRecue && !demandeDemarrageSoloEnvoyee
-                    && !demarrageInterrompu) {
-                demandeDemarrageSoloEnvoyee = true;
-                chargerServeur(true);
-            } else consulterServeur();
+            // Le serveur peut lancer la première manche dès l'inscription du créateur.
+            // On envoie donc le PATCH seulement après l'envoi du SUBSCRIBE.
+            chargerServeur(inscriptionNecessaire);
         }));
     }
 
@@ -259,6 +252,8 @@ public class WaitingRoomController {
 
     private void programmerLancementApi() {
         if (lancementProgramme || demarrageInterrompu || !premiereMancheRecue
+                || inscriptionNecessaire || actualisationEnCours
+                || !participants.contains(AppConfig.pseudo())
                 || participants.size() != partie.nbJoueurs()) return;
         lancementProgramme = true;
         Platform.runLater(() -> {
@@ -306,32 +301,33 @@ public class WaitingRoomController {
         if (!connexionActive) {
             connecter();
             afficher();
-        } else consulterServeur();
+        } else chargerServeur(inscriptionNecessaire);
     }
 
     private void consulterServeur() {
         chargerServeur(false);
     }
 
-    private void chargerServeur(boolean demanderDemarrage) {
+    private void chargerServeur(boolean inscrire) {
         if (actualisationEnCours || departEnCours) return;
         actualisationEnCours = true;
         actualiser.setDisable(true);
         quitter.setDisable(true);
         long id = partie.id();
         String pseudo = AppConfig.pseudo();
-        Background.executer(() -> demanderDemarrage
+        Background.executer(() -> inscrire
                 ? AppConfig.PARTIE.rejoindre(id, pseudo)
                 : AppConfig.PARTIE.consulter(id), resultat -> {
             if (!vueActive || departEnCours) return;
             partie = resultat;
             participants.clear();
             participants.addAll(resultat.pseudoJoueurs());
-            if (connexionActive) messageConnexion = null;
+            if (participants.contains(pseudo)) inscriptionNecessaire = false;
+            if (connexionActive && !demarrageInterrompu) messageConnexion = null;
             terminerActualisation();
         }, erreur -> {
             if (!vueActive || departEnCours) return;
-            messageConnexion = (demanderDemarrage ? "Démarrage non confirmé : " : "Actualisation impossible : ")
+            messageConnexion = (inscrire ? "Inscription non confirmée : " : "Actualisation impossible : ")
                     + erreur.getMessage();
             terminerActualisation();
         });
@@ -402,8 +398,13 @@ public class WaitingRoomController {
             actualiser.setDisable(true);
             long id = partie.id();
             String pseudo = AppConfig.pseudo();
+            boolean verifierInscription = inscriptionNecessaire;
             Background.executer(() -> {
-                AppConfig.PARTIE.quitter(id, pseudo);
+                // Une création peut réussir avant que le membre rejoigne la salle.
+                // Ne pas demander le départ d'un joueur qui n'en fait pas partie.
+                if (!verifierInscription || AppConfig.PARTIE.consulter(id).pseudoJoueurs().contains(pseudo)) {
+                    AppConfig.PARTIE.quitter(id, pseudo);
+                }
                 return null;
             }, resultat -> {
                 fermerConnexion();
