@@ -67,7 +67,6 @@ public class IAService {
 
     // Aucune enchère en cours : poser une tuile (80 %) ou lancer une enchère égale au nombre de tuiles posées
     private DecisionIA deciderSansEnchere(EtatIA etat) {
-        System.out.println(etat.isPeutPoserTuile());
         if (etat.isPeutPoserTuile() && pourcentage() <= SEUIL_POSE_TUILE) {
             return DecisionIA.poserTuile(etat.getTuiles().get(tirage.applyAsInt(etat.getTuiles().size())));
         }
