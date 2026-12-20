@@ -48,6 +48,7 @@ public class PartieEntity {
         this.date= LocalDateTime.now();
         this.joueurs=new ArrayList<>();
         this.evenementEntities=new ArrayList<>();
+        this.mancheEntities = new ArrayList<>();
     }
 
     public Long getId(){

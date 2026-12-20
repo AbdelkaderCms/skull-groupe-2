@@ -69,13 +69,6 @@ public class GameService {
         }
         partieEntity.ajoutJoueur(this.joueurRepository.getJoueurEntitiesByPseudo(pseudo));
         this.partieRepository.save(partieEntity);
-        if (partieEntity.getJoueurs().size() == partieEntity.getNbJoueurs()) {
-            //notifier aux joueurs debut de partie
-            partieEntity.setJoueurCourant(partieEntity.getJoueurs().getFirst());
-            this.partieRepository.save(partieEntity);
-            notifierJoueurs(partieEntity, TypeAction.DEBUT_PARTIE, new JoueurNotificationDTO(partieEntity.getJoueurCourant().getPseudo()));
-            nouvelleManche(partieEntity);
-        }
         return partieEntity;
     }
 
@@ -120,10 +113,7 @@ public class GameService {
         notifierJoueurs(partie, TypeAction.JOUEUR_REJOINT, new JoueurNotificationDTO(membre.getPseudo()));
         if (partie.getJoueurs().size() == partie.getNbJoueurs()) {
             //notifier aux joueurs debut de partie
-            partie.setJoueurCourant(partie.getJoueurs().getFirst());
-            this.partieRepository.save(partie);
-            notifierJoueurs(partie, TypeAction.DEBUT_PARTIE, new JoueurNotificationDTO(partie.getJoueurCourant().getPseudo()));
-            nouvelleManche(partie);
+            demarrer(partie);
         }
     }
 
@@ -607,5 +597,28 @@ public class GameService {
             throw new NotFoundException("Manche introuvable");
         }
         return partie.getMancheEntities().getLast();
+    }
+
+    private void demarrer(PartieEntity partie) {
+        if (partie.getJoueurs().size() != partie.getNbJoueurs()) {
+            return;
+        }
+        if (!partie.getMancheEntities().isEmpty()) {
+            return;
+        }
+        partie.setJoueurCourant(
+                partie.getJoueurs().getFirst()
+        );
+
+        partieRepository.save(partie);
+
+        notifierJoueurs(
+                partie,
+                TypeAction.DEBUT_PARTIE,
+                new JoueurNotificationDTO(
+                        partie.getJoueurCourant().getPseudo()
+                )
+        );
+        nouvelleManche(partie);
     }
 }
