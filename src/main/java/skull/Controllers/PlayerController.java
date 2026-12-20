@@ -83,6 +83,18 @@ public class PlayerController {
         return ResponseEntity.ok(signalements);
     }
 
+
+    @Operation(summary = "Rejeter un signalement")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Signalement rejeté"),
+            @ApiResponse(responseCode = "404", description = "Signalement inexistant")
+    })
+    @DeleteMapping("/signalements/{id}")
+    @PreAuthorize(("hasRole('ADMIN')"))
+    public ResponseEntity<Void> rejeterSignalement(@PathVariable Integer id){
+        service.rejeterSignalement(id);
+        return ResponseEntity.noContent().build();
+    }
     // Bannir un membre (administrateur)
     @Operation(summary = "Bannir un membre")
     @ApiResponses({

@@ -28,7 +28,7 @@ public class EtatIA {
     }
 
     public boolean isEnchereEnCours() { return enchereEnCours; }
-    public boolean isPeutPoserTuile() { return tuiles.isEmpty(); }
+    public boolean isPeutPoserTuile() { return !tuiles.isEmpty(); }
     public int getNombreTuilesPosees() { return nombreTuilesPosees; }
     public int getEnchereActuelle() { return enchereActuelle; }
     public boolean isAPoseQueDesFleurs() { return aPoseQueDesFleurs; }

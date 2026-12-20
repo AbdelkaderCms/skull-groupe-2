@@ -36,16 +36,16 @@ class LadderServiceTest {
     // Teste que l'historique retourne les parties trouvées pour le pseudo
     @Test
     void consulterHistorique_retourneLesPartiesDuJoueur() {
-        when(partieRepo.findTop5ByJoueurs_PseudoOrderByDateDesc("jean123")).thenReturn(List.of(new PartieEntity(4, 1)));
+        when(partieRepo.findTop5ByJoueurs_PseudoAndGagnantEntityIsNotNullOrderByDateDesc("jean123")).thenReturn(List.of(new PartieEntity(4, 1)));
 
         assertEquals(1, service.consulterHistorique("jean123").size());
-        verify(partieRepo).findTop5ByJoueurs_PseudoOrderByDateDesc("jean123");
+        verify(partieRepo).findTop5ByJoueurs_PseudoAndGagnantEntityIsNotNullOrderByDateDesc("jean123");
     }
 
     // Teste qu'un joueur sans partie obtient une liste vide
     @Test
     void consulterHistorique_aucunePartie_retourneListeVide() {
-        when(partieRepo.findTop5ByJoueurs_PseudoOrderByDateDesc("bob")).thenReturn(List.of());
+        when(partieRepo.findTop5ByJoueurs_PseudoAndGagnantEntityIsNotNullOrderByDateDesc("bob")).thenReturn(List.of());
 
         assertTrue(service.consulterHistorique("bob").isEmpty());
     }

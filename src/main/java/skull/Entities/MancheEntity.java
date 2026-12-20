@@ -2,6 +2,7 @@ package skull.Entities;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -25,7 +26,7 @@ public class MancheEntity {
 
     public MancheEntity(){
         this.estEnCours=true;
-        this.coupEntities = List.of();
+        this.coupEntities = new ArrayList<>();
     }
 
     public Integer getId() {
