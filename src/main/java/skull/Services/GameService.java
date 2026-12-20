@@ -56,7 +56,7 @@ public class GameService {
 
 
     @Transactional
-    public PartieEntity creePartie(CreerPartieDTO dto, String pseudo) throws InvalidPayloadException {
+    public PartieEntity creePartie(CreerPartieDTO dto) throws InvalidPayloadException {
         if(dto.getNbJoueurs()>6 || dto.getNbJoueurs()<3){
             throw new InvalidPayloadException("Nombre de joueurs invalide");
         }
@@ -67,7 +67,6 @@ public class GameService {
         for(int i=0;i<dto.getNbIA();i++){
             partieEntity.ajoutJoueur(this.joueurRepository.getJoueurEntitiesByPseudo(this.iaListe.get(i)));
         }
-        partieEntity.ajoutJoueur(this.joueurRepository.getJoueurEntitiesByPseudo(pseudo));
         this.partieRepository.save(partieEntity);
         return partieEntity;
     }
@@ -600,9 +599,6 @@ public class GameService {
     }
 
     private void demarrer(PartieEntity partie) {
-        if (partie.getJoueurs().size() != partie.getNbJoueurs()) {
-            return;
-        }
         if (!partie.getMancheEntities().isEmpty()) {
             return;
         }

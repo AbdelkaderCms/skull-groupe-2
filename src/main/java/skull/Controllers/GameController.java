@@ -46,8 +46,8 @@ public class GameController {
         @ApiResponse(responseCode = "201", description="Partie crée")
     })
     @PostMapping
-    public ResponseEntity<PartieResponseDTO> creerPartie(@AuthenticationPrincipal UserDetails userDetails, @RequestBody CreerPartieDTO dto){
-        PartieResponseDTO responseDto=mapper.toDto(service.creePartie(dto,userDetails.getUsername()));
+    public ResponseEntity<PartieResponseDTO> creerPartie(@RequestBody CreerPartieDTO dto){
+        PartieResponseDTO responseDto=mapper.toDto(service.creePartie(dto));
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
     //Rejoindre une partie
