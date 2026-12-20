@@ -1,5 +1,7 @@
 package skull.Services;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import skull.Models.DecisionIA;
 import skull.Models.EtatIA;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +21,8 @@ public class IAService {
        // enchère en cours, au moins un crâne : 20 % de surenchérir
     private static final int SEUIL_POSE_TUILE = 80;          
     private static final int SEUIL_SURENCHERE_FLEURS = 70;   
-    private static final int SEUIL_SURENCHERE_CRANE = 20;    
+    private static final int SEUIL_SURENCHERE_CRANE = 20;
+    private static final Logger log = LoggerFactory.getLogger(IAService.class);
 
     // Générateur de hasard : tirage.applyAsInt(n) renvoie un entier entre 0 et n-1
     // (remplaçable dans les tests pour avoir des tirages prévisibles)
@@ -68,7 +71,7 @@ public class IAService {
             return DecisionIA.poserTuile(etat.getTuiles().get(tirage.applyAsInt(etat.getTuiles().size())));
         }
         // sinon, ou si l'IA ne peut plus poser de tuile : enchère égale au nombre de tuiles posées
-        return DecisionIA.encherir(etat.getNombreTuilesPosees());
+        return DecisionIA.encherir(tirage.applyAsInt(etat.getNombreTuilesPosees()));
     }
 
     // Enchère en cours : surenchérir de 1 ou se retirer

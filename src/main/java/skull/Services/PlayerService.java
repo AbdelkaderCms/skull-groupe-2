@@ -76,13 +76,25 @@ public class PlayerService {
     }
 
     // Bannit un membre : 400 si la demande est invalide, 404 si le membre n'existe pas
-    public void bannirMembre(Long idMembre, BannirMembreDTO dto) {
+    public void bannirMembre(Long id, BannirMembreDTO dto) {
         if (dto == null || !Boolean.TRUE.equals(dto.getEstBanni())) {
             throw new InvalidPayloadException("Requete invalide");
         }
-        MembreEntity membre = membreRepository.findById(idMembre)
+        MembreEntity membre = membreRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Membre inexistant"));
         membre.setEstBanni(true);
         membreRepository.save(membre);
+
+        signalementRepository.findAll()
+                .stream()
+                .filter(s -> s.getMembreEntity().getId().equals(id))
+                .forEach(signalementRepository::delete);
+    }
+
+    public void rejeterSignalement(Integer id) {
+        SignalementEntity signalement = signalementRepository.findById(id).orElseThrow(
+                () -> new NotFoundException("Signalement inexistant")
+        );
+        signalementRepository.delete(signalement);
     }
 }

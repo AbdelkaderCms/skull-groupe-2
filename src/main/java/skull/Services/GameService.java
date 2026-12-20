@@ -347,10 +347,7 @@ public class GameService {
         if(!partie.getJoueurCourant().getPseudo().equals(pseudo)){
             throw new ForbiddenException("Ce n'est pas le tour du joueur");
         }
-        System.out.println(partie.getMancheEntities().stream().map(e -> e.getId()).toList());
         MancheEntity mancheCourante=partie.getMancheEntities().getLast();
-        System.out.println("mancheID: " + mancheCourante.getId());
-        System.out.println(mancheCourante.getCoupEntities());
         boolean dejaPosee = mancheCourante.getCoupEntities().stream()
                 .filter(coup -> coup instanceof PoseTuileEntity)
                 .map(coup -> (PoseTuileEntity) coup)
@@ -490,7 +487,6 @@ public class GameService {
     void nouvelleManche(PartieEntity partie){
         MancheEntity nouvelleManche = new MancheEntity();
         MancheEntity manche=mancheRepository.save(nouvelleManche);
-        System.out.println("nouvelle mancheID: " + manche.getId());
         partie.ajoutManche(manche);
         if (tuilePerdue(partie, partie.getJoueurCourant()) == null){
             partie.setJoueurCourant(joueurCourant(partie));
