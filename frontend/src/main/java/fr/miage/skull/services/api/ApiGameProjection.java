@@ -35,7 +35,7 @@ public final class ApiGameProjection {
     private String resultatPrecedent = "";
     private GamePhase phase = GamePhase.PREMIERE_TUILE;
     private Tile tuilePerdue;
-    private Integer recompense;
+    private Integer pointsGagnes, monnaieGagnee;
 
     public ApiGameProjection(CreatedGame partie, String moi) {
         if (partie.pseudoJoueurs().size() != partie.nbJoueurs() || !partie.pseudoJoueurs().contains(moi))
@@ -177,10 +177,12 @@ public final class ApiGameProjection {
         tour = "";
     }
 
-    public synchronized void finPartie(String pseudo, Integer gain) {
+    public synchronized void finPartie(String pseudo, Integer points, Integer monnaie) {
         joueur(pseudo);
         gagnant = pseudo;
-        recompense = gain;
+        // Les gains indiqués par le serveur correspondent au vainqueur.
+        pointsGagnes = moi.equals(pseudo) ? points : Integer.valueOf(0);
+        monnaieGagnee = moi.equals(pseudo) ? monnaie : Integer.valueOf(0);
         tour = "";
         phase = GamePhase.TERMINE;
         message = pseudo + " remporte la partie.";
@@ -197,8 +199,12 @@ public final class ApiGameProjection {
                 .orElseThrow(() -> new IllegalStateException("Tuile indisponible."));
     }
 
-    public synchronized Integer recompense() {
-        return recompense;
+    public synchronized Integer pointsGagnes() {
+        return pointsGagnes;
+    }
+
+    public synchronized Integer monnaieGagnee() {
+        return monnaieGagnee;
     }
 
     public synchronized GameState etat() {

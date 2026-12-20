@@ -68,7 +68,9 @@ public final class ApiGamePlayService implements GamePlayService {
         throw new UnsupportedOperationException("Les adversaires jouent via le serveur.");
     }
 
-    public Integer recompense() { return projection.recompense(); }
+    public Integer pointsGagnes() { return projection.pointsGagnes(); }
+
+    public Integer monnaieGagnee() { return projection.monnaieGagnee(); }
 
     public void recevoir(ApiPartieSocket.Notification notification) {
         JsonNode donnees = notification.donnees();
@@ -96,7 +98,8 @@ public final class ApiGamePlayService implements GamePlayService {
                 projection.finManche(pseudo(donnees, "pseudoChallenger"), donnees.path("aGagne").asBoolean(),
                         entier(donnees, "tuilePerduId"));
             }
-            case "PARTIE_TERMINEE" -> projection.finPartie(pseudo(donnees, "pseudo"), entier(donnees, "pointGagne"));
+            case "PARTIE_TERMINEE" -> projection.finPartie(pseudo(donnees, "pseudo"),
+                    entier(donnees, "pointGagne"), entier(donnees, "monnaiGagne"));
             case "JOUEUR_QUITTE" -> projection.depart(pseudo(donnees, "pseudo"));
             default -> { /* Une arrivée ou DEBUT_PARTIE n'est pas un coup. */ }
         }

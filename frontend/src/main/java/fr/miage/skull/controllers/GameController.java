@@ -398,10 +398,16 @@ public class GameController {
                 new Label("Vous avez réussi " + defisReussis + "/2 défis"));
 
         if (serviceApi != null) {
-            // Le backend ne transmet actuellement que la récompense du gagnant (en monnaie).
-            Integer recompense = serviceApi.recompense();
-            if (gagne && recompense != null) {
-                Label pieces = new Label("+ ◈ " + recompense + " pièces");
+            // Les deux récompenses sont fournies par la notification de fin de partie.
+            Integer points = serviceApi.pointsGagnes();
+            Integer monnaie = serviceApi.monnaieGagnee();
+            if (gagne && points != null) {
+                Label etiquettePoints = new Label("+ ◈ " + points + " points");
+                etiquettePoints.getStyleClass().add("game-result-points");
+                resultat.getChildren().add(etiquettePoints);
+            }
+            if (gagne && monnaie != null) {
+                Label pieces = new Label("+ ◈ " + monnaie + " pièces");
                 pieces.getStyleClass().add("game-result-coins");
                 resultat.getChildren().add(pieces);
             }

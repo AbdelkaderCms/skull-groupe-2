@@ -62,14 +62,14 @@ public class AdminController {
             message += "\nBannissement indisponible : identifiant du membre absent.";
         }
         if (signalements.stream().anyMatch(signalement -> !AppConfig.SIGNALEMENTS.peutRejeter(signalement))) {
-            message += "\nRejet indisponible sur le serveur.";
+            message += "\nRejet indisponible : identifiant du signalement absent.";
         }
         statut.setText(confirmation + message);
         for (var signalement : signalements) ajouterCarte(signalement);
     }
 
     private void ajouterCarte(Report signalement) {
-        var nom = new Label(signalement.joueur());
+        var nom = new Label(signalement.designation());
         nom.getStyleClass().add("history-id");
         var legende = new Label("JOUEUR SIGNALÉ");
         legende.getStyleClass().add("history-caption");
@@ -98,7 +98,7 @@ public class AdminController {
         if (bannir ? !service.peutBannir(signalement) : !service.peutRejeter(signalement)) return;
         // Demande une confirmation avant d'envoyer une décision.
         var dialogue = new Alert(Alert.AlertType.CONFIRMATION,
-                bannir ? "Bannir " + signalement.joueur() + " ?" : "Rejeter ce signalement ?",
+                bannir ? "Bannir " + signalement.designation() + " ?" : "Rejeter ce signalement ?",
                 ButtonType.OK, ButtonType.CANCEL);
         if (dialogue.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
 

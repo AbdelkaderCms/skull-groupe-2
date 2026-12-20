@@ -11,8 +11,7 @@ import java.util.Map;
 public final class ApiReportService implements ReportService {
     private final ApiClient client;
 
-
-    private record SignalementDTO(Long id, Long idMembre, String membre, String message) {}
+    private record SignalementDTO(Integer id, Long idMembre, String message) {}
 
     public ApiReportService(ApiClient client) {
         this.client = client;
@@ -27,11 +26,13 @@ public final class ApiReportService implements ReportService {
     }
 
     private Report convertir(SignalementDTO signalement) {
-        if (signalement == null || signalement.membre() == null || signalement.membre().isBlank()
+        if (signalement == null || signalement.id() == null || signalement.id() <= 0
+                || signalement.idMembre() == null || signalement.idMembre() <= 0
                 || signalement.message() == null || signalement.message().isBlank()) {
             throw new IllegalStateException("Signalement incomplet dans la réponse du serveur.");
         }
-        return new Report(signalement.id(), signalement.idMembre(), signalement.membre(), signalement.message());
+        // Le DTO ne contient plus le pseudo : l'affichage utilise l'identifiant réel.
+        return new Report(signalement.id().longValue(), signalement.idMembre(), null, signalement.message());
     }
 
     @Override
@@ -41,8 +42,7 @@ public final class ApiReportService implements ReportService {
 
     @Override
     public boolean peutRejeter(Report signalement) {
-        // Aucun endpoint de rejet n'est encore disponible.
-        return false;
+        return signalement.id() != null && signalement.id() > 0;
     }
 
     @Override
@@ -55,7 +55,10 @@ public final class ApiReportService implements ReportService {
     }
 
     @Override
-    public void rejeter(Report signalement) {
-        throw new UnsupportedOperationException("Rejet non disponible sur le serveur.");
+    public void rejeter(Report signalement) throws Exception {
+        if (!peutRejeter(signalement)) {
+            throw new IllegalStateException("Identifiant du signalement absent.");
+        }
+        client.requete("DELETE", "/api/signalements/" + signalement.id(), null, 204);
     }
 }

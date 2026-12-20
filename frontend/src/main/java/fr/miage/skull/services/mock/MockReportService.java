@@ -45,7 +45,8 @@ public class MockReportService implements ReportService {
         if (demande == null) throw new IllegalStateException("Signalement introuvable.");
         // Le pseudo normalisé permet de retrouver le ban lors de la connexion.
         bannis.add(demande.joueur().toLowerCase(Locale.ROOT));
-        signalements.remove(demande.id());
+        // Comme sur le serveur, tous les signalements de ce joueur sont traités par le ban.
+        signalements.values().removeIf(autre -> autre.joueur().equalsIgnoreCase(demande.joueur()));
     }
 
     public boolean estBanni(String joueur) {
