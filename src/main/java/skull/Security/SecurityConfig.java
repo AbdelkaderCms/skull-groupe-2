@@ -36,6 +36,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/membres").permitAll()
                         .requestMatchers("/api/membres/*/banni").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/signalements").hasRole("ADMIN")
+                        .requestMatchers("/api/signalements/*").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session
