@@ -1,3 +1,5 @@
+package skull;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,7 +28,7 @@ import skull.Mappers.SetMarketPlaceMapper;
 import skull.Models.SetMarketplaceData;
 import skull.Services.MarketService;
 
-// Test unitaire : consultation du marketplace via MarketController
+// Test unitaire : consultation du marketplace
 @ExtendWith(MockitoExtension.class)
 class ConsulterMarketplaceTest {
 
@@ -40,7 +42,7 @@ class ConsulterMarketplaceTest {
         controller = new MarketController(service, new SetMarketPlaceMapper());
     }
 
-    // Cas OK → 200 avec un aspect
+    // Cas nominal → 200
     @Test
     void consulterMarketplace_niveau1_renvoie200() {
         SetEntity set = new SetEntity(12);
@@ -61,7 +63,7 @@ class ConsulterMarketplaceTest {
         verify(service).consulterMarketplace("moussa");
     }
 
-    // Pseudo / joueur inconnu → UnauthorizedException
+    // Joueur inconnu → 401
     @Test
     void consulterMarketplace_joueurInconnu_renvoie401() {
         doThrow(new UnauthorizedException("Joueur inexistant"))

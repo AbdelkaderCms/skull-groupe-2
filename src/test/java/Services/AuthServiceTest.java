@@ -25,57 +25,46 @@ import skull.Models.AuthRequestData;
 import skull.Models.AuthResponseData;
 import skull.Security.JwtService;
 
-// on mocke Spring Security + JwtService, on ne touche pas à la vraie base
+// Test unitaire : connexion au niveau service
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
 
-    // Faux AuthenticationManager : on décide si l'auth réussit ou échoue
     @Mock
     private AuthenticationManager authenticationManager;
 
-    // Présent dans le constructeur d'AuthService (même s'il n'est pas utilisé dans connecter)
     @Mock
     private UserDetailsService userDetailsService;
 
-    // Faux JwtService : on contrôle le token renvoyé
     @Mock
     private JwtService jwtService;
 
-    // Faux objet Authentication renvoyé par authenticate(...)
     @Mock
     private Authentication authentication;
 
-    // AuthService réel, avec les mocks injectés automatiquement
     @InjectMocks
     private AuthService service;
 
-    // Cas OK : identifiants valides → un JWT est généré et renvoyé
+    // Cas nominal : identifiants valides → JWT
     @Test
     void connecter_valide_renvoieToken() {
-        // Utilisateur Spring Security (équivalent du membre connecté)
         UserDetails user = User.withUsername("moussa")
                 .password("Secret12!")
                 .roles("MEMBRE")
                 .build();
 
-        // authenticate(...) réussit et expose cet utilisateur via getPrincipal()
         doReturn(user).when(authentication).getPrincipal();
         doReturn(authentication).when(authenticationManager)
                 .authenticate(any(UsernamePasswordAuthenticationToken.class));
-
-        // Le JwtService renvoie un token fictif
         doReturn("fake.jwt.token").when(jwtService).generateToken(user);
 
-        // Exécution
         AuthResponseData reponse = service.connecter(new AuthRequestData("moussa", "Secret12!"));
 
-        // Vérifications
         assertEquals("fake.jwt.token", reponse.getToken());
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
         verify(jwtService).generateToken(user);
     }
 
-    // Cas KO : mauvais identifiants → BadCredentialsException, aucun token généré
+    // Mauvais identifiants → BadCredentials, pas de token
     @Test
     void connecter_identifiantsInvalides_leveBadCredentials() {
         doThrow(new BadCredentialsException("Identifiants invalides"))
@@ -85,7 +74,6 @@ class AuthServiceTest {
         assertThrows(BadCredentialsException.class,
                 () -> service.connecter(new AuthRequestData("moussa", "Faux123!")));
 
-        // Pas de JWT si l'authentification a échoué
         verify(jwtService, never()).generateToken(any());
     }
 }

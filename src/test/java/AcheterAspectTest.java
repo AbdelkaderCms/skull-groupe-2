@@ -21,7 +21,7 @@ import skull.Exceptions.UnauthorizedException;
 import skull.Mappers.SetMarketPlaceMapper;
 import skull.Services.MarketService;
 
-// Test unitaire : achat d'aspect via MarketController (appel direct)
+// Test unitaire : achat d'aspect
 @ExtendWith(MockitoExtension.class)
 class AcheterAspectTest {
 
@@ -35,7 +35,7 @@ class AcheterAspectTest {
         controller = new MarketController(service, new SetMarketPlaceMapper());
     }
 
-    // Cas OK → 200
+    // Cas nominal → 200
     @Test
     void acheterAspect_niveau1_renvoie200() {
         UserDetails moussa = User.withUsername("moussa").password("x").roles("MEMBRE").build();
@@ -47,7 +47,7 @@ class AcheterAspectTest {
         verify(service).acheterAspect(3, "moussa");
     }
 
-    // Joueur inexistant → UnauthorizedException (401 côté API)
+    // Joueur inconnu → 401
     @Test
     void acheterAspect_joueurInconnu_leveUnauthorized() {
         UserDetails inconnu = User.withUsername("inconnu").password("x").roles("MEMBRE").build();
@@ -58,7 +58,7 @@ class AcheterAspectTest {
                 () -> controller.acheterAspect(inconnu, 3));
     }
 
-    // Aspect inexistant → NotFoundException (404)
+    // Aspect inexistant → 404
     @Test
     void acheterAspect_aspectInexistant_leveNotFound() {
         UserDetails moussa = User.withUsername("moussa").password("x").roles("MEMBRE").build();
@@ -69,11 +69,22 @@ class AcheterAspectTest {
                 () -> controller.acheterAspect(moussa, 99));
     }
 
-    // Déjà possédé → ConflictException (409)
+    // Déjà possédé → 409
     @Test
     void acheterAspect_dejaPossede_leveConflict() {
         UserDetails moussa = User.withUsername("moussa").password("x").roles("MEMBRE").build();
         doThrow(new ConflictException("Achat impossible:set déjà possédé"))
+                .when(service).acheterAspect(3, "moussa");
+
+        assertThrows(ConflictException.class,
+                () -> controller.acheterAspect(moussa, 3));
+    }
+
+    // Monnaie insuffisante → 409
+    @Test
+    void acheterAspect_monnaieInsuffisante_leveConflict() {
+        UserDetails moussa = User.withUsername("moussa").password("x").roles("MEMBRE").build();
+        doThrow(new ConflictException("Achat impossible:monnaie manquante"))
                 .when(service).acheterAspect(3, "moussa");
 
         assertThrows(ConflictException.class,
