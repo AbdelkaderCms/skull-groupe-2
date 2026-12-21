@@ -108,4 +108,26 @@ public class PlayerController {
         service.bannirMembre(id, dto);
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(summary = "Récupérer les informations du joueur")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "donnée récupéré"),
+            @ApiResponse(responseCode = "404", description = "Le joueur n'existe pas")
+    })
+    @GetMapping("internal/membres")
+    public ResponseEntity<MembreDetailResponseDTO> consulterJoueur(@RequestParam String pseudo){
+        MembreEntity membre = service.consulterJoueur(pseudo);
+        return ResponseEntity.ok().body(membreMapper.toDto(membre));
+    }
+
+    @Operation(summary = "Récupérer les informations du joueur")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "donnée récupéré"),
+            @ApiResponse(responseCode = "404", description = "Le joueur n'existe pas")
+    })
+    @PatchMapping("internal/membres")
+    public ResponseEntity<Void> UpdateScore(@RequestParam String pseudo, @RequestBody UpdateScoreDTO update){
+        service.updateScore(pseudo, update);
+        return ResponseEntity.noContent().build();
+    }
 }

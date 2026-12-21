@@ -2,6 +2,7 @@ package fr.miage.skull.services;
 
 import fr.miage.skull.DTOs.BannirMembreDTO;
 import fr.miage.skull.DTOs.SignalerJoueurDTO;
+import fr.miage.skull.DTOs.UpdateScoreDTO;
 import fr.miage.skull.Entities.MembreEntity;
 import fr.miage.skull.Entities.SignalementEntity;
 import fr.miage.skull.Exceptions.ConflictException;
@@ -89,5 +90,13 @@ public class PlayerService {
                 () -> new NotFoundException("Signalement inexistant")
         );
         signalementRepository.delete(signalement);
+    }
+
+    public void updateScore(String pseudo, UpdateScoreDTO update) throws NotFoundException{
+        MembreEntity membre = membreRepository.findByPseudo(pseudo)
+                .orElseThrow(() -> new NotFoundException("joueur introuvable"));
+        membre.setMonnaie(membre.getMonnaie() + update.getMonnaie());
+        membre.setPoints(membre.getPoints() + update.getScore());
+        membreRepository.save(membre);
     }
 }

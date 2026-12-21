@@ -28,6 +28,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/login").permitAll()
+                        .requestMatchers("/api/internal/**").permitAll()
                         .requestMatchers(
                                 "/swagger",
                                 "/swagger-ui/**",
