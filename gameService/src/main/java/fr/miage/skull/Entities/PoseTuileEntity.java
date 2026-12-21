@@ -1,5 +1,6 @@
-package skull.Entities;
+package fr.miage.skull.Entities;
 
+import fr.miage.skull.Models.JoueurPartie;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToOne;
@@ -11,18 +12,18 @@ public class PoseTuileEntity extends CoupEntity{
     private TuileEntity tuileEntity;
 
     public PoseTuileEntity(){}
-    public PoseTuileEntity(JoueurEntity joueur, TuileEntity tuile){
+    public PoseTuileEntity(JoueurPartie joueur, TuileEntity tuile){
         super(joueur);
         this.tuileEntity=tuile;
     }
 
     @Override
-    public JoueurEntity getJoueurEntity() {
+    public JoueurPartie getJoueurEntity() {
         return super.getJoueurEntity();
     }
 
     @Override
-    public void setJoueurEntity(JoueurEntity joueurEntity) {
+    public void setJoueurEntity(JoueurPartie joueurEntity) {
         super.setJoueurEntity(joueurEntity);
     }
 

@@ -1,4 +1,4 @@
-package skull.Entities;
+package fr.miage.skull.Entities;
 
 import jakarta.persistence.*;
 
@@ -13,8 +13,7 @@ public class MancheEntity {
     private Boolean estEnCours;
     private Boolean estGagnee;
 
-    @ManyToOne
-    private JoueurEntity joueurEntity;
+    private String joueurEntity;
 
     @ManyToOne
     private TuileEntity tuileEntity;
@@ -53,11 +52,11 @@ public class MancheEntity {
         this.estGagnee = estGagnee;
     }
 
-    public JoueurEntity getJoueurEntity() {
+    public String getJoueurEntity() {
         return joueurEntity;
     }
 
-    public void setJoueurEntity(JoueurEntity joueurEntity) {
+    public void setJoueurEntity(String joueurEntity) {
         this.joueurEntity = joueurEntity;
     }
 

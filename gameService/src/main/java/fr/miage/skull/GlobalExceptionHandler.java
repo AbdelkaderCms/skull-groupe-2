@@ -1,4 +1,4 @@
-package skull;
+package fr.miage.skull;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;

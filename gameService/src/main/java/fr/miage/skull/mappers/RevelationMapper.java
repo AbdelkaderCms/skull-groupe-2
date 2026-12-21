@@ -1,13 +1,12 @@
-package skull.Mappers;
+package fr.miage.skull.mappers;
 
-import skull.DTOs.DefiDTO;
-import skull.DTOs.RevelationDTO;
-import skull.DTOs.SetDTO;
-import skull.DTOs.TuileDTO;
-import skull.Entities.JoueurEntity;
-import skull.Entities.RevelationEntity;
-import skull.Entities.TuileEntity;
-import skull.Models.RevelationData;
+import fr.miage.skull.DTOs.DefiDTO;
+import fr.miage.skull.DTOs.RevelationDTO;
+import fr.miage.skull.DTOs.TuileDTO;
+import fr.miage.skull.Entities.RevelationEntity;
+import fr.miage.skull.Entities.TuileEntity;
+import fr.miage.skull.Models.JoueurPartie;
+import fr.miage.skull.Models.RevelationData;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -19,11 +18,8 @@ public class RevelationMapper {
         RevelationEntity revelation = data.getRevelation();
         TuileEntity tuile = revelation.getTuileEntity();
         TuileDTO tuileDto = new TuileDTO(tuile.getId(), tuile.getType().name(), false);
-        JoueurEntity proprietaire = revelation.getJoueurEntity();
-        SetDTO setDto = null;
-        if(proprietaire.getSetEntity() != null){
-            setDto = new SetDTO(proprietaire.getSetEntity().getId());
-        }
+        JoueurPartie proprietaire = revelation.getJoueurEntity();
+        Integer setDto = proprietaire.getSetId();
         return new RevelationDTO(tuileDto, setDto, new DefiDTO(data.getObjectif(), data.getFleursRevelees(), data.getStatut()));
     }
 }

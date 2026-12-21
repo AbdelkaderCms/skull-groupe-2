@@ -1,4 +1,4 @@
-package skull.Models;
+package fr.miage.skull.Models;
 
 // La réponse de l'IA : une action et, pour une enchère, sa valeur
 public class DecisionIA {

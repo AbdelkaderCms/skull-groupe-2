@@ -1,4 +1,4 @@
-package skull.Models;
+package fr.miage.skull.Models;
 
 // Les quatre actions possibles d'une IA 
 public enum ActionIA {

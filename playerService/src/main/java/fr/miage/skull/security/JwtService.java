@@ -1,4 +1,4 @@
-package skull.Security;
+package fr.miage.skull.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -45,6 +45,7 @@ public class JwtService {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
         claims.put("roles", roles);
+        claims.put("pseudo", userDetails.getUsername());
         return buildToken(claims, userDetails.getUsername(), jwtExpiration);
     }
 

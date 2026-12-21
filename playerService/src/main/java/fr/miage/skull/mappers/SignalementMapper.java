@@ -1,9 +1,9 @@
-package skull.Mappers;
+package fr.miage.skull.mappers;
 
-import skull.DTOs.SignalementCreeDTO;
-import skull.DTOs.SignalementDTO;
-import skull.Entities.MembreEntity;
-import skull.Entities.SignalementEntity;
+import fr.miage.skull.DTOs.SignalementCreeDTO;
+import fr.miage.skull.DTOs.SignalementDTO;
+import fr.miage.skull.Entities.MembreEntity;
+import fr.miage.skull.Entities.SignalementEntity;
 import org.springframework.stereotype.Component;
 
 // Mapper des signalements : convertit les entités en DTO

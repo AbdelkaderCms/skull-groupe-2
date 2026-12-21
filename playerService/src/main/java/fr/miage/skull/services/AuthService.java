@@ -1,8 +1,8 @@
-package skull.Services;
+package fr.miage.skull.services;
 
-import skull.Models.AuthRequestData;
-import skull.Models.AuthResponseData;
-import skull.Security.JwtService;
+import fr.miage.skull.Model.AuthRequestData;
+import fr.miage.skull.Model.AuthResponseData;
+import fr.miage.skull.security.JwtService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;

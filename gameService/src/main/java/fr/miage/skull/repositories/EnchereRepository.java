@@ -1,6 +1,6 @@
-package skull.Repositories;
+package fr.miage.skull.repositories;
 
-import skull.Entities.EnchereEntity;
+import fr.miage.skull.Entities.EnchereEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

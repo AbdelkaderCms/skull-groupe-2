@@ -1,4 +1,4 @@
-package skull.Config;
+package fr.miage.skull.Config;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;

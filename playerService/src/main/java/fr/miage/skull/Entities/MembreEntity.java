@@ -1,4 +1,4 @@
-package skull.Entities;
+package fr.miage.skull.Entities;
 
 import jakarta.persistence.*;
 
@@ -6,25 +6,30 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-public class MembreEntity extends JoueurEntity{
+public class MembreEntity {
+    @Id
+    private Long id;
+    private String pseudo;
     private String email;
     private String mdp;
     private Integer points;
     private Integer monnaie;
     private Boolean estBanni;
     private String role;
-
-    @ManyToMany
-    @JoinTable(
-            name="membre_sets",
-            joinColumns =@JoinColumn(name="membre_entity_id"),
-            inverseJoinColumns=@JoinColumn(name = "set_entity_id")
-    )
-    private Set<SetEntity> sets;
+    private Integer set;
+    private Set<Integer> sets;
 
     public MembreEntity(){
         this.estBanni = false;
         this.sets = new HashSet<>();;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getEmail() {
@@ -45,6 +50,10 @@ public class MembreEntity extends JoueurEntity{
 
     public Boolean getEstBanni() {
         return estBanni;
+    }
+
+    public String getPseudo() {
+        return pseudo;
     }
 
     public void setEmail(String email) {
@@ -71,11 +80,22 @@ public class MembreEntity extends JoueurEntity{
         this.estBanni = estBanni;
     }
 
-    public void addSetPossedes(SetEntity set){
+    public void addSetPossedes(Integer set){
         this.sets.add(set);
     }
-    public Set<SetEntity> getSetsPossedes(){
+    public Set<Integer> getSetsPossedes(){
         return this.sets;
     }
 
+    public void setPseudo(String pseudo) {
+        this.pseudo = pseudo;
+    }
+
+    public Integer getSet() {
+        return set;
+    }
+
+    public void setSet(Integer set) {
+        this.set = set;
+    }
 }

@@ -1,4 +1,4 @@
-package skull.Models;
+package fr.miage.skull.Model;
 
 public class AuthResponseData {
 

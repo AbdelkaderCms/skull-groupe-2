@@ -1,4 +1,4 @@
-package skull.Entities;
+package fr.miage.skull.Entities;
 
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;

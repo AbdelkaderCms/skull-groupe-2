@@ -1,24 +1,24 @@
-package skull.DTOs;
+package fr.miage.skull.DTOs;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public class EnchereDTO {
     @Schema(description="Identifiant du joueur qui a fait l'enchère", example ="3", accessMode=Schema.AccessMode.READ_ONLY)
-    private Long joueurId;
+    private String joueur;
     @Schema(description="Valeur de l'enchère", example ="2", accessMode=Schema.AccessMode.READ_ONLY)
     private Integer valeur;
 
-    public EnchereDTO(Long joueurId, Integer valeur){
-        this.joueurId=joueurId;
+    public EnchereDTO(String joueur, Integer valeur){
+        this.joueur=joueur;
         this.valeur=valeur;
     }
 
-    public Long getJoueurId() {
-        return joueurId;
+    public String getJoueur() {
+        return joueur;
     }
 
-    public void setJoueurId(Long joueurId) {
-        this.joueurId = joueurId;
+    public void setJoueur(String joueur) {
+        this.joueur = joueur;
     }
 
     public Integer getValeur() {

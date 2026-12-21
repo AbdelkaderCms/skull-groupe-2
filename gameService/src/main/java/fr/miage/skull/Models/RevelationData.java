@@ -1,6 +1,6 @@
-package skull.Models;
+package fr.miage.skull.Models;
 
-import skull.Entities.RevelationEntity;
+import fr.miage.skull.Entities.RevelationEntity;
 
 public class RevelationData {
     private RevelationEntity revelation;

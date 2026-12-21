@@ -1,18 +1,15 @@
-package skull.Services;
+package fr.miage.skull.services;
 
+import fr.miage.skull.DTOs.BannirMembreDTO;
+import fr.miage.skull.DTOs.SignalerJoueurDTO;
+import fr.miage.skull.Entities.MembreEntity;
+import fr.miage.skull.Entities.SignalementEntity;
+import fr.miage.skull.Exceptions.ConflictException;
+import fr.miage.skull.Exceptions.InvalidPayloadException;
+import fr.miage.skull.Exceptions.NotFoundException;
+import fr.miage.skull.repositories.MembreRepository;
+import fr.miage.skull.repositories.SignalementRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import skull.DTOs.BannirMembreDTO;
-import skull.DTOs.SignalerJoueurDTO;
-import skull.Entities.MembreEntity;
-import skull.Entities.SetEntity;
-import skull.Entities.SignalementEntity;
-import skull.Exceptions.ConflictException;
-import skull.Exceptions.InvalidPayloadException;
-import skull.Exceptions.NotFoundException;
-import skull.Repositories.JoueurRepository;
-import skull.Repositories.MembreRepository;
-import skull.Repositories.SetRepository;
-import skull.Repositories.SignalementRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,33 +22,29 @@ public class PlayerService {
     private final SignalementRepository signalementRepository;
     private final MembreRepository membreRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JoueurRepository joueurRepository;
-    private final SetRepository setRepository;
 
-    public PlayerService(SignalementRepository signalementRepository, MembreRepository membreRepository, PasswordEncoder passwordEncoder, JoueurRepository joueurRepository, SetRepository setRepository) {
+    public PlayerService(SignalementRepository signalementRepository, MembreRepository membreRepository, PasswordEncoder passwordEncoder) {
         this.signalementRepository = signalementRepository;
         this.membreRepository = membreRepository;
         this.passwordEncoder = passwordEncoder;
-        this.joueurRepository = joueurRepository;
-        this.setRepository = setRepository;
     }
 
     public void inscription(MembreEntity membre) throws ConflictException {
-        if (joueurRepository.existsByPseudo(membre.getPseudo())){
+        if (membreRepository.existsByPseudo(membre.getPseudo())){
             throw new ConflictException("Pseudo déjà utilisé");
         }
         if (membreRepository.existsByEmail(membre.getEmail())){
             throw new ConflictException("Email déjà utilisé");
         }
-        SetEntity set = this.setRepository.getByPrix(0);
+        Integer set = 1;
         membre.addSetPossedes(set);
-        membre.setSetEntity(set);
+        membre.setSet(set);
         membre.setMdp(passwordEncoder.encode(membre.getMdp()));
 
         membreRepository.save(membre);
     }
 
-    public MembreEntity consulterJoueur(String pseudo) throws NotFoundException{
+    public MembreEntity consulterJoueur(String pseudo) throws NotFoundException {
         return membreRepository.findByPseudo(pseudo).orElseThrow(() -> new NotFoundException("Le membre n'existe pas"));
     }
 

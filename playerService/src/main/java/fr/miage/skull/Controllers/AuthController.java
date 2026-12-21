@@ -1,14 +1,14 @@
-package skull.Controllers;
+package fr.miage.skull.Controllers;
 
+import fr.miage.skull.DTOs.AuthRequestDTO;
+import fr.miage.skull.Model.AuthRequestData;
+import fr.miage.skull.Model.AuthResponseData;
+import fr.miage.skull.services.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import skull.DTOs.AuthRequestDTO;
-import skull.Models.AuthRequestData;
-import skull.Models.AuthResponseData;
-import skull.Services.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;

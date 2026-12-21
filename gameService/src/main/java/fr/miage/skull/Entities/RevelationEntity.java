@@ -1,5 +1,6 @@
-package skull.Entities;
+package fr.miage.skull.Entities;
 
+import fr.miage.skull.Models.JoueurPartie;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToOne;
@@ -10,13 +11,12 @@ public class RevelationEntity extends CoupEntity{
     @ManyToOne
     private TuileEntity tuileEntity;
 
-    @ManyToOne
-    private JoueurEntity joueurEntityReveler;
+    private String joueurEntityReveler;
 
     public RevelationEntity(){
     }
 
-    public RevelationEntity(JoueurEntity joueur, TuileEntity tuile, JoueurEntity joueurReveler){
+    public RevelationEntity(JoueurPartie joueur, TuileEntity tuile, String joueurReveler){
         this.setJoueurEntity(joueur);
         this.tuileEntity=tuile;
         this.joueurEntityReveler=joueurReveler;
@@ -30,11 +30,11 @@ public class RevelationEntity extends CoupEntity{
         this.tuileEntity = tuileEntity;
     }
 
-    public JoueurEntity getJoueurEntityReveler() {
+    public String getJoueurEntityReveler() {
         return joueurEntityReveler;
     }
 
-    public void setJoueurEntityReveler(JoueurEntity joueurEntity) {
+    public void setJoueurEntityReveler(String joueurEntity) {
         this.joueurEntityReveler = joueurEntity;
     }
 }

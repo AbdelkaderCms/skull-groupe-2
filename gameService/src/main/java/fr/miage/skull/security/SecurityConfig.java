@@ -1,4 +1,4 @@
-package skull.Security;
+package fr.miage.skull.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

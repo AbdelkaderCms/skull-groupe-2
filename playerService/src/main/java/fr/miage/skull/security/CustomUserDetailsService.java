@@ -1,6 +1,6 @@
-package skull.Security;
+package fr.miage.skull.security;
 
-import skull.Repositories.MembreRepository;
+import fr.miage.skull.repositories.MembreRepository;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;

@@ -1,4 +1,4 @@
-package skull.Models;
+package fr.miage.skull.Models;
 
 import java.util.List;
 

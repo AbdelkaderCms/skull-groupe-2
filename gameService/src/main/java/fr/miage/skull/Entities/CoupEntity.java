@@ -1,5 +1,6 @@
-package skull.Entities;
+package fr.miage.skull.Entities;
 
+import fr.miage.skull.Models.JoueurPartie;
 import jakarta.persistence.*;
 
 @Entity
@@ -11,12 +12,12 @@ public class CoupEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     protected Integer id;
 
-    @ManyToOne
-    private JoueurEntity joueurEntity;
+    @Embedded
+    private JoueurPartie joueurEntity;
 
     public CoupEntity(){}
 
-    public CoupEntity(JoueurEntity joueur){
+    public CoupEntity(JoueurPartie joueur){
         this.joueurEntity=joueur;
     }
 
@@ -29,11 +30,11 @@ public class CoupEntity {
         this.id = id;
     }
 
-    public JoueurEntity getJoueurEntity() {
+    public JoueurPartie getJoueurEntity() {
         return joueurEntity;
     }
 
-    public void setJoueurEntity(JoueurEntity joueurEntity) {
+    public void setJoueurEntity(JoueurPartie joueurEntity) {
         this.joueurEntity = joueurEntity;
     }
 }

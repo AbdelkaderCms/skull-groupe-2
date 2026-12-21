@@ -5,9 +5,9 @@ import jakarta.persistence.Embeddable;
 @Embeddable
 public class JoueurPartie {
     private String pseudo;
-    private String setId;
+    private Integer setId;
 
-    public JoueurPartie(String pseudo, String setId) {
+    public JoueurPartie(String pseudo, Integer setId) {
         this.pseudo = pseudo;
         this.setId = setId;
     }
@@ -20,7 +20,7 @@ public class JoueurPartie {
         this.pseudo = pseudo;
     }
 
-    public void setSetId(String setId) {
+    public void setSetId(Integer setId) {
         this.setId = setId;
     }
 
@@ -28,7 +28,7 @@ public class JoueurPartie {
         return pseudo;
     }
 
-    public String getSetId() {
+    public Integer getSetId() {
         return setId;
     }
 }

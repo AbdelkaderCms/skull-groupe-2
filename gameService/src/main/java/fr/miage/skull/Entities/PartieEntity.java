@@ -1,5 +1,6 @@
-package skull.Entities;
+package fr.miage.skull.Entities;
 
+import fr.miage.skull.Models.JoueurPartie;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -12,17 +13,17 @@ public class PartieEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Integer nbJoueurs;
-    private Integer nbIA;
     private LocalDateTime date;
     private Integer pointGagne;
     private Integer monnaieGagne;
+    private List<String> joueursIA;
 
-    @ManyToOne
-    private JoueurEntity joueurCourant;
+    @ElementCollection
+    private List<JoueurPartie> joueurs;
 
-    @ManyToOne
-    //Gagnant
-    private JoueurEntity gagnantEntity;
+    private String joueurCourant;
+
+    private String gagnantEntity;
 
     @OrderBy("id ASC")
     @OneToMany
@@ -33,20 +34,12 @@ public class PartieEntity {
     @JoinColumn(name="partie_id", referencedColumnName = "id")
     private List<EvenementEntity> evenementEntities;
 
-    @ManyToMany
-    @JoinTable(
-            name="parties_joueurs",
-            joinColumns =@JoinColumn(name="partie_entity_id"),
-            inverseJoinColumns=@JoinColumn(name = "joueur_entity_id")
-    )
-    private List<JoueurEntity> joueurs;
-
     public PartieEntity(){}
-    public PartieEntity(Integer nbJoueurs,Integer nbIA){
+    public PartieEntity(Integer nbJoueurs){
         this.nbJoueurs=nbJoueurs;
-        this.nbIA=nbIA;
         this.date= LocalDateTime.now();
         this.joueurs=new ArrayList<>();
+        this.joueursIA=new ArrayList<>();
         this.evenementEntities=new ArrayList<>();
     }
 
@@ -54,15 +47,11 @@ public class PartieEntity {
         return this.id;
     }
 
-    public Integer getNbIA() {
-        return nbIA;
-    }
-
     public Integer getNbJoueurs() {
         return nbJoueurs;
     }
 
-    public JoueurEntity getGagnant() {
+    public String getGagnant() {
         return gagnantEntity;
     }
 
@@ -74,23 +63,27 @@ public class PartieEntity {
         return evenementEntities;
     }
 
-    public List<JoueurEntity> getJoueurs() {
+    public List<JoueurPartie> getJoueurs() {
         return joueurs;
+    }
+
+    public List<String> getJoueursIA() {
+        return joueursIA;
     }
 
     public List<MancheEntity> getMancheEntities() {
         return mancheEntities;
     }
 
-    public JoueurEntity getJoueurCourant() {
+    public String getJoueurCourant() {
         return joueurCourant;
     }
 
-    public void setJoueurCourant(JoueurEntity joueurCourant) {
+    public void setJoueurCourant(String joueurCourant) {
         this.joueurCourant = joueurCourant;
     }
 
-    public void ajoutJoueur(JoueurEntity joueur){
+    public void ajoutJoueur(JoueurPartie joueur){
         this.joueurs.add(joueur);
     }
 
@@ -98,7 +91,11 @@ public class PartieEntity {
         this.mancheEntities.add(manche);
     }
 
-    public void setGagnantEntity(JoueurEntity gagnantEntity) {
+    public void ajoutJoueurIA(String joueurIA) {
+        this.joueursIA.add(joueurIA);
+    }
+
+    public void setGagnantEntity(String gagnantEntity) {
         this.gagnantEntity = gagnantEntity;
     }
 
@@ -122,7 +119,7 @@ public class PartieEntity {
         return monnaieGagne;
     }
 
-    public JoueurEntity getGagnantEntity() {
+    public String getGagnantEntity() {
         return gagnantEntity;
     }
 }

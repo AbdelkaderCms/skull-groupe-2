@@ -1,4 +1,4 @@
-package skull.DTOs;
+package fr.miage.skull.DTOs;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description="Modèle de données envoyée par le client pour la connexion")

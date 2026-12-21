@@ -1,5 +1,6 @@
-package skull.Entities;
+package fr.miage.skull.Entities;
 
+import fr.miage.skull.Models.JoueurPartie;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
@@ -7,7 +8,7 @@ import jakarta.persistence.Entity;
 @DiscriminatorValue("Passe")
 public class PasseEntity extends CoupEntity {
     public PasseEntity(){}
-    public PasseEntity(JoueurEntity joueur){
+    public PasseEntity(JoueurPartie joueur){
         super(joueur);
     }
 }

@@ -1,4 +1,4 @@
-package skull.DTOs;
+package fr.miage.skull.DTOs;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -14,14 +14,14 @@ public class EtatMancheDTO {
     @Schema(description="Enchère en cours", accessMode=Schema.AccessMode.READ_ONLY)
     private EnchereDTO enchereCourante;
     @Schema(description="Identifiant du challenger", example ="3", accessMode=Schema.AccessMode.READ_ONLY)
-    private Long challengerId;
+    private String challenger;
 
-    public EtatMancheDTO(Integer mancheId, Boolean enCours, String phase, EnchereDTO enchereCourante, Long challengerId){
+    public EtatMancheDTO(Integer mancheId, Boolean enCours, String phase, EnchereDTO enchereCourante, String challenger){
         this.mancheId=mancheId;
         this.enCours=enCours;
         this.phase=phase;
         this.enchereCourante=enchereCourante;
-        this.challengerId=challengerId;
+        this.challenger=challenger;
     }
 
     public Integer getMancheId() {
@@ -56,11 +56,11 @@ public class EtatMancheDTO {
         this.enchereCourante = enchereCourante;
     }
 
-    public Long getChallengerId() {
-        return challengerId;
+    public String getChallenger() {
+        return challenger;
     }
 
-    public void setChallengerId(Long challengerId) {
-        this.challengerId = challengerId;
+    public void setChallenger(String challenger) {
+        this.challenger = challenger;
     }
 }

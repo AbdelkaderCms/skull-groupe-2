@@ -1,9 +1,9 @@
-package skull.Mappers;
+package fr.miage.skull.mappers;
 
+import fr.miage.skull.DTOs.InscriptionDTO;
+import fr.miage.skull.DTOs.MembreDetailResponseDTO;
+import fr.miage.skull.Entities.MembreEntity;
 import org.springframework.stereotype.Component;
-import skull.DTOs.InscriptionDTO;
-import skull.DTOs.MembreDetailResponseDTO;
-import skull.Entities.MembreEntity;
 
 @Component
 public class MembreMapper {

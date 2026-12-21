@@ -1,21 +1,19 @@
-package skull.Mappers;
+package fr.miage.skull.mappers;
 
-import skull.DTOs.CreerEnchereDTO;
-import skull.DTOs.EnchereCouranteDTO;
-import skull.DTOs.EnchereDTO;
-import skull.DTOs.EtatMancheDTO;
-import skull.Entities.EnchereEntity;
-import skull.Entities.MancheEntity;
-import skull.Entities.MembreEntity;
-import skull.Models.EtatMancheData;
+import fr.miage.skull.DTOs.CreerEnchereDTO;
+import fr.miage.skull.DTOs.EnchereCouranteDTO;
+import fr.miage.skull.DTOs.EnchereDTO;
+import fr.miage.skull.DTOs.EtatMancheDTO;
+import fr.miage.skull.Entities.EnchereEntity;
+import fr.miage.skull.Entities.MancheEntity;
+import fr.miage.skull.Models.EtatMancheData;
 import org.springframework.stereotype.Component;
 
 @Component
 public class EnchereMapper {
     public EnchereEntity toEntity(CreerEnchereDTO dto){
         EnchereEntity enchere = new EnchereEntity(dto.getValeur());
-        MembreEntity membre = new MembreEntity();
-        membre.setId(dto.getJoueurId());
+        String membre = dto.getJoueur();
         enchere.setJoueurEntity(membre);
         return enchere;
     }
@@ -24,7 +22,7 @@ public class EnchereMapper {
         if(enchere==null){
             return null;
         }
-        return new EnchereDTO(enchere.getJoueurEntity().getId(), enchere.getValeur());
+        return new EnchereDTO(enchere.getJoueurEntity(), enchere.getValeur());
     }
 
     public EnchereCouranteDTO toEnchereCouranteDto(EnchereEntity derniere){
@@ -40,7 +38,7 @@ public class EnchereMapper {
         }
         MancheEntity manche = data.getManche();
         if(manche.getJoueurEntity() != null){
-            return new EtatMancheDTO(manche.getId(), manche.getEstEnCours(), "RESOLUTION", toDto(data.getEnchere()), manche.getJoueurEntity().getId());
+            return new EtatMancheDTO(manche.getId(), manche.getEstEnCours(), "RESOLUTION", toDto(data.getEnchere()), manche.getJoueurEntity());
         }
         return new EtatMancheDTO(manche.getId(), manche.getEstEnCours(), "ENCHERES", toDto(data.getEnchere()), null);
     }

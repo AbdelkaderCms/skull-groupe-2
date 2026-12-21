@@ -1,4 +1,4 @@
-package skull.Entities;
+package fr.miage.skull.Entities;
 
 import jakarta.persistence.*;
 
@@ -8,14 +8,13 @@ public class EvenementEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @ManyToOne
-    private MembreEntity membreEntity;
+    private String membreEntity;
 
     @ManyToOne
     private CoupEntity coupsEntity;
 
     public EvenementEntity(){}
-    public EvenementEntity(MembreEntity membre, CoupEntity coup){
+    public EvenementEntity(String membre, CoupEntity coup){
         this.membreEntity=membre;
         this.coupsEntity=coup;
     }
@@ -28,7 +27,7 @@ public class EvenementEntity {
         this.id = id;
     }
 
-    public MembreEntity getMembreEntity() {
+    public String getMembreEntity() {
         return membreEntity;
     }
 

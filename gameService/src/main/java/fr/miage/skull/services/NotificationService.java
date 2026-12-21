@@ -1,6 +1,6 @@
-package skull.Services;
+package fr.miage.skull.services;
 
-import skull.DTOs.NotificationDTO;
+import fr.miage.skull.DTOs.NotificationDTO;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 

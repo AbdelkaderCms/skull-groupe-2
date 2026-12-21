@@ -1,4 +1,4 @@
-package skull.DTOs.NotificationDTOs;
+package fr.miage.skull.DTOs.NotificationDTOs;
 
 public class EnchereNotificationDTO {
     String pseudo;

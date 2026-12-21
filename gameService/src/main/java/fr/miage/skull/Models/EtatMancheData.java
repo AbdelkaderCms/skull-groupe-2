@@ -1,7 +1,8 @@
-package skull.Models;
+package fr.miage.skull.Models;
 
-import skull.Entities.EnchereEntity;
-import skull.Entities.MancheEntity;
+
+import fr.miage.skull.Entities.EnchereEntity;
+import fr.miage.skull.Entities.MancheEntity;
 
 public class EtatMancheData {
     private MancheEntity manche;

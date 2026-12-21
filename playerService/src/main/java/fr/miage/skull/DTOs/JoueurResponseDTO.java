@@ -1,4 +1,4 @@
-package skull.DTOs;
+package fr.miage.skull.DTOs;
 
 public class JoueurResponseDTO {
     private Long id;

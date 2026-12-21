@@ -1,4 +1,4 @@
-package skull.DTOs;
+package fr.miage.skull.DTOs;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -6,11 +6,11 @@ public class RevelationDTO {
     @Schema(description="Tuile révélée", accessMode=Schema.AccessMode.READ_ONLY)
     private TuileDTO tuile;
     @Schema(description="Set de la tuile révélée", accessMode=Schema.AccessMode.READ_ONLY)
-    private SetDTO set;
+    private Integer set;
     @Schema(description="Avancement du défi", accessMode=Schema.AccessMode.READ_ONLY)
     private DefiDTO defi;
 
-    public RevelationDTO(TuileDTO tuile, SetDTO set, DefiDTO defi){
+    public RevelationDTO(TuileDTO tuile, Integer set, DefiDTO defi){
         this.tuile=tuile;
         this.set=set;
         this.defi=defi;
@@ -24,11 +24,11 @@ public class RevelationDTO {
         this.tuile = tuile;
     }
 
-    public SetDTO getSet() {
+    public Integer getSet() {
         return set;
     }
 
-    public void setSet(SetDTO set) {
+    public void setSet(Integer set) {
         this.set = set;
     }
 

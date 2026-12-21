@@ -1,15 +1,15 @@
-package skull.Controllers;
+package fr.miage.skull.Controllers;
 
+import fr.miage.skull.DTOs.*;
+import fr.miage.skull.Entities.MembreEntity;
+import fr.miage.skull.Entities.SignalementEntity;
+import fr.miage.skull.mappers.MembreMapper;
+import fr.miage.skull.mappers.SignalementMapper;
+import fr.miage.skull.services.PlayerService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
-import skull.DTOs.*;
-import skull.Entities.MembreEntity;
-import skull.Entities.SignalementEntity;
-import skull.Mappers.MembreMapper;
-import skull.Mappers.SignalementMapper;
-import skull.Services.PlayerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
