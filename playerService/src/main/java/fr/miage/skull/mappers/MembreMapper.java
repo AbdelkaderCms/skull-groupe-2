@@ -21,6 +21,6 @@ public class MembreMapper {
     }
 
     public MembreDetailResponseDTO toDto(MembreEntity membreEntity){
-        return new MembreDetailResponseDTO(membreEntity.getId(), membreEntity.getPseudo(), membreEntity.getPoints(), membreEntity.getMonnaie(), membreEntity.getEstBanni());
+        return new MembreDetailResponseDTO(membreEntity.getId(), membreEntity.getPseudo(), membreEntity.getPoints(), membreEntity.getMonnaie(), membreEntity.getEstBanni(), membreEntity.getSet(), membreEntity.getSetsPossedes());
     }
 }

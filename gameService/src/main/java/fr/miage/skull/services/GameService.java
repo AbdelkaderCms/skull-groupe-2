@@ -1,14 +1,13 @@
 package fr.miage.skull.services;
-import fr.miage.skull.DTOs.CreerPartieDTO;
-import fr.miage.skull.DTOs.NotificationDTO;
+import fr.miage.skull.DTOs.*;
 import fr.miage.skull.DTOs.NotificationDTOs.*;
-import fr.miage.skull.DTOs.TypeAction;
 import fr.miage.skull.Entities.*;
 import fr.miage.skull.Exceptions.*;
 import fr.miage.skull.Models.*;
 import fr.miage.skull.repositories.*;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.*;
 import java.util.stream.Stream;
@@ -28,10 +27,12 @@ public class GameService {
     private final Random random = new Random();
     private final PoseTuileRepository poseTuileRepository;
     private final PasseRepository passeRepository;
+    private final WebClient webClient;
+
     public GameService(PartieRepository partieRepository, MancheRepository mancheRepository,
                        EnchereRepository enchereRepository, EvenementRepository evenementRepository,
                        RevelationRepository revelationRepository, TuileRepository tuileRepository, NotificationService notificationService, IAService iaService, PoseTuileRepository poseTuileRepository,
-                       PasseRepository passeRepository) {
+                       PasseRepository passeRepository, WebClient.Builder builder) {
 
         this.partieRepository = partieRepository;
         this.mancheRepository = mancheRepository;
@@ -43,6 +44,9 @@ public class GameService {
         this.iaService = iaService;
         this.poseTuileRepository = poseTuileRepository;
         this.passeRepository = passeRepository;
+        this.webClient = builder
+                .baseUrl("http://localhost:8002")
+                .build();
     }
 
 
@@ -60,8 +64,8 @@ public class GameService {
             partieEntity.ajoutJoueur(joueurIA);
             partieEntity.ajoutJoueurIA(iaListe.get(i));
         }
-        // TODO: faire appel au playerService
-        partieEntity.ajoutJoueur(new JoueurPartie(joueur, 1));
+        MembreDetailResponseDTO membre = getMembreDetail(joueur);
+        partieEntity.ajoutJoueur(new JoueurPartie(joueur, membre.getSet()));
         this.partieRepository.save(partieEntity);
         return partieEntity;
     }
@@ -91,8 +95,8 @@ public class GameService {
             throw new ConflictException("Partie complète");
         }
 
-        // TODO: faire appel au playerService
-        partie.ajoutJoueur(new JoueurPartie(joueur, 1));
+        MembreDetailResponseDTO membre = getMembreDetail(joueur);
+        partie.ajoutJoueur(new JoueurPartie(joueur, membre.getSet()));
         this.partieRepository.save(partie);
         notifierJoueurs(partie, TypeAction.JOUEUR_REJOINT, new JoueurNotificationDTO(joueur));
         if (partie.getJoueurs().size() == partie.getNbJoueurs()) {
@@ -487,7 +491,7 @@ public class GameService {
 
     public void finPartie(PartieEntity partie, String joueur) {
         if (!partie.getJoueursIA().contains(joueur)) {
-            //TODO: appel PlayerService ajout point et monnaie
+            updateUser(joueur, new UpdateScoreDTO(100, 100));
         }
         partie.setGagnantEntity(joueur);
         partie.setMonnaieGagne(100);
@@ -570,5 +574,28 @@ public class GameService {
     private JoueurPartie trouverJoueur(PartieEntity partie, String pseudo) {
         return partie.getJoueurs().stream()
                 .filter(j -> j.getPseudo().equals(pseudo)).findFirst().orElse(null);
+    }
+
+    private MembreDetailResponseDTO getMembreDetail(String pseudo) {
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/internal/joueur")
+                        .queryParam("pseudo", pseudo)
+                        .build())
+                .retrieve()
+                .bodyToMono(MembreDetailResponseDTO.class)
+                .block();
+    }
+    private void updateUser(String pseudo, UpdateScoreDTO dto) {
+
+        webClient.put()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/internal/joueur")
+                        .queryParam("pseudo", pseudo)
+                        .build())
+                .bodyValue(dto)
+                .retrieve()
+                .toBodilessEntity()
+                .block();
     }
 }
