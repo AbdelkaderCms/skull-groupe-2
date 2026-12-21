@@ -1,4 +1,4 @@
-package skullgroupe2.skullgroupe2;
+package skull;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
