@@ -21,35 +21,36 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import skull.Controllers.GameController;
 import skull.DTOs.CreerPartieDTO;
-import skull.DTOs.CreerPartieResponseDTO;
+import skull.DTOs.JoueurResponseDTO;
+import skull.DTOs.PartieResponseDTO;
 import skull.Entities.JoueurEntity;
 import skull.Entities.PartieEntity;
-import skull.Mappers.CreerPartieResponseMapper;
 import skull.Mappers.EnchereMapper;
+import skull.Mappers.PartieResponseMapper;
 import skull.Mappers.RevelationMapper;
 import skull.Services.GameService;
 
-// Test unitaire : création de partie via GameController
+// Test unitaire : création de partie via GameController (sans MockMvc)
 @ExtendWith(MockitoExtension.class)
 class CreerPartieTest {
 
     @Mock
-    private GameService service; // mocké : on ne teste pas le service ici
+    private GameService service; 
 
     @Mock
-    private EnchereMapper enchereMapper; // requis par le constructeur
+    private EnchereMapper enchereMapper; 
 
     @Mock
-    private RevelationMapper revelationMapper; // requis par le constructeur
+    private RevelationMapper revelationMapper; 
 
     private GameController controller;
 
     @BeforeEach
     void preparer() {
-        // Vrai mapper pour vérifier le DTO de réponse
+        // Vrai mapper main : PartieResponseMapper (plus CreerPartieResponseMapper)
         controller = new GameController(
                 service,
-                new CreerPartieResponseMapper(),
+                new PartieResponseMapper(),
                 enchereMapper,
                 revelationMapper
         );
@@ -58,14 +59,18 @@ class CreerPartieTest {
     // Cas nominal : 4 joueurs / 1 IA → 201 Created
     @Test
     void creerPartie_niveau1_renvoie201() {
-        // Partie fictive renvoyée par le service
+        // Partie fictive renvoyée par le service mocké
         PartieEntity partie = new PartieEntity(4, 1);
-        ReflectionTestUtils.setField(partie, "id", 12L);
+        ReflectionTestUtils.setField(partie, "id", 12L); 
 
+        // Joueurs de la partie (le mapper lit id + pseudo)
         JoueurEntity createur = new JoueurEntity();
         createur.setPseudo("moussa");
+        ReflectionTestUtils.setField(createur, "id", 1L);
+
         JoueurEntity ia = new JoueurEntity();
         ia.setPseudo("AliceIA");
+        ReflectionTestUtils.setField(ia, "id", 2L);
 
         // PartieEntity.joueurs est une List
         List<JoueurEntity> joueurs = new ArrayList<>();
@@ -73,7 +78,7 @@ class CreerPartieTest {
         joueurs.add(ia);
         ReflectionTestUtils.setField(partie, "joueurs", joueurs);
 
-        // Quand creePartie est appelé → on renvoie notre partie
+        // doReturn : quand creePartie est appelé → on renvoie notre partie
         doReturn(partie)
                 .when(service).creePartie(any(CreerPartieDTO.class), eq("moussa"));
 
@@ -84,16 +89,23 @@ class CreerPartieTest {
                 .build();
 
         CreerPartieDTO dto = new CreerPartieDTO(1, 4); // nbIA, nbJoueurs
-        ResponseEntity<CreerPartieResponseDTO> reponse = controller.creerPartie(user, dto);
+        ResponseEntity<PartieResponseDTO> reponse = controller.creerPartie(user, dto);
 
-        // Vérifications HTTP + contenu du DTO
+        // Vérifications HTTP
         assertEquals(HttpStatus.CREATED, reponse.getStatusCode());
         assertEquals(12L, reponse.getBody().getId());
-        assertTrue(reponse.getBody().getPseudoJoueurs().contains("moussa"));
-        assertTrue(reponse.getBody().getPseudoJoueurs().contains("AliceIA"));
-        // Le mapper inverse encore nbJoueurs et nbIA
-        assertEquals(1, reponse.getBody().getNbJoueurs());
-        assertEquals(4, reponse.getBody().getNbIA());
+
+        // Sur main, getPseudoJoueurs() renvoie une List<JoueurResponseDTO>
+        List<String> pseudos = reponse.getBody().getPseudoJoueurs()
+                .stream()
+                .map(JoueurResponseDTO::getPseudo)
+                .toList();
+        assertTrue(pseudos.contains("moussa"));
+        assertTrue(pseudos.contains("AliceIA"));
+
+        // Sur main, le mapper n'inverse plus nbJoueurs / nbIA
+        assertEquals(4, reponse.getBody().getNbJoueurs());
+        assertEquals(1, reponse.getBody().getNbIA());
 
         verify(service).creePartie(any(CreerPartieDTO.class), eq("moussa"));
     }
