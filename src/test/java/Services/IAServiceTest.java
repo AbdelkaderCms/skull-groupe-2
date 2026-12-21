@@ -3,6 +3,7 @@ package Services;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -67,22 +68,24 @@ class IAServiceTest {
         assertEquals(0, decision.getValeur());
     }
 
-    // Sans enchère, tirage 81 : l'IA lance une enchère égale au nombre de tuiles posées
+    // Sans enchère, tirage 81 : l'IA lance une enchère tirée au hasard sous le nombre de tuiles posées
+    // (avec le tirage maximal, on obtient la plus grande valeur possible : nombre de tuiles - 1)
     @Test
     void sansEnchere_tirage81_lanceUneEnchere() {
         DecisionIA decision = iaAvecTirage(81).decider(sansEnchere(true, 5));
 
         assertEquals(ActionIA.ENCHERIR, decision.getAction());
-        assertEquals(5, decision.getValeur());
+        assertEquals(4, decision.getValeur());
     }
 
-    // Sans enchère et sans tuile à poser : l'IA enchérit à coup sûr, même avec un tirage bas
+    // Sans enchère et sans tuile à poser : l'IA enchérit à coup sûr, même avec un tirage bas,
+    // avec une valeur tirée sous le nombre de tuiles posées
     @Test
     void sansEnchere_plusDeTuile_encheritToujours() {
         DecisionIA decision = iaAvecTirage(1).decider(sansEnchere(false, 4));
 
         assertEquals(ActionIA.ENCHERIR, decision.getAction());
-        assertEquals(4, decision.getValeur());
+        assertTrue(decision.getValeur() >= 0 && decision.getValeur() < 4);
     }
 
     // ---------- Enchère en cours ----------
