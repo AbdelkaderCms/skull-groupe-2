@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 
 import java.util.List;
 
@@ -140,19 +141,21 @@ class PlayerControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // GET /api/signalements : 200 avec le pseudo du membre signalé et le motif
+        // GET /api/signalements : 200 avec l'identifiant du signalement, celui du membre signalé et le motif
     @Test
     void consulter_renvoie200AvecMembreEtMessage() throws Exception {
         MembreEntity membre = new MembreEntity();
-        membre.setPseudo("jean123");
+        membre.setId(7L);
         SignalementEntity signalement = new SignalementEntity();
+        ReflectionTestUtils.setField(signalement, "id", 3); // pas de setter pour l'id : on le fixe directement
         signalement.setMotif("Suspicion de triche");
         signalement.setMembreEntity(membre);
         when(service.consulterSignalements()).thenReturn(List.of(signalement));
 
         mockMvc.perform(get("/api/signalements"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].membre").value("jean123"))
+                .andExpect(jsonPath("$[0].id").value(3))
+                .andExpect(jsonPath("$[0].idMembre").value(7))
                 .andExpect(jsonPath("$[0].message").value("Suspicion de triche"));
     }
 
@@ -191,5 +194,25 @@ class PlayerControllerTest {
 
         mockMvc.perform(patch("/api/membres/7/banni").contentType(MediaType.APPLICATION_JSON).content("{\"EstBanni\": false}"))
                 .andExpect(status().isBadRequest());
+    }
+
+
+
+    // DELETE /api/signalements/3 : 204, et le service a bien rejeté le signalement 3
+    @Test
+    void rejeter_valide_renvoie204() throws Exception {
+        mockMvc.perform(delete("/api/signalements/3"))
+                .andExpect(status().isNoContent());
+
+        verify(service).rejeterSignalement(3);
+    }
+
+    // DELETE /api/signalements/99 sur un signalement inexistant : 404
+    @Test
+    void rejeter_signalementInconnu_renvoie404() throws Exception {
+        doThrow(new NotFoundException("Signalement inexistant")).when(service).rejeterSignalement(99);
+
+        mockMvc.perform(delete("/api/signalements/99"))
+                .andExpect(status().isNotFound());
     }
 }
