@@ -10,8 +10,9 @@ import java.util.List;
 public interface PartieRepository extends JpaRepository<PartieEntity,Long> {
 
     // Les 5 dernières parties d'un joueur (retrouvé par son pseudo), de la plus récente à la plus ancienne
-    List<PartieEntity> findTop5ByJoueurs_PseudoOrderByDateDesc(String pseudo);
-
+    List<PartieEntity> findTop5ByJoueurs_PseudoAndGagnantEntityIsNotNullOrderByDateDesc(
+            String pseudo
+    );
     // Nombre de parties gagnées par un joueur (retrouvé par son pseudo)
     long countByGagnantEntity_Pseudo(String pseudo);
 }

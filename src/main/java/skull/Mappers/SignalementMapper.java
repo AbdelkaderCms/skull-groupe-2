@@ -16,8 +16,7 @@ public class SignalementMapper {
             return null;
         }
         MembreEntity membre = entity.getMembreEntity();
-        String pseudo = (membre == null) ? null : membre.getPseudo();
-        return new SignalementDTO(pseudo, entity.getMotif());
+        return new SignalementDTO(entity.getId(), membre.getId(), entity.getMotif());
     }
 
     // Convertit un signalement en réponse de création (son identifiant)

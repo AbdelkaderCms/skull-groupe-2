@@ -11,9 +11,12 @@ public class SetEntity {
     private Integer id;
     private Integer prix;
 
-    @OneToMany
-    @JoinColumn(name="set_id", referencedColumnName = "id")
+    @ManyToMany
+    @JoinTable(name="set_tuiles",
+            joinColumns= @JoinColumn(name="set_entity_id"),
+            inverseJoinColumns = @JoinColumn(name="tuile_entity_id"))
     private Set<TuileEntity> tuileEntities;
+
     public SetEntity(){}
     public SetEntity(Integer prix){
         this.prix=prix;
@@ -28,6 +31,10 @@ public class SetEntity {
 
     public Integer getId() {
         return id;
+    }
+
+    public void setTuileEntities(Set<TuileEntity> tuileEntities) {
+        this.tuileEntities = tuileEntities;
     }
 
     public Set<TuileEntity> getTuileEntities() {

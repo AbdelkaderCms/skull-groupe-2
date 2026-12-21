@@ -20,5 +20,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
         // Destinations auxquelles le serveur peut envoyer des messages
         registry.enableSimpleBroker("/topic");
+        registry.setPreservePublishOrder(true);
     }
 }

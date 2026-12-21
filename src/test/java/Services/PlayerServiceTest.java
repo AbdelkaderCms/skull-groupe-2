@@ -160,4 +160,63 @@ class PlayerServiceTest {
         assertThrows(NotFoundException.class, () -> service.bannirMembre(9L, bannissement(true)));
         verify(membreRepo, never()).save(any(MembreEntity.class));
     }
+
+    // Teste que consulterJoueur retourne le membre trouvé par son pseudo
+    @Test
+    void consulterJoueur_membreExistant_retourneLeMembre() {
+        MembreEntity membre = new MembreEntity();
+        membre.setPseudo("jean123");
+        when(membreRepo.findByPseudo("jean123")).thenReturn(Optional.of(membre));
+
+        assertSame(membre, service.consulterJoueur("jean123"));
+    }
+
+    // Teste que consulterJoueur lance NotFoundException si le pseudo n'existe pas
+    @Test
+    void consulterJoueur_membreInconnu_lanceNotFound() {
+        when(membreRepo.findByPseudo("inconnu")).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> service.consulterJoueur("inconnu"));
+    }
+
+
+    // Teste que rejeterSignalement supprime le signalement trouvé par son identifiant
+    @Test
+    void rejeterSignalement_existant_leSupprime() {
+        SignalementEntity signalement = new SignalementEntity();
+        when(signalementRepo.findById(3)).thenReturn(Optional.of(signalement));
+
+        service.rejeterSignalement(3);
+
+        verify(signalementRepo).delete(signalement);
+    }
+
+    // Teste que rejeterSignalement lance NotFoundException si le signalement n'existe pas, et ne supprime rien
+    @Test
+    void rejeterSignalement_inconnu_lanceNotFound() {
+        when(signalementRepo.findById(99)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> service.rejeterSignalement(99));
+        verify(signalementRepo, never()).delete(any(SignalementEntity.class));
+    }
+
+    // Teste que bannir un membre supprime ses signalements, mais pas ceux des autres membres
+    @Test
+    void bannirMembre_supprimeLesSignalementsDuMembreBanni() {
+        MembreEntity banni = new MembreEntity();
+        banni.setId(7L);
+        MembreEntity autre = new MembreEntity();
+        autre.setId(8L);
+        SignalementEntity signalementDuBanni = new SignalementEntity();
+        signalementDuBanni.setMembreEntity(banni);
+        SignalementEntity signalementDeLAutre = new SignalementEntity();
+        signalementDeLAutre.setMembreEntity(autre);
+        when(membreRepo.findById(7L)).thenReturn(Optional.of(banni));
+        when(signalementRepo.findAll()).thenReturn(List.of(signalementDuBanni, signalementDeLAutre));
+
+        service.bannirMembre(7L, bannissement(true));
+
+        verify(signalementRepo).delete(signalementDuBanni);
+        verify(signalementRepo, never()).delete(signalementDeLAutre);
+    }
 }

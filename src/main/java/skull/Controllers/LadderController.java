@@ -34,11 +34,9 @@ public class LadderController {
         this.mapper = mapper;
     }
 
-    // GET api/membres/me/historique?pseudo=jean123 : les 5 dernières parties du membre connecté
-    // (le pseudo remplace le jeton en attendant la sécurisation)
-    @Operation(summary = "Consulter l'historique (5 dernières parties) du membre connecté")
+    @Operation(summary = "Consulter son historique des 5 dernières parties")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Historique trouvé"),
+        @ApiResponse(responseCode = "200", description = "Historique"),
         @ApiResponse(responseCode = "204", description = "Aucune partie dans l'historique")
     })
     @GetMapping("/me/historique")
@@ -48,12 +46,11 @@ public class LadderController {
                 .map(partie -> mapper.toHistoriqueDto(partie, userDetails.getUsername()))
                 .toList();
         if (parties.isEmpty()) {
-            return ResponseEntity.noContent().build(); // 204 : le diagramme demande "Historique vide"
+            return ResponseEntity.noContent().build();
         }
-        return ResponseEntity.ok(new HistoriqueResponseDTO(parties)); // objet {"parties": [...]} 
+        return ResponseEntity.ok(new HistoriqueResponseDTO(parties));
     }
 
-    // GET api/membres/scores : le classement des membres par points, avec leurs victoires
     @Operation(summary = "Consulter le tableau des scores")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Tableau des scores")
