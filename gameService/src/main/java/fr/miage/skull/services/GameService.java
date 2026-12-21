@@ -579,7 +579,7 @@ public class GameService {
     private MembreDetailResponseDTO getMembreDetail(String pseudo) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/api/internal/joueur")
+                        .path("/api/internal/membres")
                         .queryParam("pseudo", pseudo)
                         .build())
                 .retrieve()
@@ -588,9 +588,9 @@ public class GameService {
     }
     private void updateUser(String pseudo, UpdateScoreDTO dto) {
 
-        webClient.put()
+        webClient.patch()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/api/internal/joueur")
+                        .path("/api/internal/membres")
                         .queryParam("pseudo", pseudo)
                         .build())
                 .bodyValue(dto)

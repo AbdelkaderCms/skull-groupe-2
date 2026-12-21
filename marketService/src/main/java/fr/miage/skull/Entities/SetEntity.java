@@ -1,8 +1,6 @@
-package skull.Entities;
+package fr.miage.skull.Entities;
 
 import jakarta.persistence.*;
-
-import java.util.Set;
 
 @Entity
 public class SetEntity {
@@ -10,12 +8,6 @@ public class SetEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private Integer prix;
-
-    @ManyToMany
-    @JoinTable(name="set_tuiles",
-            joinColumns= @JoinColumn(name="set_entity_id"),
-            inverseJoinColumns = @JoinColumn(name="tuile_entity_id"))
-    private Set<TuileEntity> tuileEntities;
 
     public SetEntity(){}
     public SetEntity(Integer prix){
@@ -33,11 +25,4 @@ public class SetEntity {
         return id;
     }
 
-    public void setTuileEntities(Set<TuileEntity> tuileEntities) {
-        this.tuileEntities = tuileEntities;
-    }
-
-    public Set<TuileEntity> getTuileEntities() {
-        return tuileEntities;
-    }
 }

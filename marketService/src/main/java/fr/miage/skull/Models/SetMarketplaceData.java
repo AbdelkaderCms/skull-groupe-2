@@ -1,6 +1,7 @@
-package skull.Models;
+package fr.miage.skull.Models;
 
-import skull.Entities.SetEntity;
+
+import fr.miage.skull.Entities.SetEntity;
 
 public class SetMarketplaceData {
     private SetEntity set;

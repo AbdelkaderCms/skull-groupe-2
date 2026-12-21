@@ -1,4 +1,4 @@
-package skull.Config;
+package fr.miage.skull.Config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;

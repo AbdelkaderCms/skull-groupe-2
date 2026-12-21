@@ -1,5 +1,6 @@
 package fr.miage.skull.services;
 
+import fr.miage.skull.DTOs.AjoutSetDTO;
 import fr.miage.skull.DTOs.BannirMembreDTO;
 import fr.miage.skull.DTOs.SignalerJoueurDTO;
 import fr.miage.skull.DTOs.UpdateScoreDTO;
@@ -10,6 +11,7 @@ import fr.miage.skull.Exceptions.InvalidPayloadException;
 import fr.miage.skull.Exceptions.NotFoundException;
 import fr.miage.skull.repositories.MembreRepository;
 import fr.miage.skull.repositories.SignalementRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -92,11 +94,29 @@ public class PlayerService {
         signalementRepository.delete(signalement);
     }
 
+    @Transactional
     public void updateScore(String pseudo, UpdateScoreDTO update) throws NotFoundException{
         MembreEntity membre = membreRepository.findByPseudo(pseudo)
                 .orElseThrow(() -> new NotFoundException("joueur introuvable"));
         membre.setMonnaie(membre.getMonnaie() + update.getMonnaie());
         membre.setPoints(membre.getPoints() + update.getScore());
+        membreRepository.save(membre);
+    }
+
+    @Transactional
+    public void ajoutSet(String pseudo, AjoutSetDTO update) throws NotFoundException{
+        MembreEntity membre = membreRepository.findByPseudo(pseudo)
+                .orElseThrow(() -> new NotFoundException("joueur introuvable"));
+        membre.setMonnaie(membre.getMonnaie() - update.getPrix());
+        membre.addSetPossedes(update.getSetId());
+        membreRepository.save(membre);
+    }
+
+    @Transactional
+    public void setSetCourant(String pseudo, Integer idSet) throws NotFoundException{
+        MembreEntity membre = membreRepository.findByPseudo(pseudo)
+                .orElseThrow(() -> new NotFoundException("joueur introuvable"));
+        membre.setSet(idSet);
         membreRepository.save(membre);
     }
 }

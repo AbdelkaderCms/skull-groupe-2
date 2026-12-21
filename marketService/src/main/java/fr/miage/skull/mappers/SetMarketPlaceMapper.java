@@ -1,8 +1,8 @@
-package skull.Mappers;
+package fr.miage.skull.mappers;
 
-import skull.DTOs.SetMarketplaceDTO;
-import skull.Entities.SetEntity;
-import skull.Models.SetMarketplaceData;
+import fr.miage.skull.DTOs.SetMarketplaceDTO;
+import fr.miage.skull.Entities.SetEntity;
+import fr.miage.skull.Models.SetMarketplaceData;
 import org.springframework.stereotype.Component;
 
 @Component
