@@ -1,8 +1,10 @@
 package fr.miage.skull.services;
 
 import fr.miage.skull.DTOs.MembreDetailResponseDTO;
+import fr.miage.skull.DTOs.UpdateScoreDTO;
 import fr.miage.skull.Entities.*;
 import fr.miage.skull.Exceptions.ConflictException;
+import fr.miage.skull.Exceptions.ForbiddenException;
 import fr.miage.skull.Exceptions.InvalidPayloadException;
 import fr.miage.skull.Exceptions.NotFoundException;
 import fr.miage.skull.Models.EtatMancheData;
@@ -19,6 +21,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -61,6 +64,10 @@ public class TestGameService {
     private WebClient.RequestHeadersSpec headersSpec;
     @Mock
     private WebClient.ResponseSpec responseSpec;
+    @Mock
+    private WebClient.RequestBodyUriSpec bodyUriSpec;
+    @Mock
+    private WebClient.RequestBodySpec bodySpec;
 
     private GameService gameService;
 
@@ -168,6 +175,31 @@ public class TestGameService {
         partie.setJoueurCourant("jean");
         manche.setJoueurEntity("jean");
         return manche;
+    }
+
+    private void mancheTerminee(PartieEntity partie, String challenger, boolean gagnee, Integer tuilePerdue) {
+        MancheEntity manche = new MancheEntity();
+        manche.setEstEnCours(false);
+        manche.setEstGagnee(gagnee);
+        manche.setJoueurEntity(challenger);
+        if (tuilePerdue != null) {
+            manche.setTuileEntity(tuile(tuilePerdue, TypeTuile.FLEUR));
+        }
+        partie.ajoutManche(manche);
+    }
+
+    private void aPerduToutesSesTuiles(PartieEntity partie, String pseudo) {
+        for (int id = 0; id < 4; id++) {
+            mancheTerminee(partie, pseudo, false, id);
+        }
+    }
+
+    private void scoreEnvoye() {
+        doReturn(bodyUriSpec).when(webClient).patch();
+        doReturn(bodySpec).when(bodyUriSpec).uri(any(Function.class));
+        doReturn(headersSpec).when(bodySpec).bodyValue(any(UpdateScoreDTO.class));
+        doReturn(responseSpec).when(headersSpec).retrieve();
+        doReturn(Mono.empty()).when(responseSpec).toBodilessEntity();
     }
 
     @Test
@@ -668,5 +700,325 @@ public class TestGameService {
         when(partieRepository.findById(9L)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> gameService.quitterPartie(9L, "jean"));
+    }
+
+    @Test
+    public void testPoserUneTuileOK() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        MancheEntity manche = manche(partie);
+        partie.setJoueurCourant("jean");
+        TuileEntity fleur = tuile(2, TypeTuile.FLEUR);
+        existe(partie);
+        when(tuileRepository.getTuileEntitiesById(2)).thenReturn(fleur);
+
+        gameService.poserUneTuile(2, "jean", 1L);
+
+        PoseTuileEntity pose = (PoseTuileEntity) manche.getCoupEntities().getLast();
+        assertSame(fleur, pose.getTuileEntity());
+        assertSame(jean, pose.getJoueurEntity());
+        assertEquals("bob", partie.getJoueurCourant());
+        verify(poseTuileRepository).save(pose);
+        verify(mancheRepository).save(manche);
+    }
+
+    @Test
+    public void testPoserUneTuileCrane() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        MancheEntity manche = manche(partie);
+        partie.setJoueurCourant("jean");
+        existe(partie);
+        when(tuileRepository.getTuileEntitiesById(0)).thenReturn(tuile(0, TypeTuile.CRANE));
+
+        gameService.poserUneTuile(0, "jean", 1L);
+
+        assertEquals(1, manche.getCoupEntities().size());
+    }
+
+    @Test
+    public void testPoserUneTuileDerniereTuile() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        MancheEntity manche = manche(partie);
+        partie.setJoueurCourant("jean");
+        existe(partie);
+        when(tuileRepository.getTuileEntitiesById(3)).thenReturn(tuile(3, TypeTuile.FLEUR));
+
+        gameService.poserUneTuile(3, "jean", 1L);
+
+        assertEquals(1, manche.getCoupEntities().size());
+    }
+
+    @Test
+    public void testPoserUneTuileIdentifiantNegatif() {
+        assertThrows(InvalidPayloadException.class, () -> gameService.poserUneTuile(-1, "jean", 1L));
+    }
+
+    @Test
+    public void testPoserUneTuileIdentifiantTropGrand() {
+        assertThrows(InvalidPayloadException.class, () -> gameService.poserUneTuile(4, "jean", 1L));
+    }
+
+    @Test
+    public void testPoserUneTuilePartieInexistante() {
+        when(partieRepository.findById(9L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> gameService.poserUneTuile(1, "jean", 9L));
+    }
+
+    @Test
+    public void testPoserUneTuilePasSonTour() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        manche(partie);
+        partie.setJoueurCourant("jean");
+        existe(partie);
+
+        assertThrows(ForbiddenException.class, () -> gameService.poserUneTuile(1, "bob", 1L));
+        verify(poseTuileRepository, never()).save(any(PoseTuileEntity.class));
+    }
+
+    @Test
+    public void testPoserUneTuileDejaPosee() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        MancheEntity manche = manche(partie);
+        pose(manche, jean, tuile(1, TypeTuile.FLEUR));
+        partie.setJoueurCourant("jean");
+        existe(partie);
+
+        ConflictException exception = assertThrows(ConflictException.class,
+                () -> gameService.poserUneTuile(1, "jean", 1L));
+        assertEquals("Tuile déjà posée", exception.getMessage());
+    }
+
+    @Test
+    public void testPoserUneTuileDejaPerdue() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        mancheTerminee(partie, "jean", false, 1);
+        manche(partie);
+        partie.setJoueurCourant("jean");
+        existe(partie);
+
+        ConflictException exception = assertThrows(ConflictException.class,
+                () -> gameService.poserUneTuile(1, "jean", 1L));
+        assertEquals("Tuile déjà perdue", exception.getMessage());
+    }
+
+    @Test
+    public void testPoserUneTuilePendantLesEncheres() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        MancheEntity manche = mancheAvecTroisTuilesPosees(partie);
+        enchere(manche, lea, 1);
+        existe(partie);
+
+        ConflictException exception = assertThrows(ConflictException.class,
+                () -> gameService.poserUneTuile(2, "jean", 1L));
+        assertEquals("Enchere en cours", exception.getMessage());
+    }
+
+    @Test
+    public void testPasserSonTourOK() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        MancheEntity manche = mancheAvecTroisTuilesPosees(partie);
+        enchere(manche, jean, 1);
+        partie.setJoueurCourant("bob");
+        existe(partie);
+
+        gameService.passerSonTour("bob", 1L);
+
+        PasseEntity passe = (PasseEntity) manche.getCoupEntities().getLast();
+        assertSame(bob, passe.getJoueurEntity());
+        assertEquals("lea", partie.getJoueurCourant());
+        assertNull(manche.getJoueurEntity());
+        verify(passeRepository).save(passe);
+    }
+
+    @Test
+    public void testPasserSonTourToutLeMondeAPasseDesigneLeChallenger() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        MancheEntity manche = mancheAvecTroisTuilesPosees(partie);
+        enchere(manche, jean, 1);
+        passe(manche, bob);
+        partie.setJoueurCourant("lea");
+        existe(partie);
+
+        gameService.passerSonTour("lea", 1L);
+
+        assertEquals("jean", manche.getJoueurEntity());
+        assertEquals("jean", partie.getJoueurCourant());
+    }
+
+    @Test
+    public void testPasserSonTourPasSonTour() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        MancheEntity manche = mancheAvecTroisTuilesPosees(partie);
+        enchere(manche, jean, 1);
+        partie.setJoueurCourant("bob");
+        existe(partie);
+
+        assertThrows(ForbiddenException.class, () -> gameService.passerSonTour("lea", 1L));
+        verify(passeRepository, never()).save(any(PasseEntity.class));
+    }
+
+    @Test
+    public void testPasserSonTourSansEnchere() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        mancheAvecTroisTuilesPosees(partie);
+        existe(partie);
+
+        ConflictException exception = assertThrows(ConflictException.class,
+                () -> gameService.passerSonTour("jean", 1L));
+        assertEquals("Aucune enchere en cours", exception.getMessage());
+    }
+
+    @Test
+    public void testPasserSonTourPartieInexistante() {
+        when(partieRepository.findById(9L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> gameService.passerSonTour("jean", 9L));
+    }
+
+    @Test
+    public void testGagnantAucunGagnant() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        mancheTerminee(partie, "jean", true, null);
+
+        assertNull(gameService.getGagnant(partie));
+    }
+
+    @Test
+    public void testGagnantDeuxManchesGagnees() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        mancheTerminee(partie, "jean", true, null);
+        mancheTerminee(partie, "bob", false, 2);
+        mancheTerminee(partie, "jean", true, null);
+
+        assertEquals("jean", gameService.getGagnant(partie));
+    }
+
+    @Test
+    public void testGagnantDernierJoueurAvecDesTuiles() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        aPerduToutesSesTuiles(partie, "bob");
+        aPerduToutesSesTuiles(partie, "lea");
+
+        assertEquals("jean", gameService.getGagnant(partie));
+    }
+
+    @Test
+    public void testGagnantDeuxJoueursOntEncoreDesTuiles() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        aPerduToutesSesTuiles(partie, "lea");
+
+        assertNull(gameService.getGagnant(partie));
+    }
+
+    @Test
+    public void testFinPartieMembreGagnant() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        scoreEnvoye();
+
+        gameService.finPartie(partie, "jean");
+
+        assertEquals("jean", partie.getGagnant());
+        assertEquals(100, partie.getPointGagne());
+        assertEquals(100, partie.getMonnaieGagne());
+        verify(bodySpec).bodyValue(any(UpdateScoreDTO.class));
+        verify(partieRepository).save(partie);
+    }
+
+    @Test
+    public void testFinPartieIAGagnante() {
+        PartieEntity partie = partie(1L, 3, new JoueurPartie("AliceIA", 1), jean, bob);
+        partie.ajoutJoueurIA("AliceIA");
+
+        gameService.finPartie(partie, "AliceIA");
+
+        assertEquals("AliceIA", partie.getGagnant());
+        verify(webClient, never()).patch();
+    }
+
+    @Test
+    public void testFinMancheSansGagnantLanceUneNouvelleManche() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        mancheTerminee(partie, "jean", true, null);
+        partie.setJoueurCourant("jean");
+        sauvegardeManches();
+
+        gameService.finManche(partie);
+
+        assertEquals(2, partie.getMancheEntities().size());
+        assertTrue(partie.getMancheEntities().getLast().getEstEnCours());
+        assertNull(partie.getGagnant());
+    }
+
+    @Test
+    public void testFinMancheAvecGagnantTerminePartie() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        mancheTerminee(partie, "jean", true, null);
+        mancheTerminee(partie, "jean", true, null);
+        partie.setJoueurCourant("jean");
+        scoreEnvoye();
+
+        gameService.finManche(partie);
+
+        assertEquals("jean", partie.getGagnant());
+        assertEquals(2, partie.getMancheEntities().size());
+    }
+
+    @Test
+    public void testDemarrerPartie() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        sauvegardeManches();
+
+        gameService.demarrer(partie);
+
+        assertEquals("jean", partie.getJoueurCourant());
+        assertEquals(1, partie.getMancheEntities().size());
+    }
+
+    @Test
+    public void testDemarrerPartieDejaCommencee() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        manche(partie);
+
+        gameService.demarrer(partie);
+
+        assertEquals(1, partie.getMancheEntities().size());
+        verify(partieRepository, never()).save(any(PartieEntity.class));
+    }
+
+    @Test
+    public void testNouvelleMancheSauteLeJoueurElimine() {
+        PartieEntity partie = partie(1L, 3, jean, bob, lea);
+        aPerduToutesSesTuiles(partie, "bob");
+        partie.setJoueurCourant("bob");
+        sauvegardeManches();
+
+        gameService.nouvelleManche(partie);
+
+        assertEquals("lea", partie.getJoueurCourant());
+    }
+
+    @Test
+    public void testConsulterToutesPartiesSeulementEnAttente() {
+        PartieEntity enAttente = partie(1L, 3, jean);
+        PartieEntity enCours = partie(2L, 3, jean, bob, lea);
+        manche(enCours);
+        when(partieRepository.findAll()).thenReturn(List.of(enAttente, enCours));
+
+        assertEquals(List.of(enAttente), gameService.consulterToutesParties());
+    }
+
+    @Test
+    public void testConsulterPartie() {
+        PartieEntity partie = partie(1L, 3, jean);
+        existe(partie);
+
+        assertSame(partie, gameService.consulterPartie(1L));
+    }
+
+    @Test
+    public void testConsulterPartieInexistante() {
+        when(partieRepository.findById(9L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> gameService.consulterPartie(9L));
     }
 }

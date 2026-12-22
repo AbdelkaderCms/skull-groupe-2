@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import fr.miage.skull.Entities.*;
 import fr.miage.skull.Exceptions.ConflictException;
+import fr.miage.skull.Exceptions.ForbiddenException;
 import fr.miage.skull.Exceptions.InvalidPayloadException;
 import fr.miage.skull.Exceptions.NotFoundException;
 import fr.miage.skull.GlobalExceptionHandler;
@@ -27,6 +28,8 @@ import fr.miage.skull.mappers.EnchereMapper;
 import fr.miage.skull.mappers.PartieResponseMapper;
 import fr.miage.skull.mappers.RevelationMapper;
 import fr.miage.skull.services.GameService;
+
+import java.util.List;
 
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
@@ -268,4 +271,101 @@ public class TestIntegrationGameController {
                 .andExpect(status().isNotFound());
     }
 
+    private PartieEntity partieEnAttente() {
+        PartieEntity partie = new PartieEntity(3);
+        ReflectionTestUtils.setField(partie, "id", 1L);
+        partie.ajoutJoueur(new JoueurPartie("jean", 1));
+        partie.ajoutJoueur(new JoueurPartie("AliceIA", 1));
+        partie.ajoutJoueurIA("AliceIA");
+        return partie;
+    }
+
+    @Test
+    public void testConsulterToutesParties() throws Exception {
+        when(gameService.consulterToutesParties()).thenReturn(List.of(partieEnAttente()));
+
+        mvc.perform(get("/api/game/parties").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].nbJoueurs").value(3))
+                .andExpect(jsonPath("$[0].nbIA").value(1))
+                .andExpect(jsonPath("$[0].pseudoJoueurs[0].pseudo").value("jean"))
+                .andExpect(jsonPath("$[0].pseudoJoueurs[0].estMembre").value(true))
+                .andExpect(jsonPath("$[0].pseudoJoueurs[1].estMembre").value(false));
+    }
+
+    @Test
+    public void testConsulterPartie() throws Exception {
+        when(gameService.consulterPartie(1L)).thenReturn(partieEnAttente());
+
+        mvc.perform(get("/api/game/parties/1").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    public void testConsulterPartieInexistante() throws Exception {
+        when(gameService.consulterPartie(9L)).thenThrow(new NotFoundException("Partie introuvable"));
+
+        mvc.perform(get("/api/game/parties/9").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void testPoserUneTuileOK() throws Exception {
+        mvc.perform(post("/api/game/parties/1/tuiles").param("tuileId", "2"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testPoserUneTuileIdentifiantInvalide() throws Exception {
+        doThrow(new InvalidPayloadException("Identifiant tuile invalide")).when(gameService).poserUneTuile(4, "jean", 1L);
+
+        mvc.perform(post("/api/game/parties/1/tuiles").param("tuileId", "4"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testPoserUneTuilePasSonTour() throws Exception {
+        doThrow(new ForbiddenException("Ce n'est pas le tour du joueur")).when(gameService).poserUneTuile(2, "jean", 1L);
+
+        mvc.perform(post("/api/game/parties/1/tuiles").param("tuileId", "2"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    public void testPoserUneTuileDejaPosee() throws Exception {
+        doThrow(new ConflictException("Tuile déjà posée")).when(gameService).poserUneTuile(2, "jean", 1L);
+
+        mvc.perform(post("/api/game/parties/1/tuiles").param("tuileId", "2"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    public void testPoserUneTuileSansIdentifiant() throws Exception {
+        mvc.perform(post("/api/game/parties/1/tuiles"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testPasserSonTourOK() throws Exception {
+        mvc.perform(post("/api/game/parties/1/passerTour"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testPasserSonTourPasSonTour() throws Exception {
+        doThrow(new ForbiddenException("Ce n'est pas le tour du joueur")).when(gameService).passerSonTour("jean", 1L);
+
+        mvc.perform(post("/api/game/parties/1/passerTour"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    public void testPasserSonTourSansEnchere() throws Exception {
+        doThrow(new ConflictException("Aucune enchere en cours")).when(gameService).passerSonTour("jean", 1L);
+
+        mvc.perform(post("/api/game/parties/1/passerTour"))
+                .andExpect(status().isConflict());
+    }
 }
