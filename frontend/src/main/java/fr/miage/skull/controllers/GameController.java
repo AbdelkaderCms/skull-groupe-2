@@ -13,6 +13,7 @@ import fr.miage.skull.utils.Background;
 import fr.miage.skull.services.mock.MockGamePlayService;
 import fr.miage.skull.services.mock.MockPlayerService;
 import fr.miage.skull.utils.NavigationManager;
+import fr.miage.skull.utils.SpriteTuile;
 import javafx.animation.PauseTransition;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.fxml.FXML;
@@ -70,6 +71,7 @@ public class GameController {
     private boolean lectureEnCours;
 
     private Set<String> pseudosIA = Set.of();
+    private Integer setEquipe;
     private ApiGamePlayService serviceApi;
     private ApiPartieSocket connexion;
     private boolean vueActive;
@@ -98,10 +100,13 @@ public class GameController {
         entete.setWrapText(true);
         entete.setMaxWidth(620);
         pseudosIA = partie.pseudosIA();
+        // L'apparence personnelle vient du profil en API et de la boutique en mock.
         if (AppConfig.MODE_API) {
+            setEquipe = AppConfig.utilisateur().setEquipe();
             serviceApi = new ApiGamePlayService(AppConfig.HTTP_JEUX, partie, AppConfig.pseudo());
             service = serviceApi;
         } else {
+            setEquipe = AppConfig.BOUTIQUE.equipe(AppConfig.identiteBoutique());
             service = new MockGamePlayService(partie, AppConfig.pseudo());
         }
 
@@ -296,14 +301,15 @@ public class GameController {
             }
             case DEFI -> {
                 actions.getChildren().add(new Label("Tuiles découvertes : " + etat.tuilesRetournees().size() + " / " + etat.enchere()));
-                for (Tile tuile : etat.tuilesRetournees()) actions.getChildren().add(new Label(symbole(tuile)));
+                afficherTuilesRetournees(etat);
             }
             case RESULTAT_MANCHE -> {
                 if (etat.tuilePerdue() != null) {
                     Tile perdue = etat.tuilePerdue();
-                    Label face = new Label(symbole(perdue));
+                    Label face = new Label(perdue.symbole());
                     face.getStyleClass().addAll("game-result-tile", "game-lost-tile");
-                    Label type = new Label(perdue == Tile.CRANE ? "Crâne" : "Fleur");
+                    SpriteTuile.appliquer(face, setEquipe, perdue, 52, false);
+                    Label type = new Label(perdue.nom());
                     VBox description = new VBox(3, new Label("Vous avez perdu une tuile"), type);
                     description.setAlignment(Pos.CENTER_LEFT);
                     actions.getChildren().addAll(description, face);
@@ -313,11 +319,7 @@ public class GameController {
             }
             case TERMINE -> {
                 actions.getChildren().add(new Label("Tuiles découvertes : " + etat.tuilesRetournees().size() + " / " + etat.enchere()));
-                for (Tile tuile : etat.tuilesRetournees()) {
-                    Label face = new Label(symbole(tuile));
-                    face.getStyleClass().add("game-result-tile");
-                    actions.getChildren().add(face);
-                }
+                afficherTuilesRetournees(etat);
                 actions.getChildren().add(bouton("Retour au menu", this::quitter));
             }
         }
@@ -346,8 +348,15 @@ public class GameController {
         actions.getChildren().addAll(moins, valeur, plus, valider);
     }
 
-    private String symbole(Tile tuile) {
-        return tuile == Tile.CRANE ? "☠" : "✿";
+    // Les révélations adverses restent génériques : leur set équipé n'est pas nécessaire.
+    private void afficherTuilesRetournees(GameState etat) {
+        for (GameState.TuileRetournee revelation : etat.tuilesRetournees()) {
+            Tile tuile = revelation.tuile();
+            Label face = new Label(tuile.symbole());
+            face.getStyleClass().add("game-result-tile");
+            if (revelation.personnelle()) SpriteTuile.appliquer(face, setEquipe, tuile, 44, true);
+            actions.getChildren().add(face);
+        }
     }
 
     private Button bouton(String texte, Runnable action) {
@@ -358,8 +367,9 @@ public class GameController {
     }
 
     private Button boutonTuile(Tile tuile, Runnable action) {
-        Button bouton = bouton(symbole(tuile), action);
+        Button bouton = bouton(tuile.symbole(), action);
         bouton.getStyleClass().add("game-tile");
+        SpriteTuile.appliquer(bouton, setEquipe, tuile, 58, true);
         return bouton;
     }
 

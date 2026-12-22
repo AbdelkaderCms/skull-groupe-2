@@ -17,7 +17,7 @@ public final class MockGamePlayService implements GamePlayService {
     // État privé : deck = tuiles possédées, hand = tuiles jouables, pile = tuiles posées.
     private static final class Player {
         final String nom;
-        final List<Tile> tuilesPossedees = new ArrayList<>(List.of(Tile.FLEUR, Tile.FLEUR, Tile.FLEUR, Tile.CRANE));
+        final List<Tile> tuilesPossedees = new ArrayList<>(List.of(Tile.values()));
         final List<Tile> main = new ArrayList<>(), pile = new ArrayList<>();
         int defisReussis;
         boolean retire;
@@ -31,7 +31,7 @@ public final class MockGamePlayService implements GamePlayService {
     private final String joueurLocal;
     private final List<Player> joueurs = new ArrayList<>();
     private final Random hasard = new Random();
-    private final List<Tile> tuilesRetournees = new ArrayList<>();
+    private final List<GameState.TuileRetournee> tuilesRetournees = new ArrayList<>();
     private GamePhase phase;
     private int manche, tour, enchere, encherisseur = -1;
     private String message = "", gagnant;
@@ -172,7 +172,7 @@ public final class MockGamePlayService implements GamePlayService {
         verifier(phase == GamePhase.DEFI && cibles().contains(proprietaire));
         Player cible = joueurs.stream().filter(joueur -> joueur.nom.equals(proprietaire)).findFirst().orElseThrow();
         Tile tuile = cible.pile.removeLast();
-        tuilesRetournees.add(tuile);
+        tuilesRetournees.add(new GameState.TuileRetournee(tuile, joueurLocal.equals(proprietaire)));
         if (tuile == Tile.CRANE) {
             Tile perdue = joueurActuel().tuilesPossedees.remove(hasard.nextInt(joueurActuel().tuilesPossedees.size()));
             if (joueurActuel().nom.equals(joueurLocal)) tuilePerdue = perdue;

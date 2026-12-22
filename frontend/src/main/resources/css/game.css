@@ -1,7 +1,7 @@
 
 .game-table {
-    -fx-fill: #722d38;
-    -fx-stroke: #c69b50;
+    -fx-fill: #7f9646;
+    -fx-stroke: #4f3c12;
     -fx-stroke-width: 4;
 }
 .game-seat {
@@ -12,18 +12,21 @@
     -fx-padding: 4;
     -fx-font-size: 12px;
 }
+.game-seat .label {
+    -fx-text-fill: #eadcc5;
+}
 .game-active {
     -fx-border-width: 3;
 }
 .game-message {
-    -fx-text-fill: #eadcc5;
+    -fx-text-fill: #131b08;
     -fx-font-size: 17px;
     -fx-text-alignment: center;
 }
 .game-actions {
-    -fx-background-color: #722d38;
+    -fx-background-color: #7f9646;
     -fx-padding: 14;
-    -fx-border-color: #c69b50;
+    -fx-border-color: #4f3c12;
 }
 .game-action {
     -fx-background-color: #c69b50;
@@ -63,7 +66,7 @@
 
 .game-table-inner {
     -fx-fill: transparent;
-    -fx-stroke: #c69b50;
+    -fx-stroke: #4f3c12;
     -fx-stroke-width: 1;
 }
 .game-disc {
@@ -85,23 +88,23 @@
 }
 
 .game-result {
-    -fx-background-color: #722d38;
-    -fx-border-color: #c69b50;
+    -fx-background-color: #7f9646;
+    -fx-border-color: #4f3c12;
     -fx-border-width: 2;
     -fx-background-radius: 8;
     -fx-border-radius: 8;
     -fx-padding: 12;
 }
 .game-result .game-result-title {
-    -fx-text-fill: #e1bd79;
+    -fx-text-fill: #131b08;
     -fx-font-size: 28px;
 }
 .game-result .game-result-points {
-    -fx-text-fill: #8dc5ff;
+    -fx-text-fill: #06172f;
     -fx-font-size: 19px;
 }
 .game-result .game-result-coins {
-    -fx-text-fill: #e1bd79;
+    -fx-text-fill: #2a1b00;
     -fx-font-size: 19px;
 }
 .game-result .game-result-note {
@@ -121,11 +124,37 @@
 
 
 .game-actions .game-lost-tile {
-    -fx-border-color: #df7777;
+    -fx-border-color: #6b2026;
     -fx-border-width: 3;
     -fx-min-width: 62;
     -fx-min-height: 62;
     -fx-pref-width: 62;
     -fx-pref-height: 62;
     -fx-font-size: 34px;
+}
+
+/* Les images remplacent les faces provisoires ; les dos des piles restent inchangés. */
+.game-tile.sprite-tuile {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 3 6;
+    -fx-text-fill: #131b08;
+    -fx-font-size: 11px;
+    -fx-graphic-text-gap: 2;
+}
+.game-tile.sprite-tuile:hover, .game-tile.sprite-tuile:focused {
+    -fx-border-color: #4f3c12;
+    -fx-background-color: #758b3b;
+}
+.game-actions .game-result-tile.sprite-tuile {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #131b08;
+    -fx-font-size: 11px;
+    -fx-graphic-text-gap: 2;
+}
+.game-actions .game-lost-tile.sprite-tuile {
+    -fx-border-color: #6b2026;
 }
