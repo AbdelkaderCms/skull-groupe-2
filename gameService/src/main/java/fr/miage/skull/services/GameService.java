@@ -73,7 +73,7 @@ public class GameService {
 
     public List<PartieEntity> consulterToutesParties(){
         return this.partieRepository.findAll().stream()
-                .filter(partie -> partie.getMancheEntities() != null || partie.getMancheEntities().isEmpty())
+                .filter(partie -> partie.getMancheEntities() == null || partie.getMancheEntities().isEmpty())
                 .toList();
     }
 
@@ -132,7 +132,7 @@ public class GameService {
             enchereCourante = derniere.getValeur();
         }
         int tuilesPosees = nombreTuilesPosees(manche);
-        boolean possible = enchere.getJoueurEntity().equals(pseudo)
+        boolean possible = pseudo.equals(enchere.getJoueurEntity().getPseudo())
                 && partie.getJoueurs().stream().anyMatch(j -> j.getPseudo().equals(pseudo))
                 && aPasse(manche, pseudo) == false
                 && Boolean.TRUE.equals(manche.getEstEnCours())
@@ -245,6 +245,11 @@ public class GameService {
             }
             else {
                 this.partieRepository.save(partie);
+                notifierJoueurs(
+                        partie,
+                        TypeAction.JOUEUR_QUITTE,
+                        new JoueurNotificationDTO(pseudo)
+                );
             }
             return;
         }
@@ -288,7 +293,7 @@ public class GameService {
 
     private boolean aPasse(MancheEntity manche, String joueur) {
         for (CoupEntity coup : manche.getCoupEntities()) {
-            if (coup instanceof PasseEntity && coup.getJoueurEntity() != null && coup.getJoueurEntity().equals(joueur)) {
+            if (coup instanceof PasseEntity && coup.getJoueurEntity() != null && joueur.equals(coup.getJoueurEntity().getPseudo())) {
                 return true;
             }
         }
@@ -298,7 +303,8 @@ public class GameService {
     public String joueurCourant(PartieEntity partie){
         String joueurCourant=partie.getJoueurCourant();
         List<JoueurPartie> joueurs =partie.getJoueurs();
-        int pos=joueurs.indexOf(joueurCourant);
+        JoueurPartie joueurCourantPartie = trouverJoueur(partie, joueurCourant);
+        int pos=joueurs.indexOf(joueurCourantPartie);
         pos=(pos+1)%joueurs.size();
         String prochainJoueur;
         while(tuilePerdue(partie, joueurs.get(pos).getPseudo()) == null||aPasse(partie.getMancheEntities().getLast(),joueurs.get(pos).getPseudo())){
@@ -402,7 +408,7 @@ public class GameService {
         for (CoupEntity coup : manche.getCoupEntities()) {
             if (coup instanceof RevelationEntity revelation
                     && revelation.getTuileEntity().getId().equals(pose.getTuileEntity().getId())
-                    && revelation.getJoueurEntityReveler().equals(pose.getJoueurEntity())) {
+                    && revelation.getJoueurEntityReveler().equals(pose.getJoueurEntity().getPseudo())) {
                 return true;
             }
         }

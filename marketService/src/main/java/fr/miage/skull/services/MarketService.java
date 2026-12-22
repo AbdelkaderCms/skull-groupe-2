@@ -87,7 +87,7 @@ public class MarketService {
 
         webClient.patch()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/internal/membres/" + pseudo)
+                        .path("/api/internal/membres/" + pseudo + "/sets")
                         .build())
                 .bodyValue(dto)
                 .retrieve()

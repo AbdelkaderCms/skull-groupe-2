@@ -43,8 +43,8 @@ public class GameController {
         @ApiResponse(responseCode = "201", description="Partie crée")
     })
     @PostMapping
-    public ResponseEntity<PartieResponseDTO> creerPartie(@AuthenticationPrincipal Jwt jwt, @RequestBody CreerPartieDTO dto){
-        String pseudo = jwt.getClaimAsString("pseudo");
+    public ResponseEntity<PartieResponseDTO> creerPartie(@AuthenticationPrincipal UserDetails utilisateur, @RequestBody CreerPartieDTO dto){
+        String pseudo = utilisateur.getUsername();
         PartieResponseDTO responseDto=mapper.toDto(service.creePartie(dto,pseudo));
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
@@ -55,8 +55,8 @@ public class GameController {
         @ApiResponse(responseCode = "409", description = "Partie en cours ou partie complète")
     })
     @PatchMapping("/parties/{partieId}/joueur")
-    public ResponseEntity<Void> rejoindrePartie(@AuthenticationPrincipal Jwt jwt, @PathVariable Long partieId){
-        this.service.rejoindrePartie(partieId, jwt.getClaimAsString("pseudo"));
+    public ResponseEntity<Void> rejoindrePartie(@AuthenticationPrincipal UserDetails utilisateur, @PathVariable Long partieId){
+        this.service.rejoindrePartie(partieId, utilisateur.getUsername());
         return ResponseEntity.noContent().build();
     }
 
@@ -101,8 +101,8 @@ public class GameController {
         @ApiResponse(responseCode = "409", description = "Enchère impossible")
     })
     @PostMapping("/parties/{partieId}/encheres")
-    public ResponseEntity<EtatMancheDTO> encherir(@AuthenticationPrincipal Jwt jwt, @PathVariable Long partieId, @RequestBody CreerEnchereDTO dto){
-        EtatMancheDTO etat = enchereMapper.toDto(service.encherir(partieId, jwt.getClaimAsString("pseudo"), enchereMapper.toEntity(dto)));
+    public ResponseEntity<EtatMancheDTO> encherir(@AuthenticationPrincipal UserDetails utilisateur, @PathVariable Long partieId, @RequestBody CreerEnchereDTO dto){
+        EtatMancheDTO etat = enchereMapper.toDto(service.encherir(partieId, utilisateur.getUsername(), enchereMapper.toEntity(dto)));
         return ResponseEntity.ok().body(etat);
     }
     //Poser une tuile
@@ -115,8 +115,8 @@ public class GameController {
             @ApiResponse(responseCode = "409", description="Tuile perdue ou déjà posée")
     })
     @PostMapping("parties/{partieId}/tuiles")
-    public ResponseEntity<Void> poserUneTuile(@AuthenticationPrincipal Jwt jwt, @RequestParam Integer tuileId,@PathVariable Long partieId){
-        service.poserUneTuile(tuileId, jwt.getClaimAsString("pseudo"), partieId);
+    public ResponseEntity<Void> poserUneTuile(@AuthenticationPrincipal UserDetails utilisateur, @RequestParam Integer tuileId,@PathVariable Long partieId){
+        service.poserUneTuile(tuileId, utilisateur.getUsername(), partieId);
         return ResponseEntity.ok().build();
     }
     // Révéler une tuile
@@ -128,8 +128,8 @@ public class GameController {
     })
     @PostMapping("/parties/{partieId}/revelations")
     public ResponseEntity<RevelationDTO> revelerTuile(@PathVariable Long partieId,
-                                                      @AuthenticationPrincipal Jwt jwt, @RequestParam String revelerJoueur){
-        RevelationDTO revelation = revelationMapper.toDto(service.revelerTuile(partieId, jwt.getClaimAsString("pseudo"), revelerJoueur));
+                                                      @AuthenticationPrincipal UserDetails utilisateur, @RequestParam String revelerJoueur){
+        RevelationDTO revelation = revelationMapper.toDto(service.revelerTuile(partieId, utilisateur.getUsername(), revelerJoueur));
         return ResponseEntity.ok().body(revelation);
     }
     //Passer son tour
@@ -140,8 +140,8 @@ public class GameController {
             @ApiResponse(responseCode = "403", description="Ce n'est pas le tour du joueur/aucune enchère en cours")
     })
     @PostMapping("/parties/{partieId}/passerTour")
-    public ResponseEntity<Void> passerSonTour(@AuthenticationPrincipal Jwt jwt, @PathVariable Long partieId){
-        service.passerSonTour(jwt.getClaimAsString("pseudo"), partieId);
+    public ResponseEntity<Void> passerSonTour(@AuthenticationPrincipal UserDetails utilisateur, @PathVariable Long partieId){
+        service.passerSonTour(utilisateur.getUsername(), partieId);
         return ResponseEntity.ok().build();
     }
     //Quitter une partie en cours

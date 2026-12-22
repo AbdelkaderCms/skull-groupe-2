@@ -42,8 +42,8 @@ public class LadderController {
         @ApiResponse(responseCode = "204", description = "Aucune partie dans l'historique")
     })
     @GetMapping("/me/historique")
-    public ResponseEntity<HistoriqueResponseDTO> consulterHistorique(@AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(service.consulterHistorique(jwt.getClaimAsString("pseudo")));
+    public ResponseEntity<HistoriqueResponseDTO> consulterHistorique(@AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(service.consulterHistorique(userDetails.getUsername()));
     }
 
     @Operation(summary = "Consulter le tableau des scores")

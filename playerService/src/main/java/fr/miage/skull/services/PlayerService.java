@@ -53,11 +53,11 @@ public class PlayerService {
 
     // Enregistre un signalement : 400 si les champs sont invalides, 404 si le joueur signalé n'existe pas
     public SignalementEntity signalerJoueur(SignalerJoueurDTO dto) {
-        if (dto == null || dto.getIdJoueurSignale() == null
+        if (dto == null || dto.getPseudoJoueurSignale() == null
                 || dto.getMotif() == null || dto.getMotif().isBlank()) {
             throw new InvalidPayloadException("Champs invalides");
         }
-        MembreEntity membre = membreRepository.findById(dto.getIdJoueurSignale())
+        MembreEntity membre = membreRepository.findByPseudo(dto.getPseudoJoueurSignale())
                 .orElseThrow(() -> new NotFoundException("Joueur signalé introuvable"));
         SignalementEntity signalement = new SignalementEntity();
         signalement.setMotif(dto.getMotif());

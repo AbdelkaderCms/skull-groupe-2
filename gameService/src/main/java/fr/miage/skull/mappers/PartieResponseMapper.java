@@ -41,7 +41,7 @@ public class PartieResponseMapper {
         List<JoueurResponseDTO> joueurs = new ArrayList<>();
         if (partie.getJoueurs() != null) {
             for (JoueurPartie joueur : partie.getJoueurs()) {
-                joueurs.add(new JoueurResponseDTO(joueur.getPseudo(), partie.getJoueursIA().contains(joueur.getPseudo())));
+                joueurs.add(new JoueurResponseDTO(joueur.getPseudo(), !partie.getJoueursIA().contains(joueur.getPseudo())));
             }
         }
 

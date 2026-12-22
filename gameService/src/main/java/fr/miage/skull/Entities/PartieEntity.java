@@ -19,6 +19,7 @@ public class PartieEntity {
     private List<String> joueursIA;
 
     @ElementCollection
+    @OrderColumn(name = "position_joueur")
     private List<JoueurPartie> joueurs;
 
     private String joueurCourant;

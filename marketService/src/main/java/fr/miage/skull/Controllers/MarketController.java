@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,8 +35,8 @@ public class MarketController {
         @ApiResponse(responseCode = "200",description ="OK")
     })
     @GetMapping
-    public ResponseEntity<List<SetMarketplaceDTO>> consulterMarketplace(@AuthenticationPrincipal Jwt jwt){
-        List<SetMarketplaceData> sets = service.consulterMarketplace(jwt.getClaimAsString("pseudo"));
+    public ResponseEntity<List<SetMarketplaceDTO>> consulterMarketplace(@AuthenticationPrincipal UserDetails userDetails){
+        List<SetMarketplaceData> sets = service.consulterMarketplace(userDetails.getUsername());
         List<SetMarketplaceDTO> setsDto = new ArrayList<>(List.of());
         for (SetMarketplaceData set: sets){
             setsDto.add(mapper.toDto(set));
@@ -54,8 +55,8 @@ public class MarketController {
         @ApiResponse(responseCode = "400", description = "Payload incomplet")
     })
     @PatchMapping
-    public ResponseEntity<Void> acheterAspect(@AuthenticationPrincipal Jwt jwt, @RequestParam Integer aspectID){
-        this.service.acheterAspect(aspectID, jwt.getClaimAsString("pseudo"));
+    public ResponseEntity<Void> acheterAspect(@AuthenticationPrincipal UserDetails userDetails, @RequestParam Integer aspectID){
+        this.service.acheterAspect(aspectID, userDetails.getUsername());
         return ResponseEntity.ok().build();
     }
 
@@ -71,8 +72,8 @@ public class MarketController {
 
     })
     @PatchMapping("/courant")
-    public ResponseEntity<Void> changerAspectCourant(@AuthenticationPrincipal Jwt jwt, @RequestParam Integer aspectID){
-        this.service.definirAspectCourant(aspectID, jwt.getClaimAsString("pseudo"));
+    public ResponseEntity<Void> changerAspectCourant(@AuthenticationPrincipal UserDetails userDetails, @RequestParam Integer aspectID){
+        this.service.definirAspectCourant(aspectID, userDetails.getUsername());
         return ResponseEntity.ok().build();
     }
 }

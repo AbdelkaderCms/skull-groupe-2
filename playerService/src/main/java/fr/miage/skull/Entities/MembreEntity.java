@@ -8,6 +8,7 @@ import java.util.Set;
 @Entity
 public class MembreEntity {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String pseudo;
     private String email;

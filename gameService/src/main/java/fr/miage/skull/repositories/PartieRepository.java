@@ -13,6 +13,4 @@ public interface PartieRepository extends JpaRepository<PartieEntity,Long> {
     List<PartieEntity> findTop5ByJoueurs_PseudoAndGagnantEntityIsNotNullOrderByDateDesc(
             String pseudo
     );
-    // Nombre de parties gagnées par un joueur (retrouvé par son pseudo)
-    long countByGagnantEntity_Pseudo(String pseudo);
 }

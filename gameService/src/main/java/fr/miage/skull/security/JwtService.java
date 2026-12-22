@@ -39,26 +39,6 @@ public class JwtService {
         return claimsResolver.apply(claims);
     }
 
-    public String generateToken(UserDetails userDetails) {
-        Map<String, Object> claims = new HashMap<>();
-        List<String> roles = userDetails.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .toList();
-        claims.put("roles", roles);
-        return buildToken(claims, userDetails.getUsername(), jwtExpiration);
-    }
-
-    private String buildToken(Map<String, Object> extraClaims,
-                              String subject, long expiration) {
-        return Jwts.builder()
-                .claims(extraClaims)
-                .subject(subject)
-                .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + expiration))
-                .signWith(getSignInKey()) // Signature symétrique HS256
-                .compact();
-    }
-
     public boolean isTokenValid(String token) {
         try {
             return !isTokenExpired(token);

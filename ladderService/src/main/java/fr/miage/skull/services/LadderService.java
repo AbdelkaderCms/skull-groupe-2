@@ -18,12 +18,12 @@ public class LadderService {
 
     private WebClient webClientGame;
     private WebClient webClientPlayer;
-    public LadderService(WebClient.Builder builder, @Value("${player-service.url}") String playerServiceUrl, @Value("${player-game.url}") String playerGameUrl) {
+    public LadderService(WebClient.Builder builder, @Value("${player-service.url}") String playerServiceUrl, @Value("${game-service.url}") String gameServiceUrl) {
         this.webClientPlayer = builder
                 .baseUrl(playerServiceUrl)
                 .build();
         this.webClientGame = builder
-                .baseUrl(playerGameUrl)
+                .baseUrl(gameServiceUrl)
                 .build();
     }
 
@@ -31,7 +31,7 @@ public class LadderService {
     public HistoriqueResponseDTO consulterHistorique(String pseudo) {
             return webClientGame.get()
                     .uri(uriBuilder -> uriBuilder
-                            .path("/api/internal/historique/" + pseudo)
+                            .path("/api/game/internal/historique/" + pseudo)
                             .build())
                     .retrieve()
                     .bodyToMono(HistoriqueResponseDTO.class)
@@ -51,9 +51,9 @@ public class LadderService {
                 .collectList()
                 .block();
         for (MembreDetailResponseDTO membre : membres) {
-            PartieGagnerDTO nbVictoires = webClientPlayer.get()
+            PartieGagnerDTO nbVictoires = webClientGame.get()
                             .uri(uriBuilder -> uriBuilder
-                                    .path("/api/internal/parties/membres/" + membre.getPseudo() + "/gagne")
+                                    .path("/api/game/internal/parties/membres/" + membre.getPseudo() + "/gagne")
                                     .build())
                             .retrieve()
                             .bodyToMono(PartieGagnerDTO.class)

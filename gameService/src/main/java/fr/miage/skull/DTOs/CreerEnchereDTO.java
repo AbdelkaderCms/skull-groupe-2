@@ -10,7 +10,7 @@ public class CreerEnchereDTO {
     private Integer valeur;
 
     public CreerEnchereDTO(){}
-    public CreerEnchereDTO(String joueurId, Integer valeur){
+    public CreerEnchereDTO(String joueur, Integer valeur){
         this.joueur=joueur;
         this.valeur=valeur;
     }
