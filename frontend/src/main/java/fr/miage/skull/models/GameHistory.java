@@ -12,7 +12,7 @@ public record GameHistory(String id, LocalDateTime date, int defis, List<Partici
                           List<RoundResult> manches) {
 
 
-    public record Participant(Long id, String pseudo, boolean membre) {
+    public record Participant(String pseudo, boolean membre) {
         public boolean peutEtreSignalePar(User auteur) {
             return auteur != null && membre && !pseudo.equalsIgnoreCase(auteur.pseudo());
         }

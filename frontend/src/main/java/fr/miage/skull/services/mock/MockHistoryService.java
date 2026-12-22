@@ -25,10 +25,10 @@ public class MockHistoryService implements HistoryService {
             boolean gagne = i % 2 == 1;
             String gagnant = gagne ? utilisateur.pseudo() : "Luna";
             var joueurs = List.of(
-                    new GameHistory.Participant(null, utilisateur.pseudo(), true),
-                    new GameHistory.Participant(null, "Luna", true),
-                    new GameHistory.Participant(null, adversaire, true),
-                    new GameHistory.Participant(null, "AliceIA", false)
+                    new GameHistory.Participant(utilisateur.pseudo(), true),
+                    new GameHistory.Participant("Luna", true),
+                    new GameHistory.Participant(adversaire, true),
+                    new GameHistory.Participant("AliceIA", false)
             );
             var manches = List.of(
                     new RoundResult(utilisateur.pseudo(), 3, true, "—"),

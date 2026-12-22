@@ -15,7 +15,7 @@ public final class ApiHistoryService implements HistoryService {
     private final ApiClient clientClassement;
     private final ApiClient clientJoueurs;
 
-    private record JoueurDTO(Long id, String pseudo, Boolean estMembre) {}
+    private record JoueurDTO(String pseudo, Boolean estMembre) {}
     private record MancheDTO(Integer mancheId, Integer numeroManche, String pseudoChallenger,
                              Integer enchere, Boolean estGagnee, String typeTuilePerdue) {}
     private record PartieDTO(Long id, JsonNode date, Integer nbJoueurs, Integer nbIA,
@@ -80,7 +80,7 @@ public final class ApiHistoryService implements HistoryService {
                 || joueur.pseudo().isBlank() || joueur.estMembre() == null) {
             throw new IllegalStateException("Participant incomplet dans l'historique.");
         }
-        return new GameHistory.Participant(joueur.id(), joueur.pseudo(), joueur.estMembre());
+        return new GameHistory.Participant(joueur.pseudo(), joueur.estMembre());
     }
 
     private RoundResult convertirManche(MancheDTO manche) {
@@ -111,7 +111,7 @@ public final class ApiHistoryService implements HistoryService {
 
     @Override
     public void signaler(User auteur, GameHistory.Participant joueur, String motif) throws Exception {
-        if (!joueur.peutEtreSignalePar(auteur) || joueur.id() == null) {
+        if (!joueur.peutEtreSignalePar(auteur)) {
             throw new IllegalArgumentException("Ce joueur ne peut pas être signalé.");
         }
         if (motif == null || motif.isBlank()) {
@@ -120,7 +120,7 @@ public final class ApiHistoryService implements HistoryService {
 
         // L'interface demande seulement un motif ; la description est facultative.
         String corps = clientJoueurs.json.writeValueAsString(Map.of(
-                "idJoueurSignale", joueur.id(),
+                "pseudoJoueurSignale", joueur.pseudo(),
                 "motif", motif.trim(),
                 "description", ""
         ));

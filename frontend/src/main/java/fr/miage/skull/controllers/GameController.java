@@ -2,6 +2,7 @@ package fr.miage.skull.controllers;
 
 import fr.miage.skull.config.AppConfig;
 import fr.miage.skull.models.CreatedGame;
+import fr.miage.skull.models.GameHistory;
 import fr.miage.skull.models.GamePhase;
 import fr.miage.skull.models.GameState;
 import fr.miage.skull.models.Tile;
@@ -75,6 +76,7 @@ public class GameController {
     private boolean requeteEnCours;
     private boolean apiBloquee;
     private boolean departEnCours;
+    private boolean signalementEnCours;
     private String notificationAttendue;
     private String erreurApi;
     private final PauseTransition delaiConfirmation = new PauseTransition(Duration.seconds(8));
@@ -404,7 +406,7 @@ public class GameController {
             placeJoueur.getStyleClass().add("game-seat");
             if (joueur.pseudo().equals(etat.tour())) placeJoueur.getStyleClass().add("game-active");
             if (joueur.tuilesRestantes() == 0 || joueur.retire()) placeJoueur.setOpacity(.65);
-            if (serviceApi == null && i != 0 && !pseudosIA.contains(joueur.pseudo())) {
+            if (!AppConfig.pseudo().equalsIgnoreCase(joueur.pseudo()) && !pseudosIA.contains(joueur.pseudo())) {
                 Button signaler = bouton("Signaler", () -> signaler(joueur.pseudo()));
                 signaler.getStyleClass().add("game-report");
                 signaler.setVisible(false);
@@ -518,16 +520,39 @@ public class GameController {
         plateau.getChildren().add(resultat);
     }
 
-    // Suspend la simulation pendant la saisie du motif de signalement.
+    // Réutilise le même signalement que l'historique, en mock comme en API.
     private void signaler(String joueur) {
-        if (pseudosIA.contains(joueur) || AppConfig.pseudo().equals(joueur)) return;
+        if (!vueActive || signalementEnCours || pseudosIA.contains(joueur)) return;
+        var utilisateur = AppConfig.utilisateur();
+        var participant = new GameHistory.Participant(joueur, true);
+        if (!participant.peutEtreSignalePar(utilisateur)) return;
+
+        // Seule la simulation locale est suspendue ; le serveur continue à jouer en API.
         boolean enCours = temporisation.getStatus() == javafx.animation.Animation.Status.RUNNING;
         temporisation.pause();
+        signalementEnCours = true;
         TextInputDialog dialogue = new TextInputDialog();
         dialogue.setHeaderText("Signaler " + joueur);
         dialogue.setContentText("Motif :");
-        dialogue.showAndWait().filter(motif -> !motif.isBlank()).ifPresent(motif -> AppConfig.SIGNALEMENTS_MOCK.soumettre(joueur, motif));
-        if (enCours) temporisation.play();
+        var motif = dialogue.showAndWait().filter(texte -> !texte.isBlank());
+        if (enCours && vueActive) temporisation.play();
+
+        if (motif.isEmpty() || !vueActive) {
+            signalementEnCours = false;
+            return;
+        }
+
+        Background.executer(() -> {
+            AppConfig.HISTORIQUE.signaler(utilisateur, participant, motif.get().trim());
+            return null;
+        }, resultat -> {
+            signalementEnCours = false;
+            if (vueActive) new Alert(Alert.AlertType.INFORMATION, "Signalement enregistré.").showAndWait();
+        }, erreur -> {
+            signalementEnCours = false;
+            if (vueActive) new Alert(Alert.AlertType.ERROR,
+                    "Signalement impossible : " + erreur.getMessage()).showAndWait();
+        });
     }
 
     @FXML
