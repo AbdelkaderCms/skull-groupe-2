@@ -8,6 +8,7 @@ import fr.miage.skull.Exceptions.UnauthorizedException;
 import fr.miage.skull.Models.SetMarketplaceData;
 import fr.miage.skull.repositories.SetRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -19,10 +20,10 @@ import java.util.Set;
 public class MarketService {
     private final SetRepository setRepository;
     private final WebClient webClient;
-    public MarketService(SetRepository setRepository, WebClient.Builder builder){
+    public MarketService(SetRepository setRepository, WebClient.Builder builder,  @Value("${player-service.url}") String playerServiceUrl){
         this.setRepository=setRepository;
         this.webClient = builder
-                .baseUrl("http://localhost:8002")
+                .baseUrl(playerServiceUrl)
                 .build();
     }
     @Transactional
@@ -75,8 +76,7 @@ public class MarketService {
     private MembreDetailResponseDTO getMembreDetail(String pseudo) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/api/internal/membres")
-                        .queryParam("pseudo", pseudo)
+                        .path("/api/internal/membres/" + pseudo)
                         .build())
                 .retrieve()
                 .bodyToMono(MembreDetailResponseDTO.class)
@@ -87,8 +87,7 @@ public class MarketService {
 
         webClient.patch()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/internal/membres")
-                        .queryParam("pseudo", pseudo)
+                        .path("/internal/membres/" + pseudo)
                         .build())
                 .bodyValue(dto)
                 .retrieve()
@@ -99,8 +98,7 @@ public class MarketService {
     private void setSetCourant(String pseudo, Integer id) {
         webClient.patch()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/api/internal/membres/set/"+id)
-                        .queryParam("pseudo", pseudo)
+                        .path("/api/internal/membres/" + pseudo + "/set/"+id)
                         .build())
                 .retrieve()
                 .bodyToMono(MembreDetailResponseDTO.class)

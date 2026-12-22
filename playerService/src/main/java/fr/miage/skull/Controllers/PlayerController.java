@@ -114,8 +114,8 @@ public class PlayerController {
             @ApiResponse(responseCode = "200", description = "donnée récupéré"),
             @ApiResponse(responseCode = "404", description = "Le joueur n'existe pas")
     })
-    @GetMapping("internal/membres")
-    public ResponseEntity<MembreDetailResponseDTO> consulterJoueur(@RequestParam String pseudo){
+    @GetMapping("internal/membres/{pseudo}")
+    public ResponseEntity<MembreDetailResponseDTO> consulterJoueur(@PathVariable String pseudo){
         MembreEntity membre = service.consulterJoueur(pseudo);
         return ResponseEntity.ok().body(membreMapper.toDto(membre));
     }
@@ -125,8 +125,8 @@ public class PlayerController {
             @ApiResponse(responseCode = "200", description = "donnée récupéré"),
             @ApiResponse(responseCode = "404", description = "Le joueur n'existe pas")
     })
-    @PatchMapping("internal/membres")
-    public ResponseEntity<Void> updateScore(@RequestParam String pseudo, @RequestBody UpdateScoreDTO update){
+    @PatchMapping("internal/membres/{pseudo}/score")
+    public ResponseEntity<Void> updateScore(@PathVariable String pseudo, @RequestBody UpdateScoreDTO update){
         service.updateScore(pseudo, update);
         return ResponseEntity.noContent().build();
     }
@@ -136,8 +136,8 @@ public class PlayerController {
             @ApiResponse(responseCode = "200", description = "donnée récupéré"),
             @ApiResponse(responseCode = "404", description = "Le joueur n'existe pas")
     })
-    @PatchMapping("internal/membres")
-    public ResponseEntity<Void> ajoutSet(@RequestParam String pseudo, @RequestBody AjoutSetDTO update){
+    @PatchMapping("internal/membres/{pseudo}/sets")
+    public ResponseEntity<Void> ajoutSet(@PathVariable String pseudo, @RequestBody AjoutSetDTO update){
         service.ajoutSet(pseudo, update);
         return ResponseEntity.noContent().build();
     }
@@ -147,9 +147,22 @@ public class PlayerController {
             @ApiResponse(responseCode = "200", description = "donnée récupéré"),
             @ApiResponse(responseCode = "404", description = "Le joueur n'existe pas")
     })
-    @PatchMapping("internal/membres/set/{id}")
-    public ResponseEntity<Void> setSetCourant(@RequestParam String pseudo, @PathVariable Integer id){
+    @PatchMapping("internal/membres/{pseudo}/set/{id}")
+    public ResponseEntity<Void> setSetCourant(@PathVariable String pseudo, @PathVariable Integer id){
         service.setSetCourant(pseudo, id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Récupère les membres dans l'ordre des points")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "donnée récupéré"),
+    })
+    @GetMapping("internal/membres")
+    public ResponseEntity<List<MembreDetailResponseDTO>> getMembresByPoint(){
+        List<MembreDetailResponseDTO> membres = service.getMembresByPoints()
+                .stream()
+                .map(membreMapper::toDto)
+                .toList();
+        return ResponseEntity.ok().body(membres);
     }
 }

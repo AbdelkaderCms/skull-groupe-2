@@ -119,4 +119,8 @@ public class PlayerService {
         membre.setSet(idSet);
         membreRepository.save(membre);
     }
+
+    public List<MembreEntity> getMembresByPoints() {
+        return membreRepository.findAllByOrderByPointsDesc();
+    }
 }

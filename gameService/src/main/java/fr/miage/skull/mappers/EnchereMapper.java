@@ -7,6 +7,7 @@ import fr.miage.skull.DTOs.EtatMancheDTO;
 import fr.miage.skull.Entities.EnchereEntity;
 import fr.miage.skull.Entities.MancheEntity;
 import fr.miage.skull.Models.EtatMancheData;
+import fr.miage.skull.Models.JoueurPartie;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -14,7 +15,7 @@ public class EnchereMapper {
     public EnchereEntity toEntity(CreerEnchereDTO dto){
         EnchereEntity enchere = new EnchereEntity(dto.getValeur());
         String membre = dto.getJoueur();
-        enchere.setJoueurEntity(membre);
+        enchere.setJoueurEntity(new JoueurPartie(membre, 1));
         return enchere;
     }
 
@@ -22,7 +23,7 @@ public class EnchereMapper {
         if(enchere==null){
             return null;
         }
-        return new EnchereDTO(enchere.getJoueurEntity(), enchere.getValeur());
+        return new EnchereDTO(enchere.getJoueurEntity().getPseudo(), enchere.getValeur());
     }
 
     public EnchereCouranteDTO toEnchereCouranteDto(EnchereEntity derniere){

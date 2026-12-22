@@ -1,4 +1,4 @@
-package skull.Security;
+package fr.miage.skull.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

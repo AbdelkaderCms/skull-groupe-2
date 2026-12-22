@@ -1,4 +1,4 @@
-package skull.Models;
+package fr.miage.skull.Models;
 
 // Données d'une ligne du tableau des scores : pseudo, points et nombre de victoires
 public class ScoreData {

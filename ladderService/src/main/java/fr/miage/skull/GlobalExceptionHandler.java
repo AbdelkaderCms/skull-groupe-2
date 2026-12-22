@@ -1,10 +1,10 @@
-package skull;
+package fr.miage.skull;
 
+import fr.miage.skull.Exceptions.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import skull.Exceptions.*;
 
 import java.time.Instant;
 

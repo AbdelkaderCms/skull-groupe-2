@@ -1,11 +1,12 @@
-package skull.Services;
+package fr.miage.skull.services;
 
+import fr.miage.skull.DTOs.HistoriqueResponseDTO;
+import fr.miage.skull.DTOs.MembreDetailResponseDTO;
+import fr.miage.skull.DTOs.PartieGagnerDTO;
+import fr.miage.skull.Models.ScoreData;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
-import skull.Entities.MembreEntity;
-import skull.Entities.PartieEntity;
-import skull.Models.ScoreData;
-import skull.Repositories.MembreRepository;
-import skull.Repositories.PartieRepository;
+import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -15,25 +16,49 @@ import java.util.List;
 @Service
 public class LadderService {
 
-    private final PartieRepository partieRepository;
-    private final MembreRepository membreRepository;
-
-    public LadderService(PartieRepository partieRepository, MembreRepository membreRepository) {
-        this.partieRepository = partieRepository;
-        this.membreRepository = membreRepository;
+    private WebClient webClientGame;
+    private WebClient webClientPlayer;
+    public LadderService(WebClient.Builder builder, @Value("${player-service.url}") String playerServiceUrl, @Value("${player-game.url}") String playerGameUrl) {
+        this.webClientPlayer = builder
+                .baseUrl(playerServiceUrl)
+                .build();
+        this.webClientGame = builder
+                .baseUrl(playerGameUrl)
+                .build();
     }
 
     // Retourne les 5 dernières parties du joueur (liste vide s'il n'en a aucune ou si le pseudo est inconnu)
-    public List<PartieEntity> consulterHistorique(String pseudo) {
-        return partieRepository.findTop5ByJoueurs_PseudoAndGagnantEntityIsNotNullOrderByDateDesc(pseudo);
+    public HistoriqueResponseDTO consulterHistorique(String pseudo) {
+            return webClientGame.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/api/internal/historique/" + pseudo)
+                            .build())
+                    .retrieve()
+                    .bodyToMono(HistoriqueResponseDTO.class)
+                    .block();
     }
 
     // Retourne les membres classés du plus de points au moins de points, avec leur nombre de victoires
     public List<ScoreData> consulterScores() {
         List<ScoreData> scores = new ArrayList<>();
-        for (MembreEntity membre : membreRepository.findAllByOrderByPointsDesc()) {
-            long nbVictoires = partieRepository.countByGagnantEntity_Pseudo(membre.getPseudo());
-            scores.add(new ScoreData(membre.getPseudo(), membre.getPoints(), nbVictoires));
+        //TODO faire appel a playerService et game service
+        List<MembreDetailResponseDTO> membres = webClientPlayer.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/internal/membres")
+                        .build())
+                .retrieve()
+                .bodyToFlux(MembreDetailResponseDTO.class)
+                .collectList()
+                .block();
+        for (MembreDetailResponseDTO membre : membres) {
+            PartieGagnerDTO nbVictoires = webClientPlayer.get()
+                            .uri(uriBuilder -> uriBuilder
+                                    .path("/api/internal/parties/membres/" + membre.getPseudo() + "/gagne")
+                                    .build())
+                            .retrieve()
+                            .bodyToMono(PartieGagnerDTO.class)
+                            .block();
+            scores.add(new ScoreData(membre.getPseudo(), membre.getPoints(), nbVictoires.getGagne()));
         }
         return scores;
     }

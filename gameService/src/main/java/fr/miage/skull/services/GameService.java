@@ -6,6 +6,7 @@ import fr.miage.skull.Exceptions.*;
 import fr.miage.skull.Models.*;
 import fr.miage.skull.repositories.*;
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -32,7 +33,7 @@ public class GameService {
     public GameService(PartieRepository partieRepository, MancheRepository mancheRepository,
                        EnchereRepository enchereRepository, EvenementRepository evenementRepository,
                        RevelationRepository revelationRepository, TuileRepository tuileRepository, NotificationService notificationService, IAService iaService, PoseTuileRepository poseTuileRepository,
-                       PasseRepository passeRepository, WebClient.Builder builder) {
+                       PasseRepository passeRepository, WebClient.Builder builder, @Value("${player-service.url}") String playerServiceUrl) {
 
         this.partieRepository = partieRepository;
         this.mancheRepository = mancheRepository;
@@ -45,7 +46,7 @@ public class GameService {
         this.poseTuileRepository = poseTuileRepository;
         this.passeRepository = passeRepository;
         this.webClient = builder
-                .baseUrl("http://localhost:8002")
+                .baseUrl(playerServiceUrl)
                 .build();
     }
 
@@ -579,8 +580,7 @@ public class GameService {
     private MembreDetailResponseDTO getMembreDetail(String pseudo) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/api/internal/membres")
-                        .queryParam("pseudo", pseudo)
+                        .path("/api/internal/membres/" + pseudo)
                         .build())
                 .retrieve()
                 .bodyToMono(MembreDetailResponseDTO.class)
@@ -590,12 +590,20 @@ public class GameService {
 
         webClient.patch()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/api/internal/membres")
-                        .queryParam("pseudo", pseudo)
+                        .path("/api/internal/membres/" + pseudo + "/score")
                         .build())
                 .bodyValue(dto)
                 .retrieve()
                 .toBodilessEntity()
                 .block();
+    }
+
+    public List<PartieEntity> consulterHistorique(String pseudo) {
+        return partieRepository.findTop5ByJoueurs_PseudoAndGagnantEntityIsNotNullOrderByDateDesc(pseudo);
+    }
+
+    public long partiesGagner(String pseudo) {
+        return partieRepository.findAll().stream().filter(p -> p.getGagnant() != null
+            && p.getGagnant().equals(pseudo)).count();
     }
 }

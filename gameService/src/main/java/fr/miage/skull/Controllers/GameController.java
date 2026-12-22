@@ -156,4 +156,27 @@ public class GameController {
         this.service.quitterPartie(partieId, userDetails.getUsername());
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(summary = "Consulter son historique des 5 dernières parties")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Historique"),
+            @ApiResponse(responseCode = "204", description = "Aucune partie dans l'historique")
+    })
+    @GetMapping("/internal/historique/{pseudo}")
+    public ResponseEntity<HistoriqueResponseDTO> consulterHistorique(@PathVariable String pseudo) {
+        List<HistoriquePartieDTO> parties = service.consulterHistorique(pseudo)
+                .stream()
+                .map(partie -> mapper.toHistoriqueDto(partie, pseudo))
+                .toList();
+        if (parties.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(new HistoriqueResponseDTO(parties));
+    }
+
+    @GetMapping("/internal/parties/membres/{pseudo}/gagne")
+    public ResponseEntity<PartieGagnerDTO> partieGagne(@PathVariable String pseudo) {
+        long partiesGagne = service.partiesGagner(pseudo);
+        return ResponseEntity.ok(new PartieGagnerDTO(partiesGagne));
+    }
 }

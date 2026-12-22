@@ -1,18 +1,20 @@
-package skull.Controllers;
+package fr.miage.skull.Controllers;
 
+import fr.miage.skull.DTOs.HistoriquePartieDTO;
+import fr.miage.skull.DTOs.HistoriqueResponseDTO;
+import fr.miage.skull.DTOs.ScoreDTO;
+import fr.miage.skull.DTOs.ScoresResponseDTO;
+import fr.miage.skull.mappers.LadderMapper;
+import fr.miage.skull.services.LadderService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
-import skull.DTOs.HistoriquePartieDTO;
-import skull.DTOs.HistoriqueResponseDTO;
-import skull.DTOs.ScoreDTO;
-import skull.DTOs.ScoresResponseDTO;
-import skull.Mappers.LadderMapper;
-import skull.Services.LadderService;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -40,15 +42,8 @@ public class LadderController {
         @ApiResponse(responseCode = "204", description = "Aucune partie dans l'historique")
     })
     @GetMapping("/me/historique")
-    public ResponseEntity<HistoriqueResponseDTO> consulterHistorique(@AuthenticationPrincipal UserDetails userDetails) {
-        List<HistoriquePartieDTO> parties = service.consulterHistorique(userDetails.getUsername())
-                .stream()
-                .map(partie -> mapper.toHistoriqueDto(partie, userDetails.getUsername()))
-                .toList();
-        if (parties.isEmpty()) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.ok(new HistoriqueResponseDTO(parties));
+    public ResponseEntity<HistoriqueResponseDTO> consulterHistorique(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(service.consulterHistorique(jwt.getClaimAsString("pseudo")));
     }
 
     @Operation(summary = "Consulter le tableau des scores")
