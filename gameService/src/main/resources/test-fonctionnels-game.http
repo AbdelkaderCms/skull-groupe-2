@@ -1,4 +1,4 @@
-POST http://localhost:8080/api/membres
+POST http://localhost:8082/api/membres
 Content-Type: application/json
 
 {
@@ -16,7 +16,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/login
+POST http://localhost:8082/api/login
 Content-Type: application/json
 
 {
@@ -34,7 +34,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/membres
+POST http://localhost:8082/api/membres
 Content-Type: application/json
 
 {
@@ -52,7 +52,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/login
+POST http://localhost:8082/api/login
 Content-Type: application/json
 
 {
@@ -70,7 +70,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/membres
+POST http://localhost:8082/api/membres
 Content-Type: application/json
 
 {
@@ -88,7 +88,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/login
+POST http://localhost:8082/api/login
 Content-Type: application/json
 
 {
@@ -106,7 +106,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/membres
+POST http://localhost:8082/api/membres
 Content-Type: application/json
 
 {
@@ -124,7 +124,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/login
+POST http://localhost:8082/api/login
 Content-Type: application/json
 
 {
@@ -142,7 +142,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/game
+POST http://localhost:8081/api/game
 Authorization: {{token1}}
 Content-Type: application/json
 
@@ -161,7 +161,18 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+PATCH http://localhost:8081/api/game/parties/{{idPartie}}/joueur
+Authorization: {{token1}}
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 204, "Le créateur aurait dû pouvoir rejoindre sa partie");
+});
+%}
+
+###
+
+PATCH http://localhost:8081/api/game/parties/{{idPartie}}/joueur
 
 > {%
 client.test("Request executed successfully", function() {
@@ -171,7 +182,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+PATCH http://localhost:8081/api/game/parties/{{idPartie}}/joueur
 Authorization: {{token2}}
 
 > {%
@@ -182,7 +193,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+PATCH http://localhost:8081/api/game/parties/{{idPartie}}/joueur
 Authorization: {{token2}}
 
 > {%
@@ -193,7 +204,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-GET http://localhost:8080/api/game/parties/{{idPartie}}/encheres/courante
+GET http://localhost:8081/api/game/parties/{{idPartie}}/encheres/courante
 Authorization: {{token1}}
 
 > {%
@@ -204,7 +215,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/{{idPartie}}/quitter
+PATCH http://localhost:8081/api/game/{{idPartie}}/quitter
 Authorization: {{token2}}
 
 > {%
@@ -215,7 +226,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+PATCH http://localhost:8081/api/game/parties/{{idPartie}}/joueur
 Authorization: {{token2}}
 
 > {%
@@ -226,7 +237,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+PATCH http://localhost:8081/api/game/parties/{{idPartie}}/joueur
 Authorization: {{token3}}
 
 > {%
@@ -237,7 +248,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/parties/{{idPartie}}/joueur
+PATCH http://localhost:8081/api/game/parties/{{idPartie}}/joueur
 Authorization: {{token4}}
 
 > {%
@@ -248,7 +259,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/parties/999999/joueur
+PATCH http://localhost:8081/api/game/parties/999999/joueur
 Authorization: {{token4}}
 
 > {%
@@ -259,7 +270,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-GET http://localhost:8080/api/game/parties/{{idPartie}}/encheres/courante
+GET http://localhost:8081/api/game/parties/{{idPartie}}/encheres/courante
 Authorization: {{token1}}
 
 > {%
@@ -270,12 +281,12 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/game/parties/{{idPartie}}/encheres
+POST http://localhost:8081/api/game/parties/{{idPartie}}/encheres
 Authorization: {{token1}}
 Content-Type: application/json
 
 {
-  "joueurId": 1,
+  "joueur": "joueur1",
   "valeur": 1
 }
 
@@ -288,12 +299,12 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/game/parties/{{idPartie}}/encheres
+POST http://localhost:8081/api/game/parties/{{idPartie}}/encheres
 Authorization: {{token1}}
 Content-Type: application/json
 
 {
-  "joueurId": 1
+  "joueur": "joueur1"
 }
 
 
@@ -305,12 +316,12 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/game/parties/999999/encheres
+POST http://localhost:8081/api/game/parties/999999/encheres
 Authorization: {{token1}}
 Content-Type: application/json
 
 {
-  "joueurId": 1,
+  "joueur": "joueur1",
   "valeur": 1
 }
 
@@ -323,7 +334,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/game/parties/{{idPartie}}/revelations?revelerJoueur=joueur1
+POST http://localhost:8081/api/game/parties/{{idPartie}}/revelations?revelerJoueur=joueur1
 Authorization: {{token1}}
 
 > {%
@@ -334,7 +345,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/game/parties/{{idPartie}}/revelations
+POST http://localhost:8081/api/game/parties/{{idPartie}}/revelations
 Authorization: {{token1}}
 
 > {%
@@ -345,7 +356,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-POST http://localhost:8080/api/game/parties/999999/revelations?revelerJoueur=joueur1
+POST http://localhost:8081/api/game/parties/999999/revelations?revelerJoueur=joueur1
 Authorization: {{token1}}
 
 > {%
@@ -356,7 +367,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/{{idPartie}}/quitter
+PATCH http://localhost:8081/api/game/{{idPartie}}/quitter
 Authorization: {{token4}}
 
 > {%
@@ -367,7 +378,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/999999/quitter
+PATCH http://localhost:8081/api/game/999999/quitter
 Authorization: {{token1}}
 
 > {%
@@ -378,7 +389,7 @@ client.test("Request executed successfully", function() {
 
 ###
 
-PATCH http://localhost:8080/api/game/{{idPartie}}/quitter
+PATCH http://localhost:8081/api/game/{{idPartie}}/quitter
 Authorization: {{token3}}
 
 > {%

@@ -1,4 +1,4 @@
-package skull.Controllers;
+package fr.miage.skull.Controllers;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,21 +15,18 @@ import org.springframework.security.web.method.annotation.AuthenticationPrincipa
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import skull.GlobalExceptionHandler;
-import skull.Entities.*;
-import skull.Exceptions.ConflictException;
-import skull.Exceptions.InvalidPayloadException;
-import skull.Exceptions.NotFoundException;
-import skull.Exceptions.UnauthorizedException;
-import skull.Mappers.PartieResponseMapper;
-import skull.Mappers.EnchereMapper;
-import skull.Mappers.RevelationMapper;
-import skull.Models.EtatMancheData;
-import skull.Models.RevelationData;
-import skull.Services.GameService;
-
-import java.util.HashSet;
-import java.util.List;
+import fr.miage.skull.Entities.*;
+import fr.miage.skull.Exceptions.ConflictException;
+import fr.miage.skull.Exceptions.InvalidPayloadException;
+import fr.miage.skull.Exceptions.NotFoundException;
+import fr.miage.skull.GlobalExceptionHandler;
+import fr.miage.skull.Models.EtatMancheData;
+import fr.miage.skull.Models.JoueurPartie;
+import fr.miage.skull.Models.RevelationData;
+import fr.miage.skull.mappers.EnchereMapper;
+import fr.miage.skull.mappers.PartieResponseMapper;
+import fr.miage.skull.mappers.RevelationMapper;
+import fr.miage.skull.services.GameService;
 
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
@@ -65,20 +62,14 @@ public class TestIntegrationGameController {
         SecurityContextHolder.clearContext();
     }
 
-    private MembreEntity membre(Long id) {
-        MembreEntity membre = new MembreEntity();
-        membre.setId(id);
-        return membre;
-    }
-
-    private EnchereEntity enchere(Long joueurId, int valeur) {
+    private EnchereEntity enchere(String pseudo, int valeur) {
         EnchereEntity enchere = new EnchereEntity(valeur);
         enchere.setId(100);
-        enchere.setJoueurEntity(membre(joueurId));
+        enchere.setJoueurEntity(new JoueurPartie(pseudo, 1));
         return enchere;
     }
 
-    private MancheEntity manche(JoueurEntity challenger) {
+    private MancheEntity manche(String challenger) {
         MancheEntity manche = new MancheEntity();
         manche.setId(5);
         manche.setJoueurEntity(challenger);
@@ -89,12 +80,7 @@ public class TestIntegrationGameController {
         TuileEntity tuile = new TuileEntity();
         tuile.setId(1);
         tuile.setType(type);
-        SetEntity set = new SetEntity();
-        ReflectionTestUtils.setField(set, "id", 2);
-        ReflectionTestUtils.setField(set, "tuileEntities", new HashSet<>(List.of(tuile)));
-        MembreEntity challenger = membre(1L);
-        challenger.setSetEntity(set);
-        RevelationEntity revelation = new RevelationEntity(challenger, tuile, challenger);
+        RevelationEntity revelation = new RevelationEntity(new JoueurPartie("jean", 2), tuile, "jean");
         revelation.setId(101);
         return new RevelationData(revelation, 3, fleurs, statut);
     }
@@ -130,14 +116,6 @@ public class TestIntegrationGameController {
     }
 
     @Test
-    public void testRejoindrePartieJoueurInconnu() throws Exception {
-        doThrow(new UnauthorizedException("Joueur inexistant")).when(gameService).rejoindrePartie(1L, "jean");
-
-        mvc.perform(patch("/api/game/parties/1/joueur"))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
     public void testConsulterEnchereCouranteSansEnchere() throws Exception {
         when(gameService.consulterEnchereCourante(1L)).thenReturn(null);
 
@@ -149,11 +127,11 @@ public class TestIntegrationGameController {
 
     @Test
     public void testConsulterEnchereCouranteAvecEnchere() throws Exception {
-        when(gameService.consulterEnchereCourante(1L)).thenReturn(enchere(3L, 2));
+        when(gameService.consulterEnchereCourante(1L)).thenReturn(enchere("lea", 2));
 
         mvc.perform(get("/api/game/parties/1/encheres/courante").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.enchereCourante.joueurId").value(3))
+                .andExpect(jsonPath("$.enchereCourante.joueur").value("lea"))
                 .andExpect(jsonPath("$.enchereCourante.valeur").value(2))
                 .andExpect(jsonPath("$.enchereMinimale").value(3));
     }
@@ -169,31 +147,31 @@ public class TestIntegrationGameController {
     @Test
     public void testEncherirEncheresContinuent() throws Exception {
         when(gameService.encherir(eq(1L), eq("jean"), any(EnchereEntity.class)))
-                .thenReturn(new EtatMancheData(manche(null), enchere(1L, 2)));
+                .thenReturn(new EtatMancheData(manche(null), enchere("jean", 2)));
 
         mvc.perform(post("/api/game/parties/1/encheres")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"joueurId\": 1, \"valeur\": 2}"))
+                        .content("{\"joueur\": \"jean\", \"valeur\": 2}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mancheId").value(5))
                 .andExpect(jsonPath("$.enCours").value(true))
                 .andExpect(jsonPath("$.phase").value("ENCHERES"))
-                .andExpect(jsonPath("$.enchereCourante.joueurId").value(1))
+                .andExpect(jsonPath("$.enchereCourante.joueur").value("jean"))
                 .andExpect(jsonPath("$.enchereCourante.valeur").value(2))
-                .andExpect(jsonPath("$.challengerId").doesNotExist());
+                .andExpect(jsonPath("$.challenger").doesNotExist());
     }
 
     @Test
     public void testEncherirDesigneLeChallenger() throws Exception {
         when(gameService.encherir(eq(1L), eq("jean"), any(EnchereEntity.class)))
-                .thenReturn(new EtatMancheData(manche(membre(1L)), enchere(1L, 3)));
+                .thenReturn(new EtatMancheData(manche("jean"), enchere("jean", 3)));
 
         mvc.perform(post("/api/game/parties/1/encheres")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"joueurId\": 1, \"valeur\": 3}"))
+                        .content("{\"joueur\": \"jean\", \"valeur\": 3}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.phase").value("RESOLUTION"))
-                .andExpect(jsonPath("$.challengerId").value(1));
+                .andExpect(jsonPath("$.challenger").value("jean"));
     }
 
     @Test
@@ -203,7 +181,7 @@ public class TestIntegrationGameController {
 
         mvc.perform(post("/api/game/parties/1/encheres")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"joueurId\": 1, \"valeur\": 1}"))
+                        .content("{\"joueur\": \"jean\", \"valeur\": 1}"))
                 .andExpect(status().isConflict());
     }
 
@@ -214,7 +192,7 @@ public class TestIntegrationGameController {
 
         mvc.perform(post("/api/game/parties/9/encheres")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"joueurId\": 1, \"valeur\": 1}"))
+                        .content("{\"joueur\": \"jean\", \"valeur\": 1}"))
                 .andExpect(status().isNotFound());
     }
 
@@ -225,19 +203,8 @@ public class TestIntegrationGameController {
 
         mvc.perform(post("/api/game/parties/1/encheres")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"joueurId\": 1}"))
+                        .content("{\"joueur\": \"jean\"}"))
                 .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    public void testEncherirJoueurInconnu() throws Exception {
-        when(gameService.encherir(eq(1L), eq("jean"), any(EnchereEntity.class)))
-                .thenThrow(new UnauthorizedException("Joueur inexistant"));
-
-        mvc.perform(post("/api/game/parties/1/encheres")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"joueurId\": 1, \"valeur\": 1}"))
-                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -249,7 +216,7 @@ public class TestIntegrationGameController {
                 .andExpect(jsonPath("$.tuile.id").value(1))
                 .andExpect(jsonPath("$.tuile.type").value("FLEUR"))
                 .andExpect(jsonPath("$.tuile.estCachee").value(false))
-                .andExpect(jsonPath("$.set.id").value(2))
+                .andExpect(jsonPath("$.set").value(2))
                 .andExpect(jsonPath("$.defi.objectif").value(3))
                 .andExpect(jsonPath("$.defi.fleursRevelees").value(1))
                 .andExpect(jsonPath("$.defi.statut").value("EN_COURS"));
@@ -301,11 +268,4 @@ public class TestIntegrationGameController {
                 .andExpect(status().isNotFound());
     }
 
-    @Test
-    public void testQuitterPartieJoueurInconnu() throws Exception {
-        doThrow(new UnauthorizedException("Joueur inexistant")).when(gameService).quitterPartie(1L, "jean");
-
-        mvc.perform(patch("/api/game/1/quitter"))
-                .andExpect(status().isUnauthorized());
-    }
 }
