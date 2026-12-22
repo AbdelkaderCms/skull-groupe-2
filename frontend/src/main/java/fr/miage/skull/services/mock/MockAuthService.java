@@ -3,7 +3,6 @@ package fr.miage.skull.services.mock;
 import fr.miage.skull.models.User;
 import fr.miage.skull.services.AccountBannedException;
 import fr.miage.skull.services.AuthService;
-import fr.miage.skull.services.ReportService;
 
 import java.util.*;
 
@@ -19,9 +18,9 @@ public class MockAuthService implements AuthService {
     private final Map<String, Account> comptes = new HashMap<>();
     private final Set<String> pseudosReserves = Set.of("luna", "victor", "nora", "hugo", "aliceia", "bobia", "charlyia", "davidia", "emmaia");
 
-    private final ReportService signalements;
+    private final MockReportService signalements;
 
-    public MockAuthService(ReportService signalements) {
+    public MockAuthService(MockReportService signalements) {
         this.signalements = signalements;
         comptes.put("alex@skull.test", new Account(new User("alex@skull.test", "alex", 1240, 220, false), "test"));
         comptes.put("victor@skull.test", new Account(new User("victor@skull.test", "Victor", 1240, 0, false), "test"));

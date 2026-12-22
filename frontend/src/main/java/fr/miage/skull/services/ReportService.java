@@ -4,17 +4,15 @@ import fr.miage.skull.models.Report;
 
 import java.util.List;
 
-/**
- * Contrat de dépôt et de traitement des signalements et de vérification des bans.
- */
+/** Contrat commun pour la consultation et le traitement administratif des signalements. */
 public interface ReportService {
-    void soumettre(String joueur, String motif);
+    List<Report> enAttente() throws Exception;
 
-    List<Report> enAttente();
+    boolean peutRejeter(Report signalement);
 
-    void rejeter(long id);
+    boolean peutBannir(Report signalement);
 
-    void bannir(long id);
+    void rejeter(Report signalement) throws Exception;
 
-    boolean estBanni(String joueur);
+    void bannir(Report signalement) throws Exception;
 }

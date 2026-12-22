@@ -1,0 +1,16 @@
+package fr.miage.skull.DTOs;
+
+public enum TypeAction {
+    JOUEUR_REJOINT,
+    JOUEUR_QUITTE,
+    JOUEUR_PASSE_TOUR,
+    TUILE_POSEE,
+    ENCHERIR,
+    FIN_ENCHERE,
+    REVELATION,
+    MANCHE_TERMINEE,
+    DEBUT_MANCHE,
+    DEBUT_PARTIE,
+    PARTIE_TERMINEE,
+    PROCHAIN_JOUEUR
+}

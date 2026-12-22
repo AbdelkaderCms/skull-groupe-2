@@ -134,15 +134,22 @@ public class SearchGameController {
         statut.setText("Connexion à la partie…");
         if (AppConfig.MODE_API) {
             // Le dernier joueur doit déjà écouter les notifications avant d'envoyer sa demande.
-            ApiPartieSocket connexion = new ApiPartieSocket(AppConfig.HTTP, partie.id());
+            ApiPartieSocket connexion = new ApiPartieSocket(AppConfig.HTTP_JEUX, partie.id());
             connexion.connecter().whenComplete((resultat, erreur) -> Platform.runLater(() -> {
                 if (statut.getScene() == null || !pseudo.equals(AppConfig.pseudo())) {
                     connexion.close();
                     return;
                 }
-                // Si le WebSocket échoue, l'accès REST à la salle reste possible.
-                rejoindreServeur(partie, pseudo, erreur == null ? connexion : null);
-                if (erreur != null) connexion.close();
+                // Ne pas rejoindre sans abonnement : le dernier entrant pourrait déclencher
+                // immédiatement le début de la manche et les premiers coups des IA.
+                if (erreur != null || connexion.estFermee()) {
+                    connexion.close();
+                    terminer();
+                    resultats.setDisable(false);
+                    statut.setText("Connexion à la partie impossible : WebSocket indisponible.");
+                    return;
+                }
+                rejoindreServeur(partie, pseudo, connexion);
             }));
         } else rejoindreServeur(partie, pseudo, null);
     }

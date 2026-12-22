@@ -12,9 +12,10 @@ import java.util.Map;
 
 /** Fournit l'historique réel et transmet les signalements au serveur. */
 public final class ApiHistoryService implements HistoryService {
-    private final ApiClient client;
+    private final ApiClient clientClassement;
+    private final ApiClient clientJoueurs;
 
-    private record JoueurDTO(Long id, String pseudo, Boolean estMembre) {}
+    private record JoueurDTO(String pseudo, Boolean estMembre) {}
     private record MancheDTO(Integer mancheId, Integer numeroManche, String pseudoChallenger,
                              Integer enchere, Boolean estGagnee, String typeTuilePerdue) {}
     private record PartieDTO(Long id, JsonNode date, Integer nbJoueurs, Integer nbIA,
@@ -22,17 +23,18 @@ public final class ApiHistoryService implements HistoryService {
                              Integer pointsGagne, Integer monnaiesGagne, List<MancheDTO> manches) {}
     private record HistoriqueDTO(List<PartieDTO> parties) {}
 
-    public ApiHistoryService(ApiClient client) {
-        this.client = client;
+    public ApiHistoryService(ApiClient clientClassement, ApiClient clientJoueurs) {
+        this.clientClassement = clientClassement;
+        this.clientJoueurs = clientJoueurs;
     }
 
     @Override
     public List<GameHistory> recentes(User utilisateur) throws Exception {
-        String reponse = client.requete("/api/membres/me/historique", null, 200, 204);
+        String reponse = clientClassement.requete("/api/membres/me/historique", null, 200, 204);
         // Le backend renvoie HTTP 204, sans corps, si le joueur n'a aucune partie.
         if (reponse.isBlank()) return List.of();
 
-        var historique = client.json.readValue(reponse, HistoriqueDTO.class);
+        var historique = clientClassement.json.readValue(reponse, HistoriqueDTO.class);
         if (historique == null || historique.parties() == null) {
             throw new IllegalStateException("Historique incomplet dans la réponse du serveur.");
         }
@@ -74,11 +76,11 @@ public final class ApiHistoryService implements HistoryService {
     }
 
     private GameHistory.Participant convertirJoueur(JoueurDTO joueur) {
-        if (joueur == null || joueur.id() == null || joueur.pseudo() == null
+        if (joueur == null || joueur.pseudo() == null
                 || joueur.pseudo().isBlank() || joueur.estMembre() == null) {
             throw new IllegalStateException("Participant incomplet dans l'historique.");
         }
-        return new GameHistory.Participant(joueur.id(), joueur.pseudo(), joueur.estMembre());
+        return new GameHistory.Participant(joueur.pseudo(), joueur.estMembre());
     }
 
     private RoundResult convertirManche(MancheDTO manche) {
@@ -109,7 +111,7 @@ public final class ApiHistoryService implements HistoryService {
 
     @Override
     public void signaler(User auteur, GameHistory.Participant joueur, String motif) throws Exception {
-        if (!joueur.peutEtreSignalePar(auteur) || joueur.id() == null) {
+        if (!joueur.peutEtreSignalePar(auteur)) {
             throw new IllegalArgumentException("Ce joueur ne peut pas être signalé.");
         }
         if (motif == null || motif.isBlank()) {
@@ -117,11 +119,11 @@ public final class ApiHistoryService implements HistoryService {
         }
 
         // L'interface demande seulement un motif ; la description est facultative.
-        String corps = client.json.writeValueAsString(Map.of(
-                "idJoueurSignale", joueur.id(),
+        String corps = clientJoueurs.json.writeValueAsString(Map.of(
+                "pseudoJoueurSignale", joueur.pseudo(),
                 "motif", motif.trim(),
                 "description", ""
         ));
-        client.requete("POST", "/api/signalements", corps, 201);
+        clientJoueurs.requete("POST", "/api/signalements", corps, 201);
     }
 }

@@ -7,19 +7,19 @@
             <Label text="SKULL" styleClass="navlogo"/>
             <Label text="Administration"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Déconnexion" onAction="#deconnecter"/>
+            <Button fx:id="boutonDeconnexion" text="Déconnexion" onAction="#deconnecter"/>
         </HBox>
     </top>
     <center>
         <VBox spacing="18" styleClass="content-area">
             <Label text="Gestion des signalements" styleClass="round-section-title"/>
-            <Label fx:id="statut" styleClass="dark"/>
+            <Label fx:id="statut" styleClass="dark" wrapText="true"/>
             <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="history-scroll">
                 <content>
                     <VBox fx:id="lignes" spacing="16"/>
                 </content>
             </ScrollPane>
-            <Button text="Actualiser" onAction="#actualiser" styleClass="gold"/>
+            <Button fx:id="boutonActualiser" text="Actualiser" onAction="#actualiser" styleClass="gold"/>
         </VBox>
     </center>
 </BorderPane>

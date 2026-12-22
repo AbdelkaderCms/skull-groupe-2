@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:17
-    container_name: mon-projet-postgres
+    container_name: postgres
     environment:
       POSTGRES_DB: skull
       POSTGRES_USER: admin
@@ -10,6 +10,69 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d skull"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
+  player-service:
+    build: ./playerService
+    container_name: skull-player
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/skull
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: admin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  game-service:
+    build: ./gameService
+    container_name: skull-game
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/skull
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: admin
+      PLAYER_SERVICE_URL: http://player-service:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+      player-service:
+        condition: service_started
+
+  market-service:
+    build: ./marketService
+    container_name: skull-market
+    ports:
+      - "8083:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/skull
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: admin
+      PLAYER_SERVICE_URL: http://player-service:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ladder-service:
+    build: ./ladderService
+    container_name: skull-ladder
+    ports:
+      - "8084:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/skull
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: admin
+      PLAYER_SERVICE_URL: http://player-service:8080
+      GAME_SERVICE_URL: http://game-service:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
 volumes:
   postgres_data:

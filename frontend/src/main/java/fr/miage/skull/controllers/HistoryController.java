@@ -129,6 +129,7 @@ public class HistoryController {
         element.getStyleClass().add("history-player");
         element.getChildren().add(nom);
 
+        // Le pseudo suffit pour signaler un autre joueur humain.
         if (joueur.peutEtreSignalePar(utilisateur)) {
             var signaler = new Button("⚑ Signaler");
             signaler.getStyleClass().add("history-report");

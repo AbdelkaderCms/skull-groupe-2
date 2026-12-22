@@ -5,6 +5,8 @@ import fr.miage.skull.models.CreatedGame;
 import fr.miage.skull.services.api.ApiPartieSocket;
 import fr.miage.skull.utils.Background;
 import fr.miage.skull.utils.NavigationManager;
+import javafx.animation.Animation;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -15,6 +17,7 @@ import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -61,6 +64,9 @@ public class WaitingRoomController {
     private boolean premiereMancheRecue;
     private boolean connexionTransmise;
     private boolean demarrageInterrompu;
+    private boolean inscriptionNecessaire;
+    private boolean attenteDemarrageExpiree;
+    private final PauseTransition delaiDemarrage = new PauseTransition(Duration.seconds(12));
     private long numeroConnexion;
     private String messageConnexion;
 
@@ -80,6 +86,9 @@ public class WaitingRoomController {
 
         vueActive = true;
         participants.addAll(partie.pseudoJoueurs());
+        // Après la création API, seuls les bots sont inscrits. La recherche, elle,
+        // transmet une partie que le joueur a déjà rejointe. Le mock inscrit le créateur.
+        inscriptionNecessaire = AppConfig.MODE_API && !participants.contains(AppConfig.pseudo());
         idPartie.setText(String.valueOf(partie.id()));
         simuler.setVisible(!AppConfig.MODE_API);
         simuler.setManaged(!AppConfig.MODE_API);
@@ -94,6 +103,11 @@ public class WaitingRoomController {
         });
 
         if (AppConfig.MODE_API) {
+            delaiDemarrage.setOnFinished(evenement -> {
+                if (!vueActive || departEnCours || premiereMancheRecue) return;
+                attenteDemarrageExpiree = true;
+                afficher();
+            });
             if (connexionPrealable != null && !connexionPrealable.estFermee()) {
                 connexion = connexionPrealable;
                 connexionActive = true;
@@ -129,8 +143,11 @@ public class WaitingRoomController {
         simuler.setDisable(complet || AppConfig.MODE_API);
 
         if (AppConfig.MODE_API) {
+            actualiserDelaiDemarrage(complet);
             if (messageConnexion != null) statut.setText(messageConnexion);
             else if (demarrageInterrompu) statut.setText("Démarrage interrompu — état complet du jeu indisponible.");
+            else if (inscriptionNecessaire) statut.setText("Inscription à la partie…");
+            else if (attenteDemarrageExpiree) statut.setText("Première manche non reçue — impossible de démarrer sans l'état du serveur.");
             else if (partieDemarree) statut.setText("Début de partie reçu — attente de la première manche…");
             else if (complet) statut.setText("Salle complète — en attente de la confirmation du serveur.");
             else statut.setText("En attente des joueurs — connexion WebSocket active.");
@@ -149,21 +166,33 @@ public class WaitingRoomController {
         }
     }
 
+    // Une salle complète doit recevoir DEBUT_MANCHE ; ne pas supposer que la partie a commencé.
+    private void actualiserDelaiDemarrage(boolean complet) {
+        if (!complet || inscriptionNecessaire || premiereMancheRecue || !connexionActive || demarrageInterrompu) {
+            delaiDemarrage.stop();
+            attenteDemarrageExpiree = false;
+        } else if (!actualisationEnCours && !attenteDemarrageExpiree
+                && delaiDemarrage.getStatus() != Animation.Status.RUNNING) {
+            delaiDemarrage.playFromStart();
+        }
+    }
+
     private void connecter() {
         if (connexion != null) connexion.close();
         connexionActive = false;
         messageConnexion = "Connexion à la salle en temps réel…";
         actualiser.setDisable(true);
 
-        connexion = new ApiPartieSocket(AppConfig.HTTP, partie.id());
+        connexion = new ApiPartieSocket(AppConfig.HTTP_JEUX, partie.id());
         ecouterConnexion();
         ApiPartieSocket connexionCourante = connexion;
         connexion.connecter().thenRun(() -> Platform.runLater(() -> {
             if (!vueActive || departEnCours || connexion != connexionCourante || connexionCourante.estFermee()) return;
             connexionActive = true;
             messageConnexion = null;
-            // Une consultation initiale récupère les arrivées antérieures à l’abonnement.
-            consulterServeur();
+            // Le serveur peut lancer la première manche dès l'inscription du créateur.
+            // On envoie donc le PATCH seulement après l'envoi du SUBSCRIBE.
+            chargerServeur(inscriptionNecessaire);
         }));
     }
 
@@ -186,6 +215,7 @@ public class WaitingRoomController {
     }
 
     private void appliquer(ApiPartieSocket.Notification notification) {
+        if (demarrageInterrompu) return;
         if (premiereMancheRecue) {
             notificationsJeu.add(notification);
             return;
@@ -205,17 +235,25 @@ public class WaitingRoomController {
             case "DEBUT_MANCHE" -> {
                 partieDemarree = true;
                 premiereMancheRecue = true;
+                delaiDemarrage.stop();
                 notificationsJeu.add(notification);
                 // Si une arrivée a été manquée, récupérer la liste avant de dessiner le plateau.
                 if (participants.size() != partie.nbJoueurs() && !actualisationEnCours) consulterServeur();
                 else programmerLancementApi();
             }
-            default -> { /* Pas de coup à appliquer avant la première manche. */ }
+            case "TUILE_POSEE", "PROCHAIN_JOUEUR", "ENCHERIR", "JOUEUR_PASSE_TOUR",
+                    "FIN_ENCHERE", "REVELATION", "MANCHE_TERMINEE", "PARTIE_TERMINEE" -> {
+                demarrageInterrompu = true;
+                messageConnexion = "Des actions ont été reçues avant le début de manche : état initial manquant.";
+            }
+            default -> { /* Les autres notifications ne concernent pas cette vue. */ }
         }
     }
 
     private void programmerLancementApi() {
         if (lancementProgramme || demarrageInterrompu || !premiereMancheRecue
+                || inscriptionNecessaire || actualisationEnCours
+                || !participants.contains(AppConfig.pseudo())
                 || participants.size() != partie.nbJoueurs()) return;
         lancementProgramme = true;
         Platform.runLater(() -> {
@@ -263,25 +301,34 @@ public class WaitingRoomController {
         if (!connexionActive) {
             connecter();
             afficher();
-        } else consulterServeur();
+        } else chargerServeur(inscriptionNecessaire);
     }
 
     private void consulterServeur() {
+        chargerServeur(false);
+    }
+
+    private void chargerServeur(boolean inscrire) {
         if (actualisationEnCours || departEnCours) return;
         actualisationEnCours = true;
         actualiser.setDisable(true);
         quitter.setDisable(true);
         long id = partie.id();
-        Background.executer(() -> AppConfig.PARTIE.consulter(id), resultat -> {
+        String pseudo = AppConfig.pseudo();
+        Background.executer(() -> inscrire
+                ? AppConfig.PARTIE.rejoindre(id, pseudo)
+                : AppConfig.PARTIE.consulter(id), resultat -> {
             if (!vueActive || departEnCours) return;
             partie = resultat;
             participants.clear();
             participants.addAll(resultat.pseudoJoueurs());
-            if (connexionActive) messageConnexion = null;
+            if (participants.contains(pseudo)) inscriptionNecessaire = false;
+            if (connexionActive && !demarrageInterrompu) messageConnexion = null;
             terminerActualisation();
         }, erreur -> {
             if (!vueActive || departEnCours) return;
-            messageConnexion = "Actualisation impossible : " + erreur.getMessage();
+            messageConnexion = (inscrire ? "Inscription non confirmée : " : "Actualisation impossible : ")
+                    + erreur.getMessage();
             terminerActualisation();
         });
     }
@@ -299,6 +346,7 @@ public class WaitingRoomController {
 
     private void fermerConnexion() {
         vueActive = false;
+        delaiDemarrage.stop();
         if (connexion != null && !connexionTransmise) connexion.close();
     }
 
@@ -350,8 +398,13 @@ public class WaitingRoomController {
             actualiser.setDisable(true);
             long id = partie.id();
             String pseudo = AppConfig.pseudo();
+            boolean verifierInscription = inscriptionNecessaire;
             Background.executer(() -> {
-                AppConfig.PARTIE.quitter(id, pseudo);
+                // Une création peut réussir avant que le membre rejoigne la salle.
+                // Ne pas demander le départ d'un joueur qui n'en fait pas partie.
+                if (!verifierInscription || AppConfig.PARTIE.consulter(id).pseudoJoueurs().contains(pseudo)) {
+                    AppConfig.PARTIE.quitter(id, pseudo);
+                }
                 return null;
             }, resultat -> {
                 fermerConnexion();
