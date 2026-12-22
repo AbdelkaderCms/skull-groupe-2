@@ -29,8 +29,10 @@ public class DatabaseInitializer {
                 SetEntity setDefaut = new SetEntity();
                 setDefaut.setPrix(0);
                 this.setRepository.save(setDefaut);
-                SetEntity setPayant = new SetEntity(300);
-                this.setRepository.save(setPayant);
+                for (int i = 0; i<5; i++) {
+                    SetEntity setPayant = new SetEntity(300);
+                    this.setRepository.save(setPayant);
+                }
             }
         };
     }
