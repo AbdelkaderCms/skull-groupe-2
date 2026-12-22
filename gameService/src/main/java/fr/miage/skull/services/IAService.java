@@ -71,7 +71,7 @@ public class IAService {
             return DecisionIA.poserTuile(etat.getTuiles().get(tirage.applyAsInt(etat.getTuiles().size())));
         }
         // sinon, ou si l'IA ne peut plus poser de tuile : enchère égale au nombre de tuiles posées
-        return DecisionIA.encherir(tirage.applyAsInt(etat.getNombreTuilesPosees()));
+        return DecisionIA.encherir(tirage.applyAsInt(etat.getNombreTuilesPosees()) + 1);
     }
 
     // Enchère en cours : surenchérir de 1 ou se retirer
