@@ -42,6 +42,7 @@ public class PartieEntity {
         this.joueurs=new ArrayList<>();
         this.joueursIA=new ArrayList<>();
         this.evenementEntities=new ArrayList<>();
+        this.mancheEntities = new ArrayList<>();
     }
 
     public Long getId(){

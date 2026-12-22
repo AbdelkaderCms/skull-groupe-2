@@ -8,12 +8,15 @@ public class SignalementDTO {
     private Integer id;
     @Schema(description = "Identifiant du membre signalé", example = "5", accessMode = Schema.AccessMode.READ_ONLY)
     private Long idMembre;
+    @Schema(description = "Pseudo du joueur", example = "jean", accessMode = Schema.AccessMode.READ_ONLY)
+    private String pseudo;
     @Schema(description = "Motif du signalement", example = "Suspicion de triche", accessMode = Schema.AccessMode.READ_ONLY)
     private String message;
 
-    public SignalementDTO(Integer id, Long idMembre, String message) {
+    public SignalementDTO(Integer id, Long idMembre, String pseudo, String message) {
         this.id = id;
         this.idMembre = idMembre;
+        this.pseudo = pseudo;
         this.message = message;
     }
 
@@ -23,6 +26,10 @@ public class SignalementDTO {
 
     public Long getIdMembre() {
         return idMembre;
+    }
+
+    public String getPseudo() {
+        return pseudo;
     }
 
     public String getMessage() {

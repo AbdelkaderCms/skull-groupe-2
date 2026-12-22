@@ -65,8 +65,6 @@ public class GameService {
             partieEntity.ajoutJoueur(joueurIA);
             partieEntity.ajoutJoueurIA(iaListe.get(i));
         }
-        MembreDetailResponseDTO membre = getMembreDetail(joueur);
-        partieEntity.ajoutJoueur(new JoueurPartie(joueur, membre.getSet()));
         this.partieRepository.save(partieEntity);
         return partieEntity;
     }
@@ -102,10 +100,7 @@ public class GameService {
         notifierJoueurs(partie, TypeAction.JOUEUR_REJOINT, new JoueurNotificationDTO(joueur));
         if (partie.getJoueurs().size() == partie.getNbJoueurs()) {
             //notifier aux joueurs debut de partie
-            partie.setJoueurCourant(partie.getJoueurs().getFirst().getPseudo());
-            this.partieRepository.save(partie);
-            notifierJoueurs(partie, TypeAction.DEBUT_PARTIE, new JoueurNotificationDTO(partie.getJoueurCourant()));
-            nouvelleManche(partie);
+            demarrer(partie);
         }
     }
 
@@ -610,6 +605,28 @@ public class GameService {
 
     public long partiesGagner(String pseudo) {
         return partieRepository.findAll().stream().filter(p -> p.getGagnant() != null
-            && p.getGagnant().equals(pseudo)).count();
+                && p.getGagnant().equals(pseudo)).count();
+    }
+
+    @Transactional
+    public void demarrer(PartieEntity partie) {
+        if (!partie.getMancheEntities().isEmpty()) {
+            return;
+        }
+        partie.setJoueurCourant(
+                partie.getJoueurs().getFirst().getPseudo()
+        );
+
+        partieRepository.save(partie);
+
+        notifierJoueurs(
+                partie,
+                TypeAction.DEBUT_PARTIE,
+                new JoueurNotificationDTO(
+                        partie.getJoueurCourant()
+                )
+        );
+        nouvelleManche(partie);
+
     }
 }
