@@ -1,7 +1,6 @@
 package fr.miage.skull.controllers;
 
 import fr.miage.skull.config.AppConfig;
-import fr.miage.skull.models.MarketSet;
 import fr.miage.skull.models.User;
 import fr.miage.skull.services.api.ApiProfileService;
 import fr.miage.skull.utils.Background;
@@ -39,20 +38,20 @@ public class MenuController {
     // Le serveur fournit le nouveau solde et les points à chaque retour au menu.
     private void actualiserProfil(User utilisateur) {
         retourUtilisateur.setText("Actualisation du profil…");
-        Background.executer(() -> new ApiProfileService(AppConfig.HTTP).consulter(utilisateur.administrateur()),
+        Background.executer(() -> new ApiProfileService(AppConfig.HTTP_JOUEURS).consulter(utilisateur.administrateur()),
                 profil -> {
                     if (!vueActive(utilisateur)) return;
                     if (!Objects.equals(utilisateur.id(), profil.id()) || !utilisateur.pseudo().equals(profil.pseudo())) {
-                        chargerSet(utilisateur, "Profil serveur incohérent.");
+                        afficherSet(utilisateur, "Profil serveur incohérent.");
                         return;
                     }
                     AppConfig.session(profil);
                     navigationController.actualiserProfil();
-                    chargerSet(profil, "");
+                    afficherSet(profil, "");
                 }, erreur -> {
                     if (!vueActive(utilisateur)) return;
-                    // Une erreur de profil n'empêche pas de récupérer le set équipé.
-                    chargerSet(utilisateur, "Profil inaccessible : " + erreur.getMessage());
+                    // En cas d'erreur, garder le dernier set connu.
+                    afficherSet(utilisateur, "Profil inaccessible : " + erreur.getMessage());
                 });
     }
 
@@ -60,27 +59,15 @@ public class MenuController {
         return retourUtilisateur.getScene() != null && AppConfig.utilisateur() == utilisateur;
     }
 
-    private void chargerSet(User utilisateur, String erreurProfil) {
-        afficherStatut(erreurProfil, "Chargement du set équipé…");
-        Background.executer(() -> AppConfig.BOUTIQUE.lister(utilisateur.pseudo()), ensembles -> {
-            if (!vueActive(utilisateur)) return;
-            var courant = ensembles.stream().filter(MarketSet::courant).findFirst();
-            if (courant.isPresent()) {
-                tuilesEquipees.getChildren().setAll(TilePreview.creer(courant.get().id()));
-                afficherStatut(erreurProfil, "");
-            } else {
-                afficherStatut(erreurProfil, "Aucun set équipé.");
-            }
-        }, erreur -> {
-            if (vueActive(utilisateur)) {
-                afficherStatut(erreurProfil, "Set équipé inaccessible : " + erreur.getMessage());
-            }
-        });
-    }
-
-    private void afficherStatut(String erreurProfil, String statutSet) {
-        retourUtilisateur.setText(erreurProfil.isEmpty() ? statutSet
-                : statutSet.isEmpty() ? erreurProfil : erreurProfil + "\n" + statutSet);
+    // Le profil contient maintenant le set équipé : inutile de contacter le marketplace.
+    private void afficherSet(User utilisateur, String erreurProfil) {
+        Integer set = utilisateur.setEquipe();
+        tuilesEquipees.getChildren().clear();
+        if (set != null) {
+            tuilesEquipees.getChildren().setAll(TilePreview.creer(set));
+        }
+        retourUtilisateur.setText(!erreurProfil.isEmpty() ? erreurProfil
+                : set == null ? "Aucun set équipé." : "");
     }
 
     @FXML

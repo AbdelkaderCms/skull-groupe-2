@@ -12,16 +12,13 @@ import java.util.Map;
 public final class ApiGamePlayService implements GamePlayService {
     private final ApiClient client;
     private final long idPartie;
-    private final Long idJoueur;
     private final String joueurLocal;
     private volatile Integer tuileEnAttente;
     private final ApiGameProjection projection;
 
-    public ApiGamePlayService(ApiClient client, CreatedGame partie, String pseudo, Long idJoueur) {
-        if (idJoueur == null) throw new IllegalStateException("Identifiant du membre absent du profil.");
+    public ApiGamePlayService(ApiClient client, CreatedGame partie, String pseudo) {
         this.client = client;
         this.idPartie = partie.id();
-        this.idJoueur = idJoueur;
         this.joueurLocal = pseudo;
         this.projection = new ApiGameProjection(partie, pseudo);
     }
@@ -46,7 +43,7 @@ public final class ApiGamePlayService implements GamePlayService {
 
     @Override public void enchere(int valeur) {
         try {
-            envoyer("/encheres", client.json.writeValueAsString(Map.of("joueurId", idJoueur, "valeur", valeur)));
+            envoyer("/encheres", client.json.writeValueAsString(Map.of("joueur", joueurLocal, "valeur", valeur)));
         } catch (Exception erreur) {
             throw new IllegalStateException(erreur.getMessage(), erreur);
         }
@@ -68,7 +65,9 @@ public final class ApiGamePlayService implements GamePlayService {
         throw new UnsupportedOperationException("Les adversaires jouent via le serveur.");
     }
 
-    public Integer recompense() { return projection.recompense(); }
+    public Integer pointsGagnes() { return projection.pointsGagnes(); }
+
+    public Integer monnaieGagnee() { return projection.monnaieGagnee(); }
 
     public void recevoir(ApiPartieSocket.Notification notification) {
         JsonNode donnees = notification.donnees();
@@ -96,7 +95,8 @@ public final class ApiGamePlayService implements GamePlayService {
                 projection.finManche(pseudo(donnees, "pseudoChallenger"), donnees.path("aGagne").asBoolean(),
                         entier(donnees, "tuilePerduId"));
             }
-            case "PARTIE_TERMINEE" -> projection.finPartie(pseudo(donnees, "pseudo"), entier(donnees, "pointGagne"));
+            case "PARTIE_TERMINEE" -> projection.finPartie(pseudo(donnees, "pseudo"),
+                    entier(donnees, "pointGagne"), entier(donnees, "monnaiGagne"));
             case "JOUEUR_QUITTE" -> projection.depart(pseudo(donnees, "pseudo"));
             default -> { /* Une arrivée ou DEBUT_PARTIE n'est pas un coup. */ }
         }

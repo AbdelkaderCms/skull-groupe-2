@@ -52,7 +52,7 @@ public class MarketController {
         statut.setText("Chargement…");
         Background.executer(() -> {
             User profil = AppConfig.MODE_API
-                    ? new ApiProfileService(AppConfig.HTTP).consulter(utilisateur.administrateur())
+                    ? new ApiProfileService(AppConfig.HTTP_JOUEURS).consulter(utilisateur.administrateur())
                     : utilisateur;
             return new Catalogue(AppConfig.BOUTIQUE.lister(utilisateur.pseudo()), profil);
         }, catalogue -> {

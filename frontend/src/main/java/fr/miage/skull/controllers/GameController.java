@@ -25,7 +25,9 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.Ellipse;
 import javafx.util.Duration;
 
+import java.util.ArrayDeque;
 import java.util.List;
+import java.util.Queue;
 import java.util.Set;
 
 /**
@@ -57,8 +59,15 @@ public class GameController {
     @FXML
     private FlowPane actions;
     private GamePlayService service;
-    // Temporisation non bloquante des actions adverses, arrêtée en quittant la vue.
+    // Temporisation non bloquante des actions adverses en mode mock.
     private final PauseTransition temporisation = new PauseTransition(Duration.millis(1800));
+    // En API, lire les notifications dans l'ordre reçu, sans ralentir le serveur.
+    private static final Duration DELAI_ACTION_IA = Duration.millis(1500);
+    private static final Duration DELAI_RESULTAT_IA = Duration.millis(1000);
+    private final Queue<ApiPartieSocket.Notification> notificationsEnAttente = new ArrayDeque<>();
+    private final PauseTransition temporisationApi = new PauseTransition(DELAI_ACTION_IA);
+    private boolean lectureEnCours;
+
     private Set<String> pseudosIA = Set.of();
     private ApiGamePlayService serviceApi;
     private ApiPartieSocket connexion;
@@ -88,7 +97,7 @@ public class GameController {
         entete.setMaxWidth(620);
         pseudosIA = partie.pseudosIA();
         if (AppConfig.MODE_API) {
-            serviceApi = new ApiGamePlayService(AppConfig.HTTP, partie, AppConfig.pseudo(), AppConfig.utilisateur().id());
+            serviceApi = new ApiGamePlayService(AppConfig.HTTP_JEUX, partie, AppConfig.pseudo());
             service = serviceApi;
         } else {
             service = new MockGamePlayService(partie, AppConfig.pseudo());
@@ -103,6 +112,7 @@ public class GameController {
             delaiConfirmation.setOnFinished(e -> {
                 if (notificationAttendue != null) bloquerApi("Confirmation du serveur non reçue.");
             });
+            temporisationApi.setOnFinished(e -> appliquerNotificationDifferee());
             notifications.forEach(this::recevoir);
             connexion.ecouter(this::recevoir, this::bloquerApi);
         } else {
@@ -116,11 +126,85 @@ public class GameController {
     }
 
     private boolean commandeBloquee() {
-        return serviceApi != null && (apiBloquee || requeteEnCours || notificationAttendue != null || departEnCours);
+        return serviceApi != null && (apiBloquee || requeteEnCours || notificationAttendue != null
+                || departEnCours || lectureEnCours || !notificationsEnAttente.isEmpty());
     }
 
     private void recevoir(ApiPartieSocket.Notification notification) {
         if (!vueActive || apiBloquee) return;
+
+        // Confirmer la réception du coup local sans attendre sa lecture à l'écran.
+        // La file d'attente et la requête REST continuent de bloquer les commandes.
+        notificationsEnAttente.add(notification);
+        if (notification.type().equals(notificationAttendue)
+                && AppConfig.pseudo().equals(notification.donnees().path("pseudo").asText(""))) {
+            notificationAttendue = null;
+            delaiConfirmation.stop();
+        }
+
+        traiterNotifications();
+    }
+
+    private boolean estActionIA(ApiPartieSocket.Notification notification) {
+        // Pour REVELATION, pseudo est le challenger, pas le propriétaire de la pile.
+        String auteur = notification.donnees().path("pseudo").asText("");
+        return pseudosIA.contains(auteur) && switch (notification.type()) {
+            case "TUILE_POSEE", "ENCHERIR", "JOUEUR_PASSE_TOUR", "REVELATION" -> true;
+            default -> false;
+        };
+    }
+
+    private Duration delaiAffichage(ApiPartieSocket.Notification notification) {
+        if (estActionIA(notification)) return DELAI_ACTION_IA;
+
+        // Garder visible la dernière révélation, puis le résultat d'un défi IA,
+        // avant que les notifications de transition effacent le plateau.
+        GameState etat = service.etat();
+        String challenger = etat.encherisseur();
+        if (challenger != null && pseudosIA.contains(challenger)) {
+            if ("MANCHE_TERMINEE".equals(notification.type())
+                    || (etat.phase() == GamePhase.RESULTAT_MANCHE
+                    && Set.of("DEBUT_MANCHE", "PARTIE_TERMINEE").contains(notification.type()))) {
+                return DELAI_RESULTAT_IA;
+            }
+        }
+        return Duration.ZERO;
+    }
+
+    private void traiterNotifications() {
+        if (!vueActive || apiBloquee || lectureEnCours) return;
+
+        while (!notificationsEnAttente.isEmpty() && !apiBloquee) {
+            Duration delai = delaiAffichage(notificationsEnAttente.peek());
+            if (delai.greaterThan(Duration.ZERO)) {
+                lectureEnCours = true;
+                afficher();
+                temporisationApi.setDuration(delai);
+                temporisationApi.playFromStart();
+                return;
+            }
+
+            appliquerNotification(notificationsEnAttente.remove());
+        }
+        afficher();
+    }
+
+    private void appliquerNotificationDifferee() {
+        if (!vueActive || apiBloquee || !lectureEnCours) return;
+
+        // La notification est retirée une seule fois après la pause.
+        appliquerNotification(notificationsEnAttente.remove());
+        lectureEnCours = false;
+        traiterNotifications();
+    }
+
+    private void arreterLectureNotifications() {
+        temporisationApi.stop();
+        notificationsEnAttente.clear();
+        lectureEnCours = false;
+    }
+
+    private void appliquerNotification(ApiPartieSocket.Notification notification) {
         GameState avant = service.etat();
         // Ces transitions peuvent arriver presque simultanément en fin de manche.
         // On trace leur ordre sans afficher les tuiles cachées ni les informations de connexion.
@@ -130,12 +214,6 @@ public class GameController {
         }
         try {
             serviceApi.recevoir(notification);
-            if (notification.type().equals(notificationAttendue)
-                    && AppConfig.pseudo().equals(notification.donnees().path("pseudo").asText(""))) {
-                notificationAttendue = null;
-                delaiConfirmation.stop();
-            }
-            afficher();
         } catch (RuntimeException erreur) {
             String message = notification.type() + " (manche " + avant.manche() + ", phase "
                     + avant.phase() + ") : " + erreur.getMessage();
@@ -150,6 +228,7 @@ public class GameController {
         apiBloquee = true;
         erreurApi = message + " — jeu suspendu.";
         delaiConfirmation.stop();
+        arreterLectureNotifications();
         afficher();
     }
 
@@ -191,8 +270,11 @@ public class GameController {
     // Reconstruit le bandeau selon la phase et le joueur actif, sans modifier les règles.
     private void afficher() {
         GameState etat = service.etat();
+        String statut = lectureEnCours || !notificationsEnAttente.isEmpty()
+                ? ""
+                : commandeBloquee() ? " — attente de confirmation" : "";
         entete.setText(erreurApi != null ? erreurApi : "Manche " + etat.manche() + " — Partie " + etat.id()
-                + (commandeBloquee() ? " — attente de confirmation" : ""));
+                + statut);
         dessinerPlateau();
         actions.getChildren().clear();
         boolean monTour = estMonTour(etat);
@@ -398,10 +480,16 @@ public class GameController {
                 new Label("Vous avez réussi " + defisReussis + "/2 défis"));
 
         if (serviceApi != null) {
-            // Le backend ne transmet actuellement que la récompense du gagnant (en monnaie).
-            Integer recompense = serviceApi.recompense();
-            if (gagne && recompense != null) {
-                Label pieces = new Label("+ ◈ " + recompense + " pièces");
+            // Les deux récompenses sont fournies par la notification de fin de partie.
+            Integer points = serviceApi.pointsGagnes();
+            Integer monnaie = serviceApi.monnaieGagnee();
+            if (gagne && points != null) {
+                Label etiquettePoints = new Label("+ ◈ " + points + " points");
+                etiquettePoints.getStyleClass().add("game-result-points");
+                resultat.getChildren().add(etiquettePoints);
+            }
+            if (gagne && monnaie != null) {
+                Label pieces = new Label("+ ◈ " + monnaie + " pièces");
                 pieces.getStyleClass().add("game-result-coins");
                 resultat.getChildren().add(pieces);
             }
@@ -438,7 +526,7 @@ public class GameController {
         TextInputDialog dialogue = new TextInputDialog();
         dialogue.setHeaderText("Signaler " + joueur);
         dialogue.setContentText("Motif :");
-        dialogue.showAndWait().filter(motif -> !motif.isBlank()).ifPresent(motif -> AppConfig.SIGNALEMENTS.soumettre(joueur, motif));
+        dialogue.showAndWait().filter(motif -> !motif.isBlank()).ifPresent(motif -> AppConfig.SIGNALEMENTS_MOCK.soumettre(joueur, motif));
         if (enCours) temporisation.play();
     }
 
@@ -484,6 +572,7 @@ public class GameController {
         vueActive = false;
         temporisation.stop();
         delaiConfirmation.stop();
+        arreterLectureNotifications();
         if (connexion != null) connexion.close();
     }
 

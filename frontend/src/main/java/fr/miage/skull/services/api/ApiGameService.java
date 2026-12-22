@@ -12,7 +12,7 @@ import java.util.Collections;
 /** Adaptation du contrat REST des parties aux modèles du frontend. */
 public final class ApiGameService implements GameService {
     private final ApiClient client;
-    private record JoueurDTO(Long id, String pseudo, Boolean estMembre) {}
+    private record JoueurDTO(String pseudo, Boolean estMembre) {}
     private record PartieDTO(Long id, List<JoueurDTO> pseudoJoueurs, Integer nbJoueurs, Integer nbIA) {}
 
     public ApiGameService(ApiClient client) {
@@ -26,7 +26,11 @@ public final class ApiGameService implements GameService {
         var corps = client.json.writeValueAsString(Map.of("nbJoueurs", nbJoueurs, "nbIA", nbIA));
         var dto = client.json.readValue(client.requete("/api/game", corps, 201), PartieDTO.class);
         var partie = convertir(dto);
-        if (partie.nbJoueurs() != nbJoueurs || partie.nbIA() != nbIA || !partie.pseudoJoueurs().contains(pseudo))
+        // Le créateur doit rejoindre après son abonnement STOMP si le serveur ne l'a pas déjà ajouté.
+        // On accepte aussi la réponse de création qui contient déjà le créateur.
+        if (partie.nbJoueurs() != nbJoueurs || partie.nbIA() != nbIA
+                || partie.pseudosIA().size() != nbIA
+                || partie.pseudoJoueurs().stream().anyMatch(nom -> !partie.pseudosIA().contains(nom) && !nom.equals(pseudo)))
             throw new IllegalStateException("Partie créée, réponse incohérente : vérifier avant de réessayer.");
         return partie;
     }
@@ -71,7 +75,7 @@ public final class ApiGameService implements GameService {
         var pseudos = new LinkedHashSet<String>();
         var pseudosIA = new LinkedHashSet<String>();
         for (var joueur : dto.pseudoJoueurs()) {
-            if (joueur == null || joueur.id() == null || joueur.pseudo() == null || joueur.pseudo().isBlank()
+            if (joueur == null || joueur.pseudo() == null || joueur.pseudo().isBlank()
                     || joueur.estMembre() == null || !pseudos.add(joueur.pseudo()))
                 throw new IllegalStateException("Participant invalide dans la réponse serveur.");
             if (!joueur.estMembre()) pseudosIA.add(joueur.pseudo());

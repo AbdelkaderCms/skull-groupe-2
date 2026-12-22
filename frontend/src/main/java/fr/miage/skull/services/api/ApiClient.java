@@ -18,16 +18,26 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class ApiClient {
     private final String base;
-    private volatile String autorisation;
+    // Une seule session JWT pour tous les services du backend.
+    public static final class Session {
+        private volatile String autorisation;
+    }
+
+    private final Session session;
 
     public void autorisation(String valeur) {
-        autorisation = valeur;
+        session.autorisation = valeur;
     }
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
     final ObjectMapper json = new ObjectMapper();
 
     public ApiClient(String base) {
+        this(base, new Session());
+    }
+
+    public ApiClient(String base, Session session) {
+        this.session = session;
         this.base = base.replaceAll("/+$", "");
     }
 
@@ -39,7 +49,7 @@ public final class ApiClient {
             case "https" -> "wss";
             default -> throw new IllegalArgumentException("Adresse API invalide.");
         };
-        String jeton = autorisation;
+        String jeton = session.autorisation;
         if (jeton == null) throw new IllegalStateException("Aucune session authentifiée.");
         URI endpoint = URI.create(protocole + base.substring(adresse.getScheme().length()) + "/ws");
         return http.newWebSocketBuilder()
@@ -72,7 +82,7 @@ public final class ApiClient {
 
     String requete(String methode, String chemin, String corps, int... attendus) throws Exception {
         var constructeurRequete = HttpRequest.newBuilder(URI.create(base + chemin)).timeout(Duration.ofSeconds(8)).header("Accept", "application/json");
-        String jeton = autorisation;
+        String jeton = session.autorisation;
         if (jeton != null) constructeurRequete.header("Authorization", jeton);
         if (corps != null) constructeurRequete.header("Content-Type", "application/json");
         constructeurRequete.method(methode, corps == null ? HttpRequest.BodyPublishers.noBody()

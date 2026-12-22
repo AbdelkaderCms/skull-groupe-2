@@ -129,7 +129,8 @@ public class HistoryController {
         element.getStyleClass().add("history-player");
         element.getChildren().add(nom);
 
-        if (joueur.peutEtreSignalePar(utilisateur)) {
+        // En API, un signalement exige encore l'identifiant du membre.
+        if (joueur.peutEtreSignalePar(utilisateur) && (!AppConfig.MODE_API || joueur.id() != null)) {
             var signaler = new Button("⚑ Signaler");
             signaler.getStyleClass().add("history-report");
             // Conserve l'espace du bouton pour éviter un déplacement de la carte au survol.
