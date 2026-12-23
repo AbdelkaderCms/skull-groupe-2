@@ -1,3 +1,5 @@
+package fr.miage.skull.Controllers;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doNothing;
@@ -14,12 +16,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import skull.Controllers.MarketController;
-import skull.Exceptions.ConflictException;
-import skull.Exceptions.NotFoundException;
-import skull.Exceptions.UnauthorizedException;
-import skull.Mappers.SetMarketPlaceMapper;
-import skull.Services.MarketService;
+import fr.miage.skull.Exceptions.ConflictException;
+import fr.miage.skull.Exceptions.NotFoundException;
+import fr.miage.skull.Exceptions.UnauthorizedException;
+import fr.miage.skull.mappers.SetMarketPlaceMapper;
+import fr.miage.skull.services.MarketService;
 
 // Test unitaire : achat d'aspect
 @ExtendWith(MockitoExtension.class)

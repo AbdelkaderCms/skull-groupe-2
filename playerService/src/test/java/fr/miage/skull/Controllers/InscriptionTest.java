@@ -1,3 +1,5 @@
+package fr.miage.skull.Controllers;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -13,13 +15,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import skull.Controllers.PlayerController;
-import skull.DTOs.InscriptionDTO;
-import skull.Entities.MembreEntity;
-import skull.Exceptions.ConflictException;
-import skull.Mappers.MembreMapper;
-import skull.Mappers.SignalementMapper;
-import skull.Services.PlayerService;
+import fr.miage.skull.DTOs.InscriptionDTO;
+import fr.miage.skull.Entities.MembreEntity;
+import fr.miage.skull.Exceptions.ConflictException;
+import fr.miage.skull.mappers.MembreMapper;
+import fr.miage.skull.mappers.SignalementMapper;
+import fr.miage.skull.services.PlayerService;
 
 // Test unitaire : inscription via PlayerController (POST /api/membres)
 // Ce n'est pas AuthController : AuthService ne contient que connecter()

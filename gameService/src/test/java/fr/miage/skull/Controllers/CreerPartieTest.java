@@ -1,3 +1,5 @@
+package fr.miage.skull.Controllers;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -7,7 +9,6 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -21,17 +22,16 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import skull.Controllers.GameController;
-import skull.DTOs.CreerPartieDTO;
-import skull.DTOs.JoueurResponseDTO;
-import skull.DTOs.PartieResponseDTO;
-import skull.Entities.JoueurEntity;
-import skull.Entities.PartieEntity;
-import skull.Exceptions.InvalidPayloadException;
-import skull.Mappers.EnchereMapper;
-import skull.Mappers.PartieResponseMapper;
-import skull.Mappers.RevelationMapper;
-import skull.Services.GameService;
+import fr.miage.skull.DTOs.CreerPartieDTO;
+import fr.miage.skull.DTOs.JoueurResponseDTO;
+import fr.miage.skull.DTOs.PartieResponseDTO;
+import fr.miage.skull.Entities.PartieEntity;
+import fr.miage.skull.Exceptions.InvalidPayloadException;
+import fr.miage.skull.Models.JoueurPartie;
+import fr.miage.skull.mappers.EnchereMapper;
+import fr.miage.skull.mappers.PartieResponseMapper;
+import fr.miage.skull.mappers.RevelationMapper;
+import fr.miage.skull.services.GameService;
 
 // Test unitaire : création de partie via GameController
 @ExtendWith(MockitoExtension.class)
@@ -61,21 +61,13 @@ class CreerPartieTest {
     // Cas nominal : 4 joueurs / 1 IA → 201
     @Test
     void creerPartie_niveau1_renvoie201() {
-        PartieEntity partie = new PartieEntity(4, 1);
+        PartieEntity partie = new PartieEntity(4);
         ReflectionTestUtils.setField(partie, "id", 12L);
 
-        JoueurEntity createur = new JoueurEntity();
-        createur.setPseudo("moussa");
-        ReflectionTestUtils.setField(createur, "id", 1L);
-
-        JoueurEntity ia = new JoueurEntity();
-        ia.setPseudo("AliceIA");
-        ReflectionTestUtils.setField(ia, "id", 2L);
-
-        List<JoueurEntity> joueurs = new ArrayList<>();
-        joueurs.add(createur);
-        joueurs.add(ia);
-        ReflectionTestUtils.setField(partie, "joueurs", joueurs);
+        // Les joueurs d'une partie sont maintenant des JoueurPartie
+        partie.ajoutJoueur(new JoueurPartie("moussa", 1));
+        partie.ajoutJoueur(new JoueurPartie("AliceIA", 1));
+        partie.ajoutJoueurIA("AliceIA"); // nbIA = taille de joueursIA
 
         doReturn(partie)
                 .when(service).creePartie(any(CreerPartieDTO.class), eq("moussa"));

@@ -1,4 +1,4 @@
-package skull;
+package fr.miage.skull.Controllers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,13 +20,12 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import skull.Controllers.MarketController;
-import skull.DTOs.SetMarketplaceDTO;
-import skull.Entities.SetEntity;
-import skull.Exceptions.UnauthorizedException;
-import skull.Mappers.SetMarketPlaceMapper;
-import skull.Models.SetMarketplaceData;
-import skull.Services.MarketService;
+import fr.miage.skull.DTOs.SetMarketplaceDTO;
+import fr.miage.skull.Entities.SetEntity;
+import fr.miage.skull.Exceptions.UnauthorizedException;
+import fr.miage.skull.Models.SetMarketplaceData;
+import fr.miage.skull.mappers.SetMarketPlaceMapper;
+import fr.miage.skull.services.MarketService;
 
 // Test unitaire : consultation du marketplace
 @ExtendWith(MockitoExtension.class)

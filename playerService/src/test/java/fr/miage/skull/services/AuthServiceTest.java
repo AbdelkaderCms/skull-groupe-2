@@ -1,4 +1,4 @@
-package skull.Services;
+package fr.miage.skull.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -21,9 +21,9 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
-import skull.Models.AuthRequestData;
-import skull.Models.AuthResponseData;
-import skull.Security.JwtService;
+import fr.miage.skull.Model.AuthRequestData;
+import fr.miage.skull.Model.AuthResponseData;
+import fr.miage.skull.security.JwtService;
 
 // Test unitaire : connexion au niveau service
 @ExtendWith(MockitoExtension.class)
@@ -33,7 +33,7 @@ class AuthServiceTest {
     private AuthenticationManager authenticationManager;
 
     @Mock
-    private UserDetailsService userDetailsService;
+    private UserDetailsService userDetailsService; // encore injecté dans AuthService
 
     @Mock
     private JwtService jwtService;

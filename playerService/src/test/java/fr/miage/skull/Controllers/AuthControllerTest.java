@@ -1,3 +1,5 @@
+package fr.miage.skull.Controllers;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -15,10 +17,9 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import skull.Controllers.AuthController;
-import skull.Models.AuthRequestData;
-import skull.Models.AuthResponseData;
-import skull.Services.AuthService;
+import fr.miage.skull.Model.AuthRequestData;
+import fr.miage.skull.Model.AuthResponseData;
+import fr.miage.skull.services.AuthService;
 
 // Test unitaire : login HTTP
 @ExtendWith(MockitoExtension.class)
