@@ -1,8 +1,8 @@
 /* Marketplace et aperçu des tuiles */
 /* Cartes du catalogue et état équipé. */
 .market-intro, .market-row {
-    -fx-background-color: #722d38;
-    -fx-border-color: #c69b50;
+    -fx-background-color: #7f9646;
+    -fx-border-color: #4f3c12;
     -fx-border-width: 2;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
@@ -25,7 +25,7 @@
 .market-tile {
     -fx-background-color: #eadcc5;
     -fx-background-radius: 100;
-    -fx-border-color: #c69b50;
+    -fx-border-color: #4f3c12;
     -fx-border-radius: 100;
     -fx-min-width: 76;
     -fx-min-height: 76;
@@ -36,9 +36,17 @@
 .market-action {
     -fx-background-color: #eadcc5;
     -fx-text-fill: #382b25;
-    -fx-border-color: #c69b50;
+    -fx-border-color: #4f3c12;
     -fx-border-radius: 5;
     -fx-background-radius: 5;
     -fx-min-width: 110;
     -fx-padding: 10;
+}
+
+/* Faces illustrées : le nom rappelle le rôle de chaque tuile. */
+.market-tile.sprite-tuile {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 12px;
+    -fx-graphic-text-gap: 2;
 }

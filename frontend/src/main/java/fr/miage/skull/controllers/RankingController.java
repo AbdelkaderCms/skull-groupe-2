@@ -4,9 +4,11 @@ import fr.miage.skull.config.AppConfig;
 import fr.miage.skull.models.RankingEntry;
 import fr.miage.skull.utils.Background;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -54,15 +56,19 @@ public class RankingController {
         for (int i = 0; i < valeurs.length; i++) {
             var etiquette = new Label(valeurs[i]);
 
-            // La couleur des points ne s’applique pas au titre de colonne.
+            Region cellule = etiquette;
+            // Une pastille de largeur naturelle, sans modifier la largeur de la colonne.
             if (i == 2 && !style.equals("data-header")) {
                 etiquette.getStyleClass().add("points");
+                HBox contenu = new HBox(etiquette);
+                contenu.setAlignment(Pos.CENTER_LEFT);
+                cellule = contenu;
             }
 
-            etiquette.setMaxWidth(Double.MAX_VALUE);
-            etiquette.setPrefWidth(200);
-            HBox.setHgrow(etiquette, Priority.ALWAYS);
-            ligne.getChildren().add(etiquette);
+            cellule.setMaxWidth(Double.MAX_VALUE);
+            cellule.setPrefWidth(200);
+            HBox.setHgrow(cellule, Priority.ALWAYS);
+            ligne.getChildren().add(cellule);
         }
 
         lignes.getChildren().add(ligne);

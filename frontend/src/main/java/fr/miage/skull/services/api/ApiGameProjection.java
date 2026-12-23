@@ -28,7 +28,7 @@ public final class ApiGameProjection {
     // Convention commune au backend : crâne 0, fleurs 1 à 3.
     private final List<Integer> tuilesPossedees = new ArrayList<>(List.of(0, 1, 2, 3));
     private final List<Integer> main = new ArrayList<>();
-    private final List<Tile> revelees = new ArrayList<>();
+    private final List<GameState.TuileRetournee> revelees = new ArrayList<>();
     private int manche, enchere;
     private String tour = "", encherisseur, gagnant;
     private String message = "En attente du début de manche";
@@ -63,8 +63,7 @@ public final class ApiGameProjection {
     }
 
     public static Tile type(int idTuile) {
-        if (idTuile < 0 || idTuile > 3) throw new IllegalArgumentException("Identifiant de tuile invalide.");
-        return idTuile == 0 ? Tile.CRANE : Tile.FLEUR;
+        return Tile.depuisId(idTuile);
     }
 
     public synchronized void debutManche(String pseudo) {
@@ -154,7 +153,7 @@ public final class ApiGameProjection {
         verifier(proprietaire != null && cibles.contains(proprietaire),
                 "Propriétaire de la tuile révélée manquant ou incohérent.");
         joueur(proprietaire).posees--;
-        revelees.add(tuile);
+        revelees.add(new GameState.TuileRetournee(tuile, moi.equals(proprietaire)));
     }
 
     public synchronized void finManche(String challenger, boolean gagne, Integer idPerdue) {
@@ -193,10 +192,10 @@ public final class ApiGameProjection {
         message = pseudo + " a quitté la partie.";
     }
 
-    // Sélectionne une véritable tuile de la main personnelle ; les trois fleurs ont des ID distincts.
+    // Envoie exactement l'identifiant de la tuile choisie, pas celui d'une autre fleur.
     public synchronized int idTuile(Tile tuile) {
-        return main.stream().filter(id -> type(id) == tuile).findFirst()
-                .orElseThrow(() -> new IllegalStateException("Tuile indisponible."));
+        verifier(main.contains(tuile.id()), "Tuile indisponible.");
+        return tuile.id();
     }
 
     public synchronized Integer pointsGagnes() {
