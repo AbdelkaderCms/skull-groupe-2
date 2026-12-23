@@ -172,27 +172,24 @@
     -fx-text-fill: #291b15;
 }
 
-/* Pièces et points */
-/* Couleurs des monnaies et contraste sur les lignes dorées. */
-.coins {
-    -fx-text-fill: #2a1b00;
+/* Pièces et points : les couleurs d'origine restent lisibles sur fond olive. */
+.coins, .points {
+    -fx-background-color: #29351b;
+    -fx-background-radius: 5;
+    -fx-padding: 3 6;
     -fx-font-weight: bold;
 }
 
-.points {
-    -fx-text-fill: #06172f;
-    -fx-font-weight: bold;
-}
-
-/* Adaptation sur les lignes à fond clair */
-.data-selected .points,
-.market-equipped .points {
-    -fx-text-fill: #06172f;
-}
-
+.coins,
 .data-selected .coins,
 .market-equipped .coins {
-    -fx-text-fill: #2a1b00;
+    -fx-text-fill: #f0ca69;
+}
+
+.points,
+.data-selected .points,
+.market-equipped .points {
+    -fx-text-fill: #8dc5ff;
 }
 
 /* =========================

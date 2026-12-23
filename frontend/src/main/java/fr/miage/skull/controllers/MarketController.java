@@ -80,7 +80,8 @@ public class MarketController {
         HBox tuiles = TilePreview.creer(ensemble.id());
         HBox.setHgrow(tuiles, Priority.ALWAYS);
         Label prix = new Label(ensemble.possede() ? "" : "◈ " + ensemble.prix());
-        prix.getStyleClass().add("coins");
+        // Pas de pastille de prix vide pour un set déjà possédé.
+        if (!ensemble.possede()) prix.getStyleClass().add("coins");
         prix.setMinWidth(70);
         Button action = new Button(ensemble.courant() ? "✓ Équipé" : ensemble.possede() ? "✓ Équiper" : "Acheter");
         action.getStyleClass().add("market-action");

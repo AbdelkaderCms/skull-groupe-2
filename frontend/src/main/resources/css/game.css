@@ -99,13 +99,20 @@
     -fx-text-fill: #131b08;
     -fx-font-size: 28px;
 }
-.game-result .game-result-points {
-    -fx-text-fill: #06172f;
+/* Même présentation des récompenses que dans l'historique. */
+.game-result .game-result-points,
+.game-result .game-result-coins {
     -fx-font-size: 19px;
+    -fx-background-color: #29351b;
+    -fx-background-radius: 5;
+    -fx-padding: 3 6;
+    -fx-font-weight: bold;
+}
+.game-result .game-result-points {
+    -fx-text-fill: #8dc5ff;
 }
 .game-result .game-result-coins {
-    -fx-text-fill: #2a1b00;
-    -fx-font-size: 19px;
+    -fx-text-fill: #f0ca69;
 }
 .game-result .game-result-note {
     -fx-font-size: 11px;
